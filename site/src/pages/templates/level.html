@@ -1,0 +1,24 @@
+{{head}}<body class="level alt-{{number}}">
+<div class="menu-row">{{menu}}</div>
+<header class="level-top">
+<div class="level-words">
+<p class="big" aria-hidden="true">{{number}}</p>
+<h1><span class="for-readers">Level {{number}}: </span>{{name}}</h1>
+<p class="lead">{{idea}}.</p>
+<p>What you remember: {{state}}.</p>
+<p><a class="button primary" href="#problems">{{problem-count}}</a></p>
+</div>
+<div class="film" data-widget="reel-controls" data-level="{{number}}"></div>
+</header>
+<main class="text">
+{{body}}
+<section id="problems">
+<h2>Problems</h2>
+{{problems}}<p><a href="{{java}}">Java solutions for this level</a> are on GitHub. <a href="../problems.html">See the problems of all levels</a>.</p>
+</section>
+</main>
+<nav class="neighbours" aria-label="Other levels">
+{{previous}}
+{{next}}
+</nav>
+{{end}}

@@ -1,0 +1,71 @@
+{{head}}<body class="home">
+<header class="hero">
+{{menu}}<svg class="scenery" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="stars"><circle cx="120" cy="90" r="2"/><circle cx="310" cy="210" r="1.5"/><circle cx="455" cy="70" r="2"/><circle cx="640" cy="150" r="1.5"/><circle cx="790" cy="60" r="2.4"/><circle cx="905" cy="240" r="1.5"/><circle cx="1190" cy="95" r="2"/><circle cx="1350" cy="190" r="1.6"/><circle cx="1490" cy="70" r="2.2"/><circle cx="1540" cy="300" r="1.5"/><circle cx="215" cy="330" r="1.6"/><circle cx="560" cy="300" r="1.4"/></g>
+<circle class="halo" cx="1330" cy="330" r="190"/>
+<circle class="sun" cx="1330" cy="330" r="112"/>
+<path class="far" d="M0 520 90 470l80 34 130-70 120 78 90-40 150 74 160-84 130 60 150-150 80 62 120-190 150 170 60-40 90 64v220H0z"/>
+<path class="far-light" d="m1180 434 120-190 118 134-52-10-34-34-40 58-42-22z"/>
+<path class="near" d="M0 566q160-50 330-14t340-18 360 26 300-30 270 22v90H0z"/>
+<path class="lake" d="M0 590h1600v310H0z"/>
+<g class="shine"><path d="M90 676h170M330 740h110M1290 650h190M1400 716h120M60 800h120M430 830h150M1350 812h170"/></g>
+</svg>
+<div class="hero-words">
+<h1>Every answer is a step to the next one</h1>
+<p class="lead">Learn dynamic programming in Java, in 10 levels. Watch each idea move, then write it yourself in the browser.</p>
+<p class="hero-links"><a class="button primary" href="levels/level-1.html">Start at level 1</a>
+<a class="button" href="problems.html">Pick a problem</a></p>
+</div>
+<div class="mountain" data-widget="mountain">
+<nav class="camps" aria-label="The 10 levels">
+{{camps}}</nav>
+<p class="mountain-note">This mountain is a DP table. Each block holds the most gold you can collect on the way up to it. Point at one to see its route.</p>
+</div>
+</header>
+
+<main>
+<section class="band idea" id="idea">
+<div class="idea-words">
+<h2>Never solve the same problem twice</h2>
+<p>To rob houses for the most money, without two neighbours, each house asks for the answers of the two houses before it. Those ask again. Every branch of this tree is one call, and the orange ones were already answered before.</p>
+<p>Write each answer down, and the orange branches never grow. That is dynamic programming.</p>
+<p class="idea-far">For 50 houses, plain recursion makes {{plain50}} calls. With a memo it makes {{memo50}}.</p>
+<p><a href="how-it-works.html">The five questions behind every solution</a></p>
+</div>
+<div class="calls" data-widget="calls">
+<canvas role="img" aria-label="A tree with one branch for every call of the recursion"></canvas>
+<p class="calls-numbers" aria-live="polite"><strong class="calls-count"></strong> <span class="calls-label"></span></p>
+<div class="calls-controls"><button type="button" class="primary">Remember every answer</button>
+<label for="houses">Houses</label><input id="houses" type="range" min="3" max="12" value="11"></div>
+</div>
+</section>
+
+<section class="band" id="levels">
+<div class="levels-head">
+<h2>Ten levels, one new idea each</h2>
+<div data-widget="reel-pause"></div>
+</div>
+<ol class="tiles-levels">
+{{levels}}</ol>
+</section>
+
+<section class="band practice" id="problems">
+<h2>Write it yourself</h2>
+<p class="lead">Some problems have a full lesson here: play with the idea, then write and run the Java in your browser. Most of the others open on LeetCode.</p>
+<ul class="lessons">
+{{lessons}}</ul>
+<div class="by-level">
+<p><a class="button primary" href="problems.html">See all {{count}} problems</a></p>
+<p>Or pick a level</p>
+<ol>
+{{chips}}</ol>
+</div>
+</section>
+
+<section class="band finder" id="finder">
+<h2>Stuck on a problem? Find its level</h2>
+<ul>
+{{finder}}</ul>
+</section>
+</main>
+{{end}}

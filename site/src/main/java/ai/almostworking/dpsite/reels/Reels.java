@@ -1,0 +1,616 @@
+package ai.almostworking.dpsite.reels;
+
+import static ai.almostworking.dpsite.reels.Reel.line;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * One reel per level. Each method runs the real algorithm of that level on a tiny input, and records a frame whenever
+ * a new answer is stored. Classes: now is the answer being worked out, read is an earlier answer it uses,
+ * done is a stored answer, best is part of the final solution, and off is out of sight.
+ */
+public final class Reels {
+    private static final int END = 4200;
+
+    private Reels() { }
+
+    public static Reel of(int level) {
+        return switch (level) {
+            case 1 -> houses(new int[] {2, 7, 9, 3, 1, 5});
+            case 2 -> grid(new int[][] {{1, 3, 1, 5, 2}, {2, 1, 4, 1, 3}, {5, 2, 1, 6, 1}, {1, 4, 2, 1, 2}});
+            case 3 -> knapsack(new int[] {3, 2, 4}, new int[] {4, 3, 6}, 7);
+            case 4 -> coins(new int[] {1, 4, 5}, 8);
+            case 5 -> increasing(new int[] {3, 1, 4, 2, 6, 5, 8});
+            case 6 -> common("STONE", "LONGEST");
+            case 7 -> stocks(new int[] {2, 5, 1, 3, 8, 4});
+            case 8 -> balloons(new int[] {3, 1, 5, 8});
+            case 9 -> tree(new int[] {4, 9, 3, 2, 5, 6, 7});
+            case 10 -> cities(new int[][] {{60, 200}, {130, 40}, {300, 70}, {390, 180}, {225, 235}});
+            default -> throw new IllegalArgumentException("There is no level " + level);
+        };
+    }
+
+    /** Level 1. best[i] is the most money from the houses up to i. */
+    static Reel houses(int[] money) {
+        int n = money.length;
+        Reel r = new Reel(440, 250, "A row of houses. The best total at each house uses only the two totals before it.");
+        int[] house = new int[n];
+        int[] cell = new int[n];
+        for (int i = 0; i < n; i++) {
+            double x = 26 + i * 66;
+            r.path("roof", line(x - 5, 66, x + 29, 32, x + 63, 66) + "Z");
+            house[i] = r.box(x, 66, 58, 54, "house", money[i]);
+            cell[i] = r.box(x, 178, 58, 42, "cell", "");
+        }
+        int a1 = r.path("arrow off", "");
+        int a2 = r.path("arrow off", "");
+        r.frame(1100, "Take the most money, but never from two neighbours.");
+
+        int[] best = new int[n];
+        for (int i = 0; i < n; i++) {
+            int skip = i > 0 ? best[i - 1] : 0;
+            int rob = money[i] + (i > 1 ? best[i - 2] : 0);
+            best[i] = Math.max(skip, rob);
+            double x = 55 + i * 66;
+            showArrow(r, a1, i > 0, x - 66, 178, x - 8, 178, 14);
+            showArrow(r, a2, i > 1, x - 132, 178, x, 178, 22);
+            r.only("now", cell[i], house[i]);
+            r.only("read", i > 1 ? new int[] {cell[i - 1], cell[i - 2]} : i > 0 ? new int[] {cell[i - 1]} : new int[0]);
+            r.write(cell[i], best[i]);
+            r.add(cell[i], "done");
+            r.frame(1500, i == 0 ? "One house: take its " + money[0] + "."
+                    : "Skip this house and keep " + skip + ", or rob it for " + (i > 1 ? best[i - 2] : 0) + " + " + money[i] + ". Best: " + best[i] + ".");
+        }
+        clear(r, a1, a2);
+        List<String> robbed = new ArrayList<>();
+        for (int i = n - 1; i >= 0; i--) {
+            if (best[i] == (i > 0 ? best[i - 1] : 0)) continue;
+            r.add(house[i], "best");
+            robbed.add(0, "" + money[i]);
+            i--;
+        }
+        r.add(cell[n - 1], "best");
+        r.frame(END, "The best plan robs " + list(robbed) + ". Together that is " + best[n - 1] + ".");
+        return r;
+    }
+
+    /** Level 2. best[r][c] is the cheapest way to arrive at that cell. */
+    static Reel grid(int[][] cost) {
+        int m = cost.length;
+        int n = cost[0].length;
+        Reel r = new Reel(440, 270, "A grid of prices. Each cell keeps the cheapest way to arrive, from above or from the left.");
+        int[][] cell = new int[m][n];
+        for (int y = 0; y < m; y++) for (int x = 0; x < n; x++) cell[y][x] = r.box(50 + x * 69, 9 + y * 64, 63, 58, "cell price", cost[y][x]);
+        r.frame(1400, "Every cell has a price. Walk from the top left to the bottom right, only right or down.");
+
+        int[][] best = new int[m][n];
+        for (int y = 0; y < m; y++) {
+            for (int x = 0; x < n; x++) {
+                int up = y > 0 ? best[y - 1][x] : Integer.MAX_VALUE;
+                int left = x > 0 ? best[y][x - 1] : Integer.MAX_VALUE;
+                boolean start = x == 0 && y == 0;
+                best[y][x] = cost[y][x] + (start ? 0 : Math.min(up, left));
+                r.only("now", cell[y][x]);
+                r.only("read", y > 0 && x > 0 ? new int[] {cell[y - 1][x], cell[y][x - 1]}
+                        : y > 0 ? new int[] {cell[y - 1][x]} : x > 0 ? new int[] {cell[y][x - 1]} : new int[0]);
+                r.remove(cell[y][x], "price");
+                r.add(cell[y][x], "done");
+                r.write(cell[y][x], best[y][x]);
+                r.frame(y == 0 ? 520 : 640, start ? "The start costs " + cost[0][0] + "."
+                        : y > 0 && x > 0 ? "From above " + up + ", from the left " + left + ". Take " + Math.min(up, left) + " and add " + cost[y][x] + "."
+                        : "Only one way to get here: " + Math.min(up, left) + " + " + cost[y][x] + ".");
+            }
+        }
+        clear(r);
+        int y = m - 1;
+        int x = n - 1;
+        while (true) {
+            r.add(cell[y][x], "best");
+            if (y == 0 && x == 0) break;
+            if (x == 0 || y > 0 && best[y - 1][x] < best[y][x - 1]) y--;
+            else x--;
+            r.frame(130, "Walk back, always to the cheaper neighbour.");
+        }
+        r.frame(END, "The cheapest walk costs " + best[m - 1][n - 1] + ".");
+        return r;
+    }
+
+    /** Level 3. best[i][w] is the most value from the first i items, in a bag that holds w kilos. */
+    static Reel knapsack(int[] weight, int[] value, int capacity) {
+        int n = weight.length;
+        Reel r = new Reel(440, 250, "A bag with limited room. For every item and every size of bag, skip the item or take it.");
+        int[][] cell = new int[n + 1][capacity + 1];
+        int[] item = new int[n + 1];
+        for (int w = 0; w <= capacity; w++) r.text(120 + w * 39, 22, "small", w == capacity ? w + " kg" : w);
+        for (int i = 0; i <= n; i++) {
+            if (i > 0) {
+                item[i] = r.box(8, 34 + i * 52, 84, 44, "item", weight[i - 1] + " kg, " + value[i - 1]);
+            } else {
+                r.text(50, 58, "small", "no items");
+            }
+            for (int w = 0; w <= capacity; w++) cell[i][w] = r.box(102 + w * 39, 34 + i * 52, 36, 44, i == 0 ? "cell done" : "cell", i == 0 ? "0" : "");
+        }
+        r.frame(1300, "Each item fits once. Which ones give the most value in " + capacity + " kilos?");
+
+        int[][] best = new int[n + 1][capacity + 1];
+        for (int i = 1; i <= n; i++) {
+            r.only("now", item[i]);
+            for (int w = 0; w <= capacity; w++) {
+                int skip = best[i - 1][w];
+                boolean fits = w >= weight[i - 1];
+                int take = fits ? best[i - 1][w - weight[i - 1]] + value[i - 1] : -1;
+                best[i][w] = Math.max(skip, take);
+                r.only("now", item[i], cell[i][w]);
+                r.only("read", fits ? new int[] {cell[i - 1][w], cell[i - 1][w - weight[i - 1]]} : new int[] {cell[i - 1][w]});
+                r.write(cell[i][w], best[i][w]);
+                r.add(cell[i][w], "done");
+                r.frame(fits ? 620 : 260, fits ? "Bag of " + w + " kg: skip it and keep " + skip + ", or take it for " + (take - value[i - 1]) + " + " + value[i - 1] + "."
+                        : "Bag of " + w + " kg: the item is too heavy, so keep " + skip + ".");
+            }
+        }
+        clear(r);
+        int w = capacity;
+        List<String> taken = new ArrayList<>();
+        for (int i = n; i > 0; i--) {
+            r.add(cell[i][w], "best");
+            if (best[i][w] != best[i - 1][w]) {
+                r.add(item[i], "best");
+                taken.add(0, weight[i - 1] + " kg");
+                w -= weight[i - 1];
+            }
+        }
+        r.frame(END, "Take the items of " + list(taken) + ". Their value is " + best[n][capacity] + ".");
+        return r;
+    }
+
+    /** Level 4. fewest[s] is the smallest number of coins that make s. */
+    static Reel coins(int[] coins, int amount) {
+        Reel r = new Reel(440, 250, "Coins that you can use again and again. Every amount looks back by the size of each coin.");
+        int[] coin = new int[coins.length];
+        for (int k = 0; k < coins.length; k++) coin[k] = r.circle(220 + (k - (coins.length - 1) / 2.0) * 74, 44, 29, "coin", coins[k]);
+        double step = 412.0 / (amount + 1);
+        int[] cell = new int[amount + 1];
+        for (int s = 0; s <= amount; s++) {
+            cell[s] = r.box(14 + s * step, 168, step - 5, 44, "cell", "");
+            r.text(14 + s * step + (step - 5) / 2, 234, "small", s);
+        }
+        int[] arrows = new int[coins.length];
+        for (int k = 0; k < coins.length; k++) arrows[k] = r.path("arrow off", "");
+        r.frame(1300, "Pay " + amount + " with as few coins as you can. Every coin can be used again.");
+
+        int[] fewest = new int[amount + 1];
+        int[] last = new int[amount + 1];
+        Arrays.fill(fewest, Integer.MAX_VALUE);
+        fewest[0] = 0;
+        for (int s = 0; s <= amount; s++) {
+            List<Integer> read = new ArrayList<>();
+            List<String> values = new ArrayList<>();
+            for (int k = 0; k < coins.length; k++) {
+                boolean fits = s >= coins[k];
+                double x = 14 + s * step + (step - 5) / 2;
+                showArrow(r, arrows[k], fits, x - coins[k] * step, 168, x, 168, 4 + coins[k] * 5);
+                if (!fits) continue;
+                read.add(cell[s - coins[k]]);
+                values.add("" + fewest[s - coins[k]]);
+                if (fewest[s - coins[k]] + 1 < fewest[s]) {
+                    fewest[s] = fewest[s - coins[k]] + 1;
+                    last[s] = k;
+                }
+            }
+            r.only("now", cell[s]);
+            r.only("read", read.stream().mapToInt(x -> x).toArray());
+            r.write(cell[s], fewest[s]);
+            r.add(cell[s], "done");
+            r.frame(s == 0 ? 700 : 1300, s == 0 ? "To pay 0 you need 0 coins."
+                    : "To pay " + s + ", look back by each coin and find " + list(values) + ". Best: " + fewest[s] + ".");
+        }
+        clear(r, arrows);
+        List<String> used = new ArrayList<>();
+        int a = 0;
+        for (int s = amount; s > 0; s -= coins[last[s]]) {
+            double x = 14 + s * step + (step - 5) / 2;
+            int size = coins[last[s]];
+            if (a < arrows.length) showArrow(r, arrows[a++], true, x, 168, x - size * step, 168, -(4 + size * 5));
+            r.add(cell[s], "best");
+            r.add(coin[last[s]], "best");
+            used.add("" + size);
+        }
+        r.add(cell[0], "best");
+        r.frame(END, "Pay " + amount + " with " + list(used) + ". Taking the largest coin first would need more.");
+        return r;
+    }
+
+    /** Level 5. length[i] is the longest chain that ends at i. */
+    static Reel increasing(int[] a) {
+        int n = a.length;
+        Reel r = new Reel(440, 250, "Bars of different heights. Each bar looks back at every shorter bar and continues the longest chain.");
+        int[] bar = new int[n];
+        int[] cell = new int[n];
+        for (int i = 0; i < n; i++) {
+            double h = 18 + a[i] * 16;
+            bar[i] = r.box(18 + i * 59, 180 - h, 50, h, "bar", a[i]);
+            cell[i] = r.box(18 + i * 59, 196, 50, 40, "cell", "");
+        }
+        int arrow = r.path("arrow off", "");
+        r.frame(1200, "Find the longest chain that keeps growing. You may leave bars out.");
+
+        int[] length = new int[n];
+        int[] parent = new int[n];
+        int end = 0;
+        for (int i = 0; i < n; i++) {
+            length[i] = 1;
+            parent[i] = -1;
+            List<Integer> read = new ArrayList<>();
+            for (int j = 0; j < i; j++) {
+                if (a[j] >= a[i]) continue;
+                read.add(cell[j]);
+                read.add(bar[j]);
+                if (length[j] + 1 > length[i]) {
+                    length[i] = length[j] + 1;
+                    parent[i] = j;
+                }
+            }
+            if (length[i] > length[end]) end = i;
+            r.only("now", cell[i], bar[i]);
+            r.only("read", read.stream().mapToInt(x -> x).toArray());
+            showArrow(r, arrow, parent[i] >= 0, 43 + parent[i] * 59, 180 - 22 - a[Math.max(0, parent[i])] * 16, 43 + i * 59, 180 - 22 - a[i] * 16, 12);
+            r.write(cell[i], length[i]);
+            r.add(cell[i], "done");
+            r.frame(1500, parent[i] < 0 ? "Nothing before " + a[i] + " is shorter, so its chain is 1 long."
+                    : a[i] + " looks back at every shorter bar. The best is " + a[parent[i]] + ", so " + length[parent[i]] + " + 1 = " + length[i] + ".");
+        }
+        clear(r, arrow);
+        List<String> chain = new ArrayList<>();
+        for (int i = end; i >= 0; i = parent[i]) {
+            r.add(bar[i], "best");
+            r.add(cell[i], "best");
+            chain.add(0, "" + a[i]);
+        }
+        r.frame(END, "The longest chain is " + list(chain) + ".");
+        return r;
+    }
+
+    /** Level 6. best[i][j] is the longest text that the first i and the first j letters share, in order. */
+    static Reel common(String a, String b) {
+        int m = a.length();
+        int n = b.length();
+        Reel r = new Reel(440, 270, "Two words, one along each side of a table. Equal letters extend the answer on the diagonal.");
+        int[] left = new int[m];
+        int[] top = new int[n];
+        int[][] cell = new int[m][n];
+        for (int j = 0; j < n; j++) top[j] = r.text(88 + j * 52, 26, "letter", b.charAt(j));
+        for (int i = 0; i < m; i++) {
+            left[i] = r.text(34, 64 + i * 46, "letter", a.charAt(i));
+            for (int j = 0; j < n; j++) cell[i][j] = r.box(64 + j * 52, 38 + i * 46, 48, 41, "cell", "");
+        }
+        r.frame(1200, "Which letters do " + a + " and " + b + " share, in the same order?");
+
+        int[][] best = new int[m + 1][n + 1];
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                boolean same = a.charAt(i - 1) == b.charAt(j - 1);
+                best[i][j] = same ? best[i - 1][j - 1] + 1 : Math.max(best[i - 1][j], best[i][j - 1]);
+                List<Integer> read = new ArrayList<>();
+                if (same && i > 1 && j > 1) read.add(cell[i - 2][j - 2]);
+                if (!same && i > 1) read.add(cell[i - 2][j - 1]);
+                if (!same && j > 1) read.add(cell[i - 1][j - 2]);
+                r.only("now", cell[i - 1][j - 1], left[i - 1], top[j - 1]);
+                r.only("read", read.stream().mapToInt(x -> x).toArray());
+                r.write(cell[i - 1][j - 1], best[i][j]);
+                r.add(cell[i - 1][j - 1], same ? "same" : "done");
+                r.frame(same ? 1000 : 270, same ? "Both words have " + a.charAt(i - 1) + ": take the diagonal and add 1."
+                        : a.charAt(i - 1) + " and " + b.charAt(j - 1) + " are different: keep the better neighbour, " + best[i][j] + ".");
+            }
+        }
+        clear(r);
+        StringBuilder shared = new StringBuilder();
+        int i = m;
+        int j = n;
+        while (i > 0 && j > 0) {
+            if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                for (int s : new int[] {cell[i - 1][j - 1], left[i - 1], top[j - 1]}) r.add(s, "best");
+                shared.insert(0, a.charAt(i - 1));
+                i--;
+                j--;
+            } else if (best[i - 1][j] >= best[i][j - 1]) {
+                i--;
+            } else {
+                j--;
+            }
+        }
+        r.frame(END, "They share " + shared + ", which is " + best[m][n] + " letters long.");
+        return r;
+    }
+
+    /** Level 7. best[mode][day] is the most money at the end of the day in that mode. */
+    static Reel stocks(int[] price) {
+        int n = price.length;
+        String[] names = {"own", "sold", "free"};
+        // allowed[to] lists the modes of yesterday from which you can get there
+        int[][] allowed = {{0, 2}, {0}, {2, 1}};
+        Reel r = new Reel(440, 290, "Three modes per day: own a share, just sold, or free to buy. Only some moves between them are allowed.");
+        double step = 372.0 / n;
+        double[] rows = {112, 182, 252};
+        int[] tag = new int[n];
+        int[][][] edge = new int[n][3][3];
+        for (int d = 1; d < n; d++) {
+            for (int to = 0; to < 3; to++) {
+                for (int from : allowed[to]) edge[d][to][from] = r.path("edge", line(x(d - 1, step), rows[from], x(d, step), rows[to]));
+            }
+        }
+        for (int m = 0; m < 3; m++) r.text(28, rows[m] + 5, "small", names[m]);
+        r.text(28, 41, "small", "price");
+        int[][] node = new int[n][3];
+        for (int d = 0; d < n; d++) {
+            tag[d] = r.box(x(d, step) - 21, 16, 42, 38, "price-tag", price[d]);
+            for (int m = 0; m < 3; m++) node[d][m] = r.circle(x(d, step), rows[m], 21, "cell", "");
+        }
+        r.frame(1500, "Buy and sell a share. After you sell, you must wait one day before you buy again.");
+
+        int no = Integer.MIN_VALUE / 2;
+        int[][] best = new int[n][3];
+        int[][] from = new int[n][3];
+        for (int d = 0; d < n; d++) {
+            List<Integer> on = new ArrayList<>();
+            for (int to = 0; to < 3; to++) {
+                best[d][to] = no;
+                if (d == 0) {
+                    best[0][to] = to == 0 ? -price[0] : to == 2 ? 0 : no;
+                } else {
+                    for (int f : allowed[to]) {
+                        int v = best[d - 1][f] + (to == 0 && f == 2 ? -price[d] : to == 1 ? price[d] : 0);
+                        if (v > best[d][to] && best[d - 1][f] > no / 2) {
+                            best[d][to] = v;
+                            from[d][to] = f;
+                        }
+                    }
+                    if (best[d][to] > no / 2) on.add(edge[d][to][from[d][to]]);
+                }
+                r.write(node[d][to], best[d][to] > no / 2 ? best[d][to] : "–");
+                r.add(node[d][to], "done");
+            }
+            r.only("now", node[d][0], node[d][1], node[d][2], tag[d]);
+            r.only("used", on.stream().mapToInt(x -> x).toArray());
+            if (d > 0) r.only("read", node[d - 1][0], node[d - 1][1], node[d - 1][2]);
+            r.frame(1700, d == 0 ? "Day 1: buy for " + price[0] + ", or stay free."
+                    : "Day " + (d + 1) + ": each mode takes the best move that is allowed. If you sell now, you have " + best[d][1] + ".");
+        }
+        clear(r);
+        r.only("used");
+        int m = best[n - 1][1] > best[n - 1][2] ? 1 : 2;
+        int answer = best[n - 1][m];
+        List<String> deals = new ArrayList<>();
+        for (int d = n - 1; d >= 0; d--) {
+            r.add(node[d][m], "best");
+            int f = from[d][m];
+            boolean bought = m == 0 && (d == 0 || f == 2);
+            if (bought || m == 1) {
+                r.add(tag[d], "best");
+                deals.add(0, (bought ? "buy at " : "sell at ") + price[d]);
+            }
+            if (d > 0) r.add(edge[d][m][f], "best");
+            m = f;
+        }
+        r.frame(END, capital(String.join(", ", deals)) + ". You earn " + answer + ".");
+        return r;
+    }
+
+    private static double x(int day, double step) {
+        return 62 + (day + .5) * step;
+    }
+
+    /** Level 8. best[i][j] is the most coins from bursting everything strictly between i and j. */
+    static Reel balloons(int[] nums) {
+        int n = nums.length;
+        int[] a = new int[n + 2];
+        a[0] = a[n + 1] = 1;
+        System.arraycopy(nums, 0, a, 1, n);
+        Reel r = new Reel(440, 300, "A row of balloons, and a pyramid of answers above it. Short ranges are solved first, long ranges use them.");
+        double step = 88;
+        int[][] cell = new int[n + 2][n + 2];
+        for (int len = n; len >= 1; len--) {
+            for (int i = 0; i + len <= n; i++) {
+                cell[i][i + len + 1] = r.box(44 + (i + (len - 1) / 2.0) * step + 6, 196 - len * 46, step - 12, 40, "cell", "");
+            }
+        }
+        int[] balloon = new int[n + 2];
+        for (int k = 1; k <= n; k++) {
+            double x = 44 + (k - .5) * step;
+            r.path("string", "M" + Reel.n(x) + " 256q6 14 0 30");
+            balloon[k] = r.circle(x, 230, 27, "balloon b" + k, a[k]);
+        }
+        r.frame(1500, "A balloon pays its number times its two neighbours. In which order do you burst them?");
+
+        int[][] best = new int[n + 2][n + 2];
+        int[][] lastOne = new int[n + 2][n + 2];
+        for (int len = 2; len <= n + 1; len++) {
+            for (int i = 0; i + len <= n + 1; i++) {
+                int j = i + len;
+                for (int k = i + 1; k < j; k++) {
+                    int coins = best[i][k] + a[i] * a[k] * a[j] + best[k][j];
+                    if (coins > best[i][j]) {
+                        best[i][j] = coins;
+                        lastOne[i][j] = k;
+                    }
+                }
+                int k = lastOne[i][j];
+                List<Integer> read = new ArrayList<>();
+                if (k - i > 1) read.add(cell[i][k]);
+                if (j - k > 1) read.add(cell[k][j]);
+                r.only("now", cell[i][j]);
+                r.only("inside", Arrays.copyOfRange(balloon, i + 1, j));
+                r.only("last", balloon[k]);
+                r.only("read", read.stream().mapToInt(x -> x).toArray());
+                r.write(cell[i][j], best[i][j]);
+                r.add(cell[i][j], "done");
+                r.frame(len == 2 ? 1000 : 1700, len == 2 ? "Only " + a[k] + " is left between " + a[i] + " and " + a[j] + ": " + a[i] + " × " + a[k] + " × " + a[j] + " = " + best[i][j] + "."
+                        : "Burst " + a[k] + " last here. The parts beside it are already solved. Best: " + best[i][j] + ".");
+            }
+        }
+        clear(r);
+        r.only("inside");
+        r.only("last");
+        List<Integer> order = new ArrayList<>();
+        order(lastOne, 0, n + 1, order);
+        r.add(cell[0][n + 1], "best");
+        List<String> said = new ArrayList<>();
+        for (int k : order) {
+            r.add(balloon[k], "burst");
+            said.add("" + a[k]);
+            r.frame(550, "Burst " + list(said) + ".");
+        }
+        r.frame(END, "In the order " + list(said) + " you get " + best[0][n + 1] + " coins.");
+        return r;
+    }
+
+    private static void order(int[][] lastOne, int i, int j, List<Integer> order) {
+        if (j - i < 2) return;
+        order(lastOne, i, lastOne[i][j], order);
+        order(lastOne, lastOne[i][j], j, order);
+        order.add(lastOne[i][j]);
+    }
+
+    /** Level 9. Every node reports two numbers: the best without it, and the best with it. The tree is full, in heap order. */
+    static Reel tree(int[] value) {
+        int n = value.length;
+        Reel r = new Reel(440, 290, "A tree. Each node waits for its children, then reports the best with it and without it.");
+        double[] xs = {220, 118, 322, 62, 174, 266, 378};
+        double[] ys = {40, 128, 128, 216, 216, 216, 216};
+        for (int k = 1; k < n; k++) r.path("branch", line(xs[(k - 1) / 2], ys[(k - 1) / 2], xs[k], ys[k]));
+        int[] node = new int[n];
+        int[] without = new int[n];
+        int[] with = new int[n];
+        for (int k = 0; k < n; k++) node[k] = r.circle(xs[k], ys[k], 25, "node", value[k]);
+        for (int k = 0; k < n; k++) {
+            boolean leaf = 2 * k + 1 >= n;
+            without[k] = r.text(xs[k] + (leaf ? 0 : 62), ys[k] + (leaf ? 43 : -3), "small report", "");
+            with[k] = r.text(xs[k] + (leaf ? 0 : 62), ys[k] + (leaf ? 59 : 14), "small report", "");
+        }
+        r.frame(1400, "Take the most value, but never a node together with its child.");
+
+        int[] skip = new int[n];
+        int[] take = new int[n];
+        // Children come after their parent in heap order, so going backwards solves them first.
+        for (int k = n - 1; k >= 0; k--) {
+            int left = 2 * k + 1;
+            int right = 2 * k + 2;
+            boolean leaf = left >= n;
+            skip[k] = leaf ? 0 : Math.max(skip[left], take[left]) + Math.max(skip[right], take[right]);
+            take[k] = value[k] + (leaf ? 0 : skip[left] + skip[right]);
+            r.only("now", node[k]);
+            r.only("read", leaf ? new int[0] : new int[] {node[left], node[right]});
+            r.write(without[k], "skip " + skip[k]);
+            r.write(with[k], "take " + take[k]);
+            r.add(node[k], "done");
+            r.frame(leaf ? 800 : 2100, leaf ? "A leaf has no children: skip it for 0, or take " + value[k] + "."
+                    : "Skip it and take the best of both children: " + skip[k] + ". Take it and skip them: " + take[k] + ".");
+        }
+        clear(r);
+        List<String> taken = new ArrayList<>();
+        choose(0, true, value, skip, take, node, r, taken);
+        r.frame(END, "Take " + list(taken) + ". Together that is " + Math.max(skip[0], take[0]) + ".");
+        return r;
+    }
+
+    private static void choose(int k, boolean may, int[] value, int[] skip, int[] take, int[] node, Reel r, List<String> taken) {
+        if (k >= value.length) return;
+        boolean chosen = may && take[k] > skip[k];
+        if (chosen) {
+            r.add(node[k], "best");
+            taken.add("" + value[k]);
+        }
+        choose(2 * k + 1, !chosen, value, skip, take, node, r, taken);
+        choose(2 * k + 2, !chosen, value, skip, take, node, r, taken);
+    }
+
+    /** Level 10. best[mask][last] is the shortest route from city 0 through exactly the cities in mask, ending at last. */
+    static Reel cities(int[][] at) {
+        int n = at.length;
+        Reel r = new Reel(440, 330, "Five cities. The set of visited cities is a row of five switches, stored in one number.");
+        int[][] road = new int[n][n];
+        for (int a = 0; a < n; a++) {
+            for (int b = a + 1; b < n; b++) road[a][b] = road[b][a] = r.path("road", line(at[a][0], at[a][1], at[b][0], at[b][1]));
+        }
+        int[] city = new int[n];
+        int[] bit = new int[n];
+        for (int k = 0; k < n; k++) city[k] = r.circle(at[k][0], at[k][1], 23, "city", (char) ('A' + k));
+        for (int k = 0; k < n; k++) bit[k] = r.box(108 + k * 46, 280, 42, 40, "cell", 0);
+
+        int full = (1 << n) - 1;
+        double inf = Double.MAX_VALUE / 4;
+        double[][] best = new double[full + 1][n];
+        int[][] from = new int[full + 1][n];
+        for (double[] row : best) Arrays.fill(row, inf);
+        best[1][0] = 0;
+        for (int mask = 1; mask <= full; mask++) {
+            for (int last = 0; last < n; last++) {
+                if (best[mask][last] >= inf) continue;
+                for (int next = 0; next < n; next++) {
+                    if ((mask & 1 << next) != 0) continue;
+                    double d = best[mask][last] + distance(at, last, next);
+                    if (d < best[mask | 1 << next][next]) {
+                        best[mask | 1 << next][next] = d;
+                        from[mask | 1 << next][next] = last;
+                    }
+                }
+            }
+        }
+        int end = 1;
+        for (int k = 1; k < n; k++) if (best[full][k] + distance(at, k, 0) < best[full][end] + distance(at, end, 0)) end = k;
+        int[] route = new int[n];
+        for (int mask = full, k = n - 1, c = end; k >= 0; k--) {
+            route[k] = c;
+            int before = from[mask][c];
+            mask ^= 1 << c;
+            c = before;
+        }
+
+        r.frame(1700, "Visit every city once and come home. What must you remember on the way?");
+        int mask = 0;
+        for (int k = 0; k < n; k++) {
+            mask |= 1 << route[k];
+            r.only("now", city[route[k]], bit[route[k]]);
+            r.add(city[route[k]], "seen");
+            r.add(bit[route[k]], "seen");
+            r.write(bit[route[k]], 1);
+            if (k > 0) r.add(road[route[k - 1]][route[k]], "best");
+            r.frame(1700, k == 0 ? "Start in A. One switch per city says where you have been."
+                    : "In " + (char) ('A' + route[k]) + " now. Only the set and the last city matter, not the order.");
+        }
+        clear(r);
+        r.add(road[route[n - 1]][route[0]], "best");
+        long total = Math.round(best[full][end] + distance(at, end, 0));
+        r.frame(END, "The shortest round trip is " + total + " long. All switches on is the number " + mask + ".");
+        return r;
+    }
+
+    private static double distance(int[][] at, int a, int b) {
+        return Math.hypot(at[a][0] - at[b][0], at[a][1] - at[b][1]);
+    }
+
+    private static void showArrow(Reel r, int shape, boolean visible, double x1, double y1, double x2, double y2, double bend) {
+        if (visible) {
+            r.draw(shape, Reel.arrow(x1, y1 - 4, x2, y2 - 4, bend));
+            r.remove(shape, "off");
+        } else {
+            r.add(shape, "off");
+        }
+    }
+
+    private static void clear(Reel r, int... arrows) {
+        r.only("now");
+        r.only("read");
+        for (int a : arrows) r.add(a, "off");
+    }
+
+    private static String list(List<String> parts) {
+        int n = parts.size();
+        return n < 2 ? String.join("", parts) : String.join(", ", parts.subList(0, n - 1)) + " and " + parts.get(n - 1);
+    }
+
+    private static String capital(String s) {
+        return s.isEmpty() ? "Do nothing" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+}

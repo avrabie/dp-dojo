@@ -17,24 +17,56 @@ Then open http://localhost:8000. You can also open `dist/index.html` as a file. 
 ./gradlew site    # builds everything into dist/
 ```
 
-`dist/` is made by the build, so change the files in `src/` instead. To publish the site, upload what is inside `dist/`.
+`dist/` is made by the build, so change the files in `src/` instead. The levels and the list of problems come from `../dp-course/guide.md`, so a change there reaches the site with the next build. To publish the site, upload what is inside `dist/`.
 
 ## What is where
 
 | Folder | What it holds |
 | --- | --- |
-| `src/main/web/` | The pages, the style, the fonts, and the files students download |
+| `src/pages/problems/` | The lessons, one file per problem |
+| `src/pages/templates/` | The start page and the other pages, with places like `{{levels}}` to fill in |
+| `src/main/web/` | The styles, the fonts, and the files students download |
+| `src/pages/java/` | A small Java program that makes all pages from the guide, the lessons and the templates |
 | `src/main/web/java/` | The Java compiler that runs in the browser. `NOTICE.txt` says where it comes from and how to build it. Keep that file online, because it holds the licence information |
 | `src/main/web/java-runner.js` | Compiles and runs a student's program, and stops it after 2 seconds |
 | `.../code/` | The Java side of the runner, the colours in the editor, and plain words for compiler errors |
+| `.../home/` | The mountain and the tree of calls on the start page |
+| `.../reels/` | The ten small animations. `Reels.java` runs the algorithm of each level and records what to show |
 | `.../levels/` | One class per lesson: the solution, recording a picture at every step |
 | `.../player/` | Back, Next, Play, the timeline, and reading the student's numbers |
 | `.../draw/` | The arrays and the arrows |
 | `.../widgets/` | The puzzles, the guessing game, the editor, the output checker and the call tree |
 | `.../Main.java` | Connects each `data-widget` in a page to its Java class |
 
+## The addresses
+
+| Address | Page |
+| --- | --- |
+| `index.html` | The start page |
+| `problems.html` | All problems by level, with search. `problems.html#level-5` goes to one level |
+| `levels/level-5.html` | A level: the animation, the text of the guide, and its problems |
+| `problems/largest-divisible-subset.html` | The lesson for one problem |
+| `how-it-works.html` | The five questions, and memo or table |
+
+`level05-largest-divisible-subset.html` was the first address of the first lesson. It sends visitors to the new one.
+
 ## Add a lesson
 
 1. Write the solution in `levels/`, and call `record(...)` wherever something interesting happens.
-2. Copy a page in `src/main/web/` and give each line of the code listing a `data-line` name. `record` uses the same names.
-3. Add the new widgets to `Main.java`, and link the page from `index.html`.
+2. Copy a file in `src/pages/problems/` and name it after the problem. Give each line of the code listing a `data-line` name. `record` uses the same names.
+3. Fill in the lines at the top of the file:
+
+   ```
+   ---
+   title: Largest Divisible Subset
+   level: 5
+   leetcode: 368
+   summary: One sentence for the lists.
+   picture: 1* 2* 3 4* 8* 9
+   ---
+   ```
+
+   `leetcode` connects the lesson to the problem in the guide. Leave it out for a classic problem, and use the same title as the guide. `picture` is optional: it draws a row of cells on the start page, and a star marks a cell.
+4. Add the new widgets to `Main.java`.
+
+The build then links the lesson from the start page, the page of its level and the list of problems.

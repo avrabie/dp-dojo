@@ -4,7 +4,7 @@ Learn dynamic programming one level at a time, from Fibonacci to bitmask DP, wit
 
 **Try it: [dp.s4v3.net](https://dp.s4v3.net)**
 
-On the site you can step through an algorithm picture by picture, guess the next value, and write and run Java in the browser. The first lesson, Largest Divisible Subset (level 5), is ready, and the other levels are still to come.
+On the site you can step through an algorithm picture by picture, guess the next value, and write and run Java in the browser. Every level has a page with an animation and the text of the guide. A list of all problems, by level, shows which ones have a lesson. Level 5 also has a full interactive lesson, Largest Divisible Subset, and lessons for the other levels are still to come.
 
 ## What is where
 
