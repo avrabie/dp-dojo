@@ -21,22 +21,10 @@ public class LargestDivisibleSubset {
         System.out.println("len: " + Arrays.toString(len));
         System.out.println("parent: " + Arrays.toString(parent));
         int index = indexOfBest(nums, len, parent);
-        System.out.println("max chain index: " + index);
-        System.out.println("max chain length: " + len[index]);
         return walkBack(nums, parent, index);
     }
 
-    private static int indexOfBest(int[] nums, int[] len, int[] parent) {
-        int maxLen = 0;
-        int maxIndex = 0;
-        for (int i = 0; i < len.length; i++) {
-            if (len[i] > maxLen) {
-                maxLen = len[i];
-                maxIndex = i;
-            }
-        }
-        return maxIndex;
-    }
+
 
     public static void f(int[] nums, int i, int[] len, int[] parent) {
         int maxLen = 1;
@@ -50,6 +38,17 @@ public class LargestDivisibleSubset {
             }
         }
         len[i] = maxLen;
+    }
+    private static int indexOfBest(int[] nums, int[] len, int[] parent) {
+        int maxLen = 0;
+        int maxIndex = 0;
+        for (int i = 0; i < len.length; i++) {
+            if (len[i] > maxLen) {
+                maxLen = len[i];
+                maxIndex = i;
+            }
+        }
+        return maxIndex;
     }
 
     private static List<Integer> walkBack(int[] nums, int[] parent, int index) {
