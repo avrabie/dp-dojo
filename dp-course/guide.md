@@ -1,0 +1,586 @@
+# Dynamic programming in Java: 10 levels
+
+Dynamic programming is recursion that never solves the same smaller problem twice. Every level below is that one idea; what changes is what you must remember to describe a smaller problem.
+
+## The kernel
+
+Answer five questions, in this order, and the code writes itself:
+
+1. **State.** What is the least I must know to describe a smaller problem? Say it as a full sentence: “dp\[i\] is the most money I can take from the first i houses.”
+2. **Choice.** What can the last step be?
+3. **Recurrence.** For each choice, which smaller answer do I need, and how do I combine them (max, min, +, OR)?
+4. **Base case.** Which problems are so small that the answer is known?
+5. **Order.** In what order do I fill the table so that every value I read is already there?
+
+Most failed attempts fail at question 1. If you cannot write the recurrence, the state is usually missing something.
+
+DP works when two things hold. The best answer is built from best answers to smaller problems, and those smaller problems repeat. If they do not repeat, plain recursion is enough.
+
+### One problem, four versions
+
+House Robber: take money from houses in a row, but never from two neighbours. At house i you either skip it, and keep the best up to i-1, or rob it, and add its money to the best up to i-2.
+
+**Version 1, recursion.** Write the choice down directly. It is correct but exponential, because the same i is solved again and again.
+
+```java
+int rob(int[] a, int i) {
+    if (i < 0) return 0;                                    // base case
+    return Math.max(rob(a, i - 1), rob(a, i - 2) + a[i]);   // skip, or rob
+}
+```
+
+**Version 2, memo.** Same code, but store each answer the first time. Now it is O(n).
+
+```java
+int rob(int[] a, int i, int[] memo) {                       // memo starts filled with -1
+    if (i < 0) return 0;
+    if (memo[i] != -1) return memo[i];
+    return memo[i] = Math.max(rob(a, i - 1, memo), rob(a, i - 2, memo) + a[i]);
+}
+```
+
+**Version 3, table.** Drop the recursion and fill from small to large. Here dp\[i\] covers the first i houses, so house i is `a[i - 1]`.
+
+```java
+int[] dp = new int[n + 1];
+dp[1] = a[0];                                               // assumes n >= 1
+for (int i = 2; i <= n; i++)
+    dp[i] = Math.max(dp[i - 1], dp[i - 2] + a[i - 1]);
+```
+
+**Version 4, less memory.** Only two old cells are ever read, so keep two variables.
+
+```java
+int prev2 = 0, prev1 = 0;
+for (int x : a) {
+    int cur = Math.max(prev1, prev2 + x);
+    prev2 = prev1;
+    prev1 = cur;
+}
+return prev1;
+```
+
+When you are stuck on a new problem, start at version 1. Versions 2 to 4 are mechanical.
+
+### Memo or table?
+
+Both use the same state, choice and base case. Only the order is handled differently: recursion finds it for you, while a table needs you to choose it.
+
+|  | Recursion with memo (top-down) | Table (bottom-up) |
+| --- | --- | --- |
+| Starts from | The full problem, and asks for smaller ones | The base cases, and builds up |
+| Fill order | Automatic | You must get it right |
+| Solves | Only the states it needs | Usually every state |
+| Memory | Memo plus the call stack | Can often shrink to one row |
+| Main risk | StackOverflowError on deep inputs | Wrong loop order |
+
+For the stack risk: with default Java settings, a simple one-index recursion ran at depth 5,000 but overflowed at 10,000. The exact limit depends on your machine.
+
+The memos below use `Integer` arrays, where `null` means “not solved yet”. That is safer than -1, which could be a real answer.
+
+## The ladder
+
+| Level | Pattern | State | The one new idea |
+| --- | --- | --- | --- |
+| 1 | Fixed look-back | index | Reuse a few earlier answers |
+| 2 | Grid | row, column | Two coordinates |
+| 3 | 0/1 knapsack | item, budget left | A resource that runs out |
+| 4 | Unlimited knapsack | budget | Items can repeat, so loop order matters |
+| 5 | Longest increasing subsequence | chain ending at i | Look back at every earlier index |
+| 6 | Two sequences | prefix of a, prefix of b | Two inputs move at different speeds |
+| 7 | State machine | day, mode | Past decisions limit the next one |
+| 8 | Interval | range i to j | The split point is in the middle |
+| 9 | Tree | node, mode | The table becomes a tree |
+| 10 | Bitmask | set of used items | Remember a whole set |
+
+![Each level reads its earlier answers from a different place](images/what-each-level-reads.png)
+
+Whichever cells a level reads must be filled first. That is all “order” means.
+
+## Level 1: fixed look-back
+
+**Kernel.** The answer at i depends on a fixed number of answers just before it. House Robber above is the model: `dp[i] = max(dp[i-1], dp[i-2] + a[i-1])`. It takes O(n) time and O(1) memory.
+
+**Recursion with memo and table.** Both are written out in [One problem, four versions](#one-problem-four-versions): version 2 is the memo, versions 3 and 4 are the table.
+
+**What is hard here.** Only the change of habit: define the answer for a prefix, then ask what the last step was.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [70 Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) | Counting, so max becomes +: `dp[i] = dp[i-1] + dp[i-2]` |
+| [746 Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/) | max becomes min, and the goal is one step past the end |
+| [213 House Robber II](https://leetcode.com/problems/house-robber-ii/) | Houses form a circle. Solve twice, once without the first house and once without the last |
+| [91 Decode Ways](https://leetcode.com/problems/decode-ways/) | Climbing Stairs where a step is legal only if the digits form 1 to 26 |
+| [53 Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) | dp\[i\] is the best run that ends at i. The answer is the best over all i |
+
+## Level 2: grid
+
+**Kernel.** One index no longer describes where you are, so the state is (row, column). For [64 Minimum Path Sum](https://leetcode.com/problems/minimum-path-sum/), dp\[r\]\[c\] is the cheapest way to arrive at that cell, and you can only arrive from above or from the left.
+
+**Recursion with memo.** Start at the goal and ask how you got there. Call it with `min(g, m - 1, n - 1, new Integer[m][n])`.
+
+```java
+int min(int[][] g, int r, int c, Integer[][] memo) {
+    if (r < 0 || c < 0) return Integer.MAX_VALUE;           // outside the grid
+    if (r == 0 && c == 0) return g[0][0];
+    if (memo[r][c] != null) return memo[r][c];
+    return memo[r][c] = g[r][c]
+            + Math.min(min(g, r - 1, c, memo), min(g, r, c - 1, memo));
+}
+```
+
+Without the memo line, the same cell is solved once for every path that crosses it. With it, each cell is solved once.
+
+**Table.** Rows top to bottom and columns left to right, so up and left are always ready.
+
+```java
+for (int r = 0; r < m; r++) {
+    for (int c = 0; c < n; c++) {
+        if (r == 0 && c == 0) { dp[r][c] = g[r][c]; continue; }
+        int up   = r > 0 ? dp[r - 1][c] : Integer.MAX_VALUE;
+        int left = c > 0 ? dp[r][c - 1] : Integer.MAX_VALUE;
+        dp[r][c] = Math.min(up, left) + g[r][c];
+    }
+}
+return dp[m - 1][n - 1];
+```
+
+**What got harder than level 1.** The base case is now a whole edge, not one or two cells. The first row has nothing above it and the first column has nothing on its left. Time grows to O(m × n), and memory can shrink to one row.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [62 Unique Paths](https://leetcode.com/problems/unique-paths/) | Counting: `dp[r][c] = up + left` |
+| [63 Unique Paths II](https://leetcode.com/problems/unique-paths-ii/) | A blocked cell gets 0 |
+| [221 Maximal Square](https://leetcode.com/problems/maximal-square/) | Also read the diagonal: `1 + min(up, left, diagonal)` |
+| [174 Dungeon Game](https://leetcode.com/problems/dungeon-game/) | The health you need depends on what comes later, so fill from the bottom-right corner back to the start |
+
+## Level 3: 0/1 knapsack
+
+**Kernel.** Each item is taken once or not at all, and taking it uses up budget. dp\[i\]\[w\] is the best value from the first i items with capacity w.
+
+**Recursion with memo.** Call it with `best(weight, value, n, capacity, new Integer[n + 1][capacity + 1])`.
+
+```java
+int best(int[] weight, int[] value, int i, int w, Integer[][] memo) {
+    if (i == 0) return 0;                                   // no items left
+    if (memo[i][w] != null) return memo[i][w];
+    int result = best(weight, value, i - 1, w, memo);       // skip item i
+    if (w >= weight[i - 1])                                 // take it, move on to i - 1
+        result = Math.max(result,
+                best(weight, value, i - 1, w - weight[i - 1], memo) + value[i - 1]);
+    return memo[i][w] = result;
+}
+```
+
+Both calls go to i - 1. That is what “each item at most once” looks like in recursion. It also solves only the capacities you can really reach, while the table solves all of them.
+
+**Table.**
+
+```java
+for (int i = 1; i <= n; i++) {
+    for (int w = 0; w <= capacity; w++) {
+        dp[i][w] = dp[i - 1][w];                              // skip item i
+        if (w >= weight[i - 1])                               // take item i
+            dp[i][w] = Math.max(dp[i][w],
+                                dp[i - 1][w - weight[i - 1]] + value[i - 1]);
+    }
+}
+```
+
+In one row, the inner loop must go **down**:
+
+```java
+for (int i = 0; i < n; i++)
+    for (int w = capacity; w >= weight[i]; w--)
+        dp[w] = Math.max(dp[w], dp[w - weight[i]] + value[i]);
+```
+
+Try one item of weight 2 and value 3 with capacity 4. Going up sets dp\[2\] = 3, then dp\[4\] = dp\[2\] + 3 = 6, so the item was used twice. Going down reads dp\[2\] before this item touched it.
+
+**What got harder than level 2.** The second coordinate is not in the input. You have to invent it: the budget that is left. You also jump back by the item’s weight instead of to the next cell. Time is O(n × capacity), so it only works when the budget is a reasonably small integer.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [416 Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/) | Can I reach exactly sum / 2? max becomes OR, and dp holds booleans |
+| [494 Target Sum](https://leetcode.com/problems/target-sum/) | The numbers with a plus must add up to (sum + target) / 2. Count the subsets that do |
+| [1049 Last Stone Weight II](https://leetcode.com/problems/last-stone-weight-ii/) | Fill half the total as fully as possible. The answer is sum - 2 × that |
+| [474 Ones and Zeroes](https://leetcode.com/problems/ones-and-zeroes/) | Two budgets, so two capacity loops, both going down |
+
+The trick in the first three is to spot the knapsack at all. “Split into two groups” nearly always means “pick a subset with a given sum”.
+
+## Level 4: unlimited knapsack
+
+**Kernel.** Items can be reused, so after taking a coin you may take it again. [322 Coin Change](https://leetcode.com/problems/coin-change/) asks for the fewest coins that make an amount.
+
+**Recursion with memo.** Try every coin as the last one. Call it with `fewest(coins, amount, new Integer[amount + 1])`, and turn IMPOSSIBLE into -1 at the end.
+
+```java
+static final int IMPOSSIBLE = Integer.MAX_VALUE;
+
+int fewest(int[] coins, int s, Integer[] memo) {
+    if (s == 0) return 0;
+    if (memo[s] != null) return memo[s];
+    int best = IMPOSSIBLE;
+    for (int coin : coins) {
+        if (coin > s) continue;
+        int rest = fewest(coins, s - coin, memo);           // every coin is still available
+        if (rest != IMPOSSIBLE) best = Math.min(best, rest + 1);
+    }
+    return memo[s] = best;
+}
+```
+
+Compare with level 3: there is no item index, because taking a coin does not remove it. Check for IMPOSSIBLE before adding 1, or it overflows.
+
+**Table.**
+
+```java
+Arrays.fill(dp, amount + 1);                    // means "not reachable"
+dp[0] = 0;
+for (int coin : coins)
+    for (int s = coin; s <= amount; s++)        // going UP: reuse is allowed
+        dp[s] = Math.min(dp[s], dp[s - coin] + 1);
+return dp[amount] > amount ? -1 : dp[amount];
+```
+
+The upward loop that was a bug at level 3 is exactly what you want here.
+
+**What got harder than level 3.** Loop order now decides what you count. With coins {1, 2} and amount 3:
+
+- **Coins outside, amount inside** counts combinations: 1+1+1 and 1+2, so 2.
+- **Amount outside, coins inside** counts orderings: 1+1+1, 1+2 and 2+1, so 3.
+
+For a min or max, either order gives the same answer.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [518 Coin Change II](https://leetcode.com/problems/coin-change-ii/) | Count combinations: coins outside, `dp[s] += dp[s - coin]` |
+| [377 Combination Sum IV](https://leetcode.com/problems/combination-sum-iv/) | Count orderings: amount outside |
+| [279 Perfect Squares](https://leetcode.com/problems/perfect-squares/) | Coin Change where the coins are 1, 4, 9, 16 and so on |
+| [139 Word Break](https://leetcode.com/problems/word-break/) | Words are the coins, string length is the amount. Order matters, so length goes outside |
+
+## Level 5: longest increasing subsequence
+
+**Kernel.** To extend a chain you must know its last value. So for [300 Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/), dp\[i\] is the longest chain that **ends at** i, and it can continue any earlier chain with a smaller last value.
+
+**Recursion with memo.** The chain can end at any i, so one starting call is not enough. Loop over all i and keep the best.
+
+```java
+int lengthOfLIS(int[] a) {
+    Integer[] memo = new Integer[a.length];
+    int best = 0;
+    for (int i = 0; i < a.length; i++) best = Math.max(best, endingAt(a, i, memo));
+    return best;
+}
+
+int endingAt(int[] a, int i, Integer[] memo) {
+    if (memo[i] != null) return memo[i];
+    int best = 1;                                           // the chain that is just a[i]
+    for (int j = 0; j < i; j++)
+        if (a[j] < a[i]) best = Math.max(best, endingAt(a, j, memo) + 1);
+    return memo[i] = best;
+}
+```
+
+All the calls share one memo. Creating a new memo for each i would throw the saved work away.
+
+**Table.**
+
+```java
+for (int i = 0; i < n; i++) {
+    dp[i] = 1;                                  // the chain that is just a[i]
+    for (int j = 0; j < i; j++)
+        if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+    best = Math.max(best, dp[i]);               // the answer can end anywhere
+}
+```
+
+**What got harder than level 4.** You no longer know which earlier cells to read, so you scan all of them, which costs O(n²). The answer is also not in the last cell: for {5, 6, 1} the table is 1, 2, 1. The state “best chain within the first i numbers” fails, because it does not tell you what the chain ends with.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| 300 again, in O(n log n) | Keep the smallest possible last value for each chain length, and find the place with binary search |
+| [673 Number of Longest Increasing Subsequence](https://leetcode.com/problems/number-of-longest-increasing-subsequence/) | Carry a second table: how many chains reach that length |
+| [368 Largest Divisible Subset](https://leetcode.com/problems/largest-divisible-subset/) | Sort first, then test `a[i] % a[j] == 0` instead of `a[j] < a[i]`. LeetCode also wants the subset itself, so remember which j you came from |
+| [354 Russian Doll Envelopes](https://leetcode.com/problems/russian-doll-envelopes/) | Sort by width up and, on ties, height down. Then run LIS on the heights |
+
+## Level 6: two sequences
+
+**Kernel.** The state is one prefix of each string, and you compare their last characters. For [1143 Longest Common Subsequence](https://leetcode.com/problems/longest-common-subsequence/), if they match, use both. If not, drop one of them and take the better result.
+
+**Recursion with memo.** Call it with `lcs(a, b, m, n, new Integer[m + 1][n + 1])`.
+
+```java
+int lcs(String a, String b, int i, int j, Integer[][] memo) {
+    if (i == 0 || j == 0) return 0;                         // one prefix is empty
+    if (memo[i][j] != null) return memo[i][j];
+    if (a.charAt(i - 1) == b.charAt(j - 1))
+        return memo[i][j] = lcs(a, b, i - 1, j - 1, memo) + 1;
+    return memo[i][j] = Math.max(lcs(a, b, i - 1, j, memo),
+                                 lcs(a, b, i, j - 1, memo));
+}
+```
+
+Pass the two lengths, not shorter copies of the strings. Copies are slow, and two ints are easy to use as a memo key.
+
+**Table.**
+
+```java
+for (int i = 1; i <= m; i++) {
+    for (int j = 1; j <= n; j++) {
+        if (a.charAt(i - 1) == b.charAt(j - 1))
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+        else
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+}
+```
+
+Row 0 and column 0 stand for the empty prefix. That is why dp has size m+1 by n+1, and why the characters use i-1 and j-1.
+
+**What got harder than level 5.** Two positions move independently. The table looks like the grid of level 2, but no one gives you the grid: you build it from two strings. The case you are in (match or mismatch) decides which neighbours you read. Time is O(m × n).
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [72 Edit Distance](https://leetcode.com/problems/edit-distance/) | On a mismatch, 1 + min of replace (diagonal), delete (up) and insert (left). The edges are 0, 1, 2, 3 and so on |
+| [718 Maximum Length of Repeated Subarray](https://leetcode.com/problems/maximum-length-of-repeated-subarray/) | The run must be contiguous, so a mismatch resets to 0 and the answer is the best cell anywhere. The Java file does this on strings |
+| [115 Distinct Subsequences](https://leetcode.com/problems/distinct-subsequences/) | Counting: always add “ignore this character of s”, and on a match also add the diagonal |
+| [10 Regular Expression Matching](https://leetcode.com/problems/regular-expression-matching/) | Booleans. A `*` either disappears with its letter (two cells left) or consumes one more character (up) |
+
+## Level 7: state machine
+
+**Kernel.** What you may do today depends on what you did before, so add a **mode** to the state. In [309 Stock with Cooldown](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/) you are in one of three modes each day. Draw the modes and the allowed moves between them, then write one line per mode.
+
+**Recursion with memo.** Here best(day, holding) is the most profit from this day **to the end**. Call it with `best(prices, 0, 0, new Integer[n][2])`.
+
+```java
+int best(int[] prices, int day, int holding, Integer[][] memo) {
+    if (day >= prices.length) return 0;
+    if (memo[day][holding] != null) return memo[day][holding];
+    int wait = best(prices, day + 1, holding, memo);
+    int act = holding == 1
+            ? prices[day] + best(prices, day + 2, 0, memo)      // sell, skip the cooldown day
+            : -prices[day] + best(prices, day + 1, 1, memo);    // buy
+    return memo[day][holding] = Math.max(wait, act);
+}
+```
+
+Two modes are enough, because jumping to day + 2 takes care of the cooldown. The table version below moves one day at a time, so it needs a third mode, `sold`.
+
+**Table, reduced to one variable per mode.**
+
+```java
+int hold = Integer.MIN_VALUE / 2;      // I own a share
+int sold = Integer.MIN_VALUE / 2;      // I sold today, so I cannot buy tomorrow
+int free = 0;                          // I own nothing and may buy
+for (int p : prices) {
+    int nextHold = Math.max(hold, free - p);
+    int nextSold = hold + p;
+    int nextFree = Math.max(free, sold);
+    hold = nextHold; sold = nextSold; free = nextFree;
+}
+return Math.max(sold, free);
+```
+
+MIN\_VALUE / 2 means “impossible”. The full MIN\_VALUE would overflow as soon as you subtract a price.
+
+**What got harder than level 6.** The code is shorter, but the second part of the state is not visible in the input at all. You find it by asking: “which fact about my past changes what I am allowed to do now?” House Robber can be written this way too, with the modes “robbed the last house” and “did not”.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [121 Stock I](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) | One trade, so buying always starts from 0: `hold = max(hold, -p)` |
+| [122 Stock II](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/) | Unlimited trades: two modes, hold and free |
+| [714 Stock with Fee](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/) | Subtract the fee when you sell |
+| [123 Stock III](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/) and [188 Stock IV](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/) | At most k trades. The mode becomes (trade number, hold or free) |
+
+## Level 8: interval
+
+**Kernel.** The smaller problems are ranges inside your range. For [312 Burst Balloons](https://leetcode.com/problems/burst-balloons/), dp\[i\]\[j\] is the most coins from bursting everything strictly between i and j. Choose which balloon k is burst **last**.
+
+**Recursion with memo.** Let a be nums with a virtual balloon of value 1 added at each end. Call it with `coins(a, 0, n + 1, new Integer[n + 2][n + 2])`.
+
+```java
+int coins(int[] a, int i, int j, Integer[][] memo) {
+    if (i + 1 == j) return 0;                               // nothing between them
+    if (memo[i][j] != null) return memo[i][j];
+    int best = 0;
+    for (int k = i + 1; k < j; k++)                         // k = the LAST balloon burst
+        best = Math.max(best,
+                coins(a, i, k, memo) + a[i] * a[k] * a[j] + coins(a, k, j, memo));
+    return memo[i][j] = best;
+}
+```
+
+This is the level where the memo helps most. You do not have to think about filling by range length, because the recursion always asks for shorter ranges.
+
+**Table.**
+
+```java
+// a = nums with a virtual balloon of value 1 added at each end
+for (int len = 2; len <= n + 1; len++) {            // short ranges first
+    for (int i = 0; i + len <= n + 1; i++) {
+        int j = i + len;
+        for (int k = i + 1; k < j; k++)
+            dp[i][j] = Math.max(dp[i][j],
+                                dp[i][k] + a[i] * a[k] * a[j] + dp[k][j]);
+    }
+}
+return dp[0][n + 1];
+```
+
+Why last and not first? If k goes first, its two sides become neighbours and affect each other. If k goes last, both sides are already gone, so they are independent, and k’s neighbours are exactly i and j.
+
+**What got harder than level 7.** Until now the last step was at the end of the input. Here it is somewhere in the middle, so you try every split. Going row by row from the top also breaks: dp\[i\]\[j\] needs dp\[k\]\[j\] from a lower row. Fill by range length instead. Time is O(n³).
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [516 Longest Palindromic Subsequence](https://leetcode.com/problems/longest-palindromic-subsequence/) | No split. Equal ends give `dp[i+1][j-1] + 2`, otherwise drop one end. O(n²), and the best warm-up |
+| Matrix Chain Multiplication (classic) | min instead of max. k is the last multiplication |
+| [1547 Minimum Cost to Cut a Stick](https://leetcode.com/problems/minimum-cost-to-cut-a-stick/) | Sort the cuts and add both ends. The cost of a cut is the length of the range, and k is the **first** cut |
+| [877 Stone Game](https://leetcode.com/problems/stone-game/) | Two players: `max(p[i] - dp[i+1][j], p[j] - dp[i][j-1])`, because the opponent plays next |
+
+## Level 9: tree
+
+**Kernel.** The smaller problems are the subtrees. Solve the children first, then combine them at the parent. In [337 House Robber III](https://leetcode.com/problems/house-robber-iii/), each node returns two answers: the best if it is skipped, and the best if it is robbed.
+
+**Recursion with memo.** The key is a node, not a number, so the memo is a map, one per mode. Call it with `best(root, true, new HashMap<>(), new HashMap<>())`.
+
+```java
+int best(TreeNode node, boolean mayRob,
+         Map<TreeNode, Integer> free, Map<TreeNode, Integer> blocked) {
+    if (node == null) return 0;
+    Map<TreeNode, Integer> memo = mayRob ? free : blocked;
+    if (memo.containsKey(node)) return memo.get(node);
+    int result = best(node.left, true, free, blocked)       // skip this node
+               + best(node.right, true, free, blocked);
+    if (mayRob)                                             // rob it, children are blocked
+        result = Math.max(result, node.val
+                + best(node.left, false, free, blocked)
+                + best(node.right, false, free, blocked));
+    memo.put(node, result);
+    return result;
+}
+```
+
+**Recursion without a memo.** Return the answers for both modes together. Each node is then visited once, nothing repeats, and the maps disappear. This is the version to give in an interview.
+
+```java
+int[] rob(TreeNode node) {                          // returns {skip, take}
+    if (node == null) return new int[] {0, 0};
+    int[] l = rob(node.left), r = rob(node.right);
+    int skip = Math.max(l[0], l[1]) + Math.max(r[0], r[1]);
+    int take = node.val + l[0] + r[0];              // children must be skipped
+    return new int[] {skip, take};
+}
+```
+
+This is level 1’s problem with level 7’s modes on a new shape.
+
+**What got harder than level 8.** There is no index and often no table. Post-order recursion is the fill order, and each call returns its part of the table. You also combine **several** smaller answers at once. Time is O(n), so the difficulty is in the thinking, not the cost.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| [543 Diameter of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) | Return one arm to the parent, but record left + right as a candidate answer |
+| [124 Binary Tree Maximum Path Sum](https://leetcode.com/problems/binary-tree-maximum-path-sum/) | Diameter with values. Drop an arm if it is negative |
+| [968 Binary Tree Cameras](https://leetcode.com/problems/binary-tree-cameras/) | Three modes: covered, has a camera, still needs cover |
+| [834 Sum of Distances in Tree](https://leetcode.com/problems/sum-of-distances-in-tree/) | An answer for every node as root. One pass up, then one pass down that moves the root (rerooting) |
+
+## Level 10: bitmask
+
+**Kernel.** Sometimes the only honest description of the past is “exactly these items are used”. Store that set in the bits of an int. In the Travelling Salesman problem, dp\[mask\]\[last\] is the cheapest route that has visited the cities in mask and stands at last.
+
+**Recursion with memo.** Here finish(mask, last) is the cheapest way to visit the **remaining** cities and return to city 0. Call it with `finish(d, 1, 0, new Integer[1 << n][n])`.
+
+```java
+int finish(int[][] d, int mask, int last, Integer[][] memo) {
+    int n = d.length;
+    if (mask == (1 << n) - 1) return d[last][0];            // all visited, go home
+    if (memo[mask][last] != null) return memo[mask][last];
+    int best = Integer.MAX_VALUE;
+    for (int next = 0; next < n; next++)
+        if ((mask & (1 << next)) == 0)                      // not visited yet
+            best = Math.min(best,
+                    d[last][next] + finish(d, mask | (1 << next), next, memo));
+    return memo[mask][last] = best;
+}
+```
+
+The memo looks at the road ahead, while the table below stores the road behind. So the table still has to add the trip home at the end: the answer is the smallest `dp[full][last] + d[last][0]`.
+
+**Table.**
+
+```java
+dp[1][0] = 0;                                       // all other cells start at "infinity"
+for (int mask = 1; mask <= full; mask++)
+    for (int last = 0; last < n; last++) {
+        if (dp[mask][last] == inf) continue;
+        for (int next = 0; next < n; next++) {
+            if ((mask & (1 << next)) != 0) continue;        // already visited
+            int bigger = mask | (1 << next);
+            dp[bigger][next] = Math.min(dp[bigger][next],
+                                        dp[mask][last] + d[last][next]);
+        }
+    }
+```
+
+Adding a city always makes the number larger, so counting mask upwards is a valid fill order.
+
+**What got harder than level 9.** The state itself is exponential. With 20 cities there are about 20 million states and 400 million steps, so this works only for small n. That is still far better than trying all 19! routes. A limit such as n ≤ 15 in the problem statement is the usual hint.
+
+**Variants usually asked**
+
+| Problem | What changes in the kernel |
+| --- | --- |
+| Assignment problem (classic) | The number of set bits tells you whose turn it is, so `last` disappears |
+| [698 Partition to K Equal Sum Subsets](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/) | dp\[mask\] is how full the current bucket is |
+| [847 Shortest Path Visiting All Nodes](https://leetcode.com/problems/shortest-path-visiting-all-nodes/) | Same state, but nodes can repeat and every edge costs 1, so use BFS |
+| [464 Can I Win](https://leetcode.com/problems/can-i-win/) | A game on a set. The running total follows from the mask, so it stays out of the state |
+
+## Which level is this problem?
+
+| The problem says | Start with |
+| --- | --- |
+| Neighbours in a row, a step of 1 or 2 | Level 1 |
+| Move right or down in a matrix | Level 2 |
+| Pick a subset, split in two groups, each item once | Level 3 |
+| Unlimited supply, fewest or how many ways to make a total | Level 4 |
+| Longest chain where each item must fit the one before | Level 5 |
+| Two strings, match or transform | Level 6 |
+| Buy, sell, wait, or “cannot do X right after Y” | Level 7 |
+| Merge, cut, burst or remove from the middle | Level 8 |
+| A binary tree, or a graph without cycles | Level 9 |
+| n ≤ 20 and every item must be used or visited | Level 10 |
+
+## How to practise
+
+Work through one level at a time, and do not open the Java until you have tried.
+
+1. Write the state as one full sentence.
+2. Write the plain recursion and run it on a tiny input.
+3. Add the memo, then turn it into a table.
+4. Solve two variants and say aloud which part of the kernel changed.
+5. The next day, write the level’s main solution again from an empty file.
+
+The Java has one file per level, `Level01FixedLookback.java` to `Level10Bitmask.java`, with the main solution both ways (memo and table) and every variant above. `Check.java` compares each one with a slow brute-force search on random inputs. They are in the `java` folder. Run it there after you change something:
+
+```bash
+javac *.java && java Check
+```

@@ -1,0 +1,84 @@
+# https://dp.s4v3.net. The site has its own Gateway, because job-hunter's only accepts routes from its own namespace.
+# Traefik listens on 8000 and 8443, published on the node's 80 and 443.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: edge
+  namespace: dp
+  annotations:
+    cert-manager.io/issuer: letsencrypt-production
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      port: 8000
+      protocol: HTTP
+      hostname: dp.s4v3.net
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      port: 8443
+      protocol: HTTPS
+      hostname: dp.s4v3.net
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: edge-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: site
+  namespace: dp
+spec:
+  parentRefs:
+    - name: edge
+      sectionName: https
+  hostnames: [dp.s4v3.net]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /}
+      backendRefs:
+        - name: site
+          port: 80
+---
+# Plain HTTP only redirects. The certificate challenge route is more specific, so it wins over this one.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-to-https
+  namespace: dp
+spec:
+  parentRefs:
+    - name: edge
+      sectionName: http
+  hostnames: [dp.s4v3.net]
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /}
+      filters:
+        - type: RequestRedirect
+          requestRedirect: {scheme: https, statusCode: 301}
+---
+# The cluster-wide issuers answer challenges through job-hunter's Gateway, which serves only s4v3.net.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt-production
+  namespace: dp
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - kind: Gateway
+                name: edge
+                namespace: dp

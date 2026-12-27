@@ -1,0 +1,28 @@
+# Only the edge (Traefik) may reach the pods in this namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: site-from-edge
+  namespace: dp
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+      ports:
+        - port: 8080
+        # cert-manager's temporary challenge pod
+        - port: 8089
+---
+# nginx never opens connections of its own; the challenge pod does not either.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: no-egress
+  namespace: dp
+spec:
+  podSelector: {}
+  policyTypes: [Egress]

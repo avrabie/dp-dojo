@@ -1,0 +1,19 @@
+Java compiler for the browser
+=============================
+
+The files in this folder let students compile and run Java in the page.
+
+compiler.bin, classes-for-javac.bin, classes-for-teavm.bin (gzip) and teavm-runtime.js were built from:
+
+- TeaVM 0.17.0, Apache License 2.0
+  https://github.com/konsoletyper/teavm
+- teavm-javac, commit b89345ad7448692ca06fc5e77dfef96eccdbea88, Apache License 2.0
+  https://github.com/konsoletyper/teavm-javac
+- javac from OpenJDK 25, GNU General Public License version 2 with the Classpath Exception
+  Source code: https://github.com/openjdk/jdk25u/tree/6c48f4ed707bf0b15f9b6098de30db8aae6fa40f
+  License: https://github.com/openjdk/jdk25u/blob/6c48f4ed707bf0b15f9b6098de30db8aae6fa40f/LICENSE
+
+To build them again, use Java 25 and run ./gradlew :compiler:createDist in teavm-javac. Then compress
+compiler.wasm, compile-classlib-teavm.bin and runtime-classlib-teavm.bin with gzip, in that order.
+
+The other files in this folder belong to this site.
