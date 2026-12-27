@@ -1,4 +1,4 @@
-package ai.almostworking.dpdojo.dp;
+package ai.almostworking.dpdojo.dp.level1;
 
 public class StairsWithCost {
     static int[] cost = {0, 1, 3, 2, 4, 3, 1, 2, 2, 3, 2, 3, 2};

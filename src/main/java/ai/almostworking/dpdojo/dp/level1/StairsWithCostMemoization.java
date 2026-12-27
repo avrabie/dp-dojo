@@ -1,7 +1,6 @@
-package ai.almostworking.dpdojo.dp;
+package ai.almostworking.dpdojo.dp.level1;
 
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
