@@ -2,6 +2,7 @@ package ai.almostworking.dpsite;
 
 import ai.almostworking.dpsite.home.CallsView;
 import ai.almostworking.dpsite.home.MountainView;
+import ai.almostworking.dpsite.home.StreetView;
 import ai.almostworking.dpsite.levels.CallShape;
 import ai.almostworking.dpsite.levels.HouseRobber;
 import ai.almostworking.dpsite.levels.HrCheck;
@@ -41,6 +42,7 @@ public final class Main {
             HTMLElement host = hosts.item(k);
             switch (host.getAttribute("data-widget")) {
                 case "mountain" -> new MountainView(host);
+                case "street" -> new StreetView(host);
                 case "calls" -> new CallsView(host);
                 case "reel" -> new ReelView(host, Reels.of(level(host)), false);
                 case "reel-controls" -> new ReelView(host, Reels.of(level(host)), true);

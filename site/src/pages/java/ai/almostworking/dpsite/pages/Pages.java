@@ -206,7 +206,7 @@ public final class Pages {
         }
         write("index.html", "index.html", "", Map.of(
                 "title", "Dynamic programming in Java",
-                "description", "Learn dynamic programming in Java in 10 levels. Watch each idea move, then write it yourself in the browser.",
+                "description", "Learn to think inductively, the essence of dynamic programming, and practise it in Java in 10 levels.",
                 "camps", camps.toString(), "levels", tiles.toString(), "finder", finder.toString(), "lessons", cards.toString(), "chips", chips.toString(),
                 "count", "" + problems.size(), "plain50", String.format(Locale.ENGLISH, "%,d", Calls.plain(50)), "memo50", "" + Calls.withMemo(50)));
     }

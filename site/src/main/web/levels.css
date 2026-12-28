@@ -79,6 +79,32 @@
 .calls-controls input { accent-color: var(--yellow); flex: 1 1 140px; min-width: 0; padding: 0; }
 .idea :focus-visible { outline-color: var(--yellow); }
 
+/* Think inductively: a street that is solved one house at a time */
+.idea ol { padding-left: 1.3em; }
+.idea li { margin-bottom: 10px; }
+.idea code { background: #ffffff1c; }
+.idea-code { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 64px; align-items: center; }
+.idea-code pre { grid-column: 2; grid-row: 1 / span 2; margin: 0; background: #ffffff12; border-color: #ffffff30; }
+.idea-code pre code { background: none; }
+.idea-code p { margin: 0; }
+.idea-code p:first-child { align-self: end; } .idea-code p:last-child { align-self: start; }
+.street { min-width: 0; }
+.street-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 14px); }
+.street-row > div { display: grid; gap: 10px; transition: opacity .3s; }
+.street-row .later { opacity: .35; }
+.street-row span { display: grid; place-items: center; font: 700 clamp(1.1rem, 2.4vw, 1.6rem)/1 var(--mono); color: #10273a; transition: background .3s; }
+.street-row .house { height: clamp(74px, 11vw, 124px); padding-top: 26%; background: #fffdf6; clip-path: polygon(50% 0, 100% 36%, 100% 100%, 0 100%, 0 36%); }
+.street-row .answer { height: clamp(42px, 5vw, 56px); border: 2px dashed #ffffff70; border-radius: 6px; color: var(--cream); }
+.street-row .solved .house, .street-row .solved .answer { background: var(--yellow); }
+.street-row .solved .answer { border: 2px solid var(--yellow); color: #10273a; }
+.street-row .now .answer { border: 2px solid var(--cream); }
+.street-row .robbed .house { background: #ff7a5c; }
+.street-key { margin: 12px 0 0; font-size: 1rem; }
+.street-message { margin: 18px 0 14px; min-height: 6.4em; font-size: 1.2rem; line-height: 1.5; }
+.street-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.street-buttons button { background: var(--yellow); border-color: var(--yellow); color: #10273a; font-weight: 700; min-width: 9em; }
+.street-buttons [hidden] { display: none; }
+
 /* The levels */
 .levels-head { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
 .tiles-levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
@@ -267,7 +293,8 @@
   .hero-words { padding: 36px 0 0; }
   .mountain { padding-bottom: 142px; }
   .mountain canvas { height: clamp(400px, 108vw, 640px); }
-  .idea { grid-template-columns: minmax(0, 1fr); }
+  .idea, .idea-code { grid-template-columns: minmax(0, 1fr); }
+  .idea-code pre { grid-column: 1; grid-row: auto; }
   .tile-level { grid-column: 1 / -1; }
   .finder ul { grid-template-columns: minmax(0, 1fr); }
   .problem-level { grid-template-columns: minmax(0, 1fr); gap: 8px; }

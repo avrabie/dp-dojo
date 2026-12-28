@@ -30,6 +30,22 @@ class HomeTest {
     }
 
     @Test
+    void theStreetIsSolvedFromTheEnd() {
+        java.util.Random random = new java.util.Random(1);
+        for (int round = 0; round < 500; round++) {
+            Street s = new Street(random.ints(1 + random.nextInt(8), 1, 10).toArray());
+            assertEquals(rob(s.money, s.money.length - 1, null), s.best(0));
+            int sum = 0;
+            boolean[] plan = s.plan();
+            for (int i = 0; i < plan.length; i++) {
+                if (plan[i]) sum += s.money[i];
+                assertTrue(i == 0 || !plan[i] || !plan[i - 1], "neighbours");
+            }
+            assertEquals(s.best(0), sum);
+        }
+    }
+
+    @Test
     void theRouteCollectsWhatTheTableSays() {
         Mountain m = new Mountain(13, 7);
         for (int r = 0; r < m.size; r++) {
