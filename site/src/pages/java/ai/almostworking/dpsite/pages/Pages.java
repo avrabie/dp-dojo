@@ -81,6 +81,7 @@ public final class Pages {
         try (Stream<Path> files = Files.list(lessonFolder)) {
             for (Path f : files.filter(f -> f.toString().endsWith(".html")).sorted().toList()) lessons.add(readLesson(f));
         }
+        lessons.sort(Comparator.comparingInt(Lesson::level));   // "Next lesson" goes up through the levels
         for (Level level : levels) findProblems(level);
     }
 

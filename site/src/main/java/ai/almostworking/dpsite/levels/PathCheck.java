@@ -2,10 +2,6 @@ package ai.almostworking.dpsite.levels;
 
 import ai.almostworking.dpsite.levels.RunCheck.Ending;
 import ai.almostworking.dpsite.levels.RunCheck.Report;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Looks at what the student's Minimum Path Sum printed in the browser, and finds the first step that isn't right yet.
@@ -14,7 +10,6 @@ import java.util.regex.Pattern;
 public final class PathCheck {
     /** Outside the grid, f must return more than any walk in the lesson can cost. */
     private static final int HIGH = 1000;
-    private static final Pattern CELL = Pattern.compile("(\\w+)\\[\\w+\\]\\[\\w+\\]");
 
     private record Problem(int step, String message, String why) { }
 
@@ -131,14 +126,10 @@ public final class PathCheck {
         return new Problem(1, message, why);
     }
 
-    /** True when the program looks into a second table or a map. Then Run also tries a large grid. */
+    /** True when the program looks into a table besides the grid, or into a map. Then Run also tries a large grid. */
     static boolean triesMemo(String source) {
         String flat = RunMarks.flat(source);
-        Set<String> tables = new HashSet<>();
-        Matcher m = CELL.matcher(flat);
-        // Without spaces, "return grid[i][j]" reads "returngrid[i][j]". "new int[m][n]" is not a cell.
-        while (m.find()) if (!m.group(1).endsWith("newint")) tables.add(m.group(1).replaceFirst("^return", ""));
-        return tables.size() > 1 || flat.contains("containsKey(") || flat.contains("computeIfAbsent(") || flat.contains(".get(");
+        return RunMarks.tables(flat).size() > 1 || RunMarks.usesMap(flat);
     }
 
     static int cheapest(int[][] grid) {

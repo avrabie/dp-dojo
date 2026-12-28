@@ -1,12 +1,18 @@
 package ai.almostworking.dpsite.levels;
 
 import ai.almostworking.dpsite.levels.RunCheck.Ending;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Helpers for lessons whose Run class prints one line per call. Every line starts with a mark, such as "@ways 5 ",
  * and the check looks for that mark.
  */
 final class RunMarks {
+    private static final Pattern CELL = Pattern.compile("(\\w+)\\[\\w+\\]\\[\\w+\\]");
+
     private RunMarks() { }
 
     /** Java code that prints an expression, or the exception that it throws after the error mark. */
@@ -24,6 +30,19 @@ final class RunMarks {
     /** The code without comments and spaces. */
     static String flat(String source) {
         return source.replaceAll("//[^\n]*", "").replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("\\s+", "");
+    }
+
+    /** The names of the arrays that the code uses with two indexes, such as memo in "memo[i][j]". */
+    static Set<String> tables(String flat) {
+        Set<String> names = new HashSet<>();
+        Matcher m = CELL.matcher(flat);
+        // Without spaces, "return grid[i][j]" reads "returngrid[i][j]". "new int[m][n]" is not a cell.
+        while (m.find()) if (!m.group(1).endsWith("newint")) names.add(m.group(1).replaceFirst("^return", ""));
+        return names;
+    }
+
+    static boolean usesMap(String flat) {
+        return flat.contains("containsKey(") || flat.contains("computeIfAbsent(") || flat.contains(".get(");
     }
 
     static boolean fillsMinusOne(String flat) {

@@ -120,51 +120,47 @@ public final class Reels {
         return r;
     }
 
-    /** Level 3. best[i][w] is the most value from the first i items, in a bag that holds w kilos. */
+    /** Level 3. best[i][w] is the most value from item i on, in a bag with room for w kilos. */
     static Reel knapsack(int[] weight, int[] value, int capacity) {
         int n = weight.length;
-        Reel r = new Reel(440, 250, "A bag with limited room. For every item and every size of bag, skip the item or take it.");
+        Reel r = new Reel(440, 250, "A bag with limited room. For every item and every amount of room, skip the item or take it.");
         int[][] cell = new int[n + 1][capacity + 1];
-        int[] item = new int[n + 1];
+        int[] item = new int[n];
         for (int w = 0; w <= capacity; w++) r.text(120 + w * 39, 22, "small", w == capacity ? w + " kg" : w);
         for (int i = 0; i <= n; i++) {
-            if (i > 0) {
-                item[i] = r.box(8, 34 + i * 52, 84, 44, "item", weight[i - 1] + " kg, " + value[i - 1]);
-            } else {
-                r.text(50, 58, "small", "no items");
-            }
-            for (int w = 0; w <= capacity; w++) cell[i][w] = r.box(102 + w * 39, 34 + i * 52, 36, 44, i == 0 ? "cell done" : "cell", i == 0 ? "0" : "");
+            if (i < n) item[i] = r.box(8, 34 + i * 52, 84, 44, "item", weight[i] + " kg, " + value[i]);
+            else r.text(50, 58 + n * 52, "small", "no items");
+            for (int w = 0; w <= capacity; w++) cell[i][w] = r.box(102 + w * 39, 34 + i * 52, 36, 44, i == n ? "cell done" : "cell", i == n ? "0" : "");
         }
         r.frame(1300, "Each item fits once. Which ones give the most value in " + capacity + " kilos?");
 
         int[][] best = new int[n + 1][capacity + 1];
-        for (int i = 1; i <= n; i++) {
-            r.only("now", item[i]);
+        for (int i = n - 1; i >= 0; i--) {
             for (int w = 0; w <= capacity; w++) {
-                int skip = best[i - 1][w];
-                boolean fits = w >= weight[i - 1];
-                int take = fits ? best[i - 1][w - weight[i - 1]] + value[i - 1] : -1;
-                best[i][w] = Math.max(skip, take);
+                int skip = best[i + 1][w];
+                boolean fits = w >= weight[i];
+                int rest = fits ? best[i + 1][w - weight[i]] : 0;
+                best[i][w] = fits ? Math.max(skip, value[i] + rest) : skip;
                 r.only("now", item[i], cell[i][w]);
-                r.only("read", fits ? new int[] {cell[i - 1][w], cell[i - 1][w - weight[i - 1]]} : new int[] {cell[i - 1][w]});
+                r.only("read", fits ? new int[] {cell[i + 1][w], cell[i + 1][w - weight[i]]} : new int[] {cell[i + 1][w]});
                 r.write(cell[i][w], best[i][w]);
                 r.add(cell[i][w], "done");
-                r.frame(fits ? 620 : 260, fits ? "Bag of " + w + " kg: skip it and keep " + skip + ", or take it for " + (take - value[i - 1]) + " + " + value[i - 1] + "."
-                        : "Bag of " + w + " kg: the item is too heavy, so keep " + skip + ".");
+                r.frame(fits ? 620 : 260, fits ? "Room for " + w + " kg: skip it for " + skip + ", or take it for " + value[i] + " + " + rest + "."
+                        : "Room for " + w + " kg: the item is too heavy, so keep " + skip + ".");
             }
         }
         clear(r);
         int w = capacity;
         List<String> taken = new ArrayList<>();
-        for (int i = n; i > 0; i--) {
+        for (int i = 0; i < n; i++) {
             r.add(cell[i][w], "best");
-            if (best[i][w] != best[i - 1][w]) {
+            if (best[i][w] != best[i + 1][w]) {
                 r.add(item[i], "best");
-                taken.add(0, weight[i - 1] + " kg");
-                w -= weight[i - 1];
+                taken.add(weight[i] + " kg");
+                w -= weight[i];
             }
         }
-        r.frame(END, "Take the items of " + list(taken) + ". Their value is " + best[n][capacity] + ".");
+        r.frame(END, "Take the items of " + list(taken) + ". Their value is " + best[0][capacity] + ".");
         return r;
     }
 

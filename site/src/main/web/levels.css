@@ -295,4 +295,8 @@
 
 /* A small grid of numbers in a lesson. The cells of the walk are red */
 .prices { margin: 16px 0 20px; }
+/* A row of things to pack, with a caption under each number */
+.things { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 20px; font: 700 1.25rem var(--mono); }
+.things.row b, .things.row i { width: 92px; flex: none; height: 72px; align-content: center; }
+.things small { font-family: Atkinson, system-ui, sans-serif; font-size: 1rem; font-weight: 400; }
 .prices .row { display: flex; gap: 6px; margin: 0 0 6px; font: 700 1.25rem var(--mono); }

@@ -185,48 +185,58 @@ return dp[0][0];
 
 ## Level 3: 0/1 knapsack
 
-**Kernel.** Each item is taken once or not at all, and taking it uses up budget. dp\[i\]\[w\] is the best value from the first i items with capacity w.
+**The problem.** The robber from level 1 is back, this time with a bag. The bag holds `capacity` kilos. Every item has a weight and a value, and there is only one of each. Which items give the most value? This is the classic 0/1 knapsack: you take an item 0 times or 1 time.
 
-**Recursion with memo.** Call it with `best(weight, value, n, capacity, new Integer[n + 1][capacity + 1])`.
+**The question.** You stand in front of item `i`. Skip it, or take it?
+
+- **Skip it:** go to the next item with the same room.
+- **Take it, if it fits:** get its value, and go to the next item with less room.
+- **No items left:** the rest is worth 0.
+
+**First, make it right.** Start with `f(weight, value, 0, capacity)`.
 
 ```java
-int best(int[] weight, int[] value, int i, int w, Integer[][] memo) {
-    if (i == 0) return 0;                                   // no items left
-    if (memo[i][w] != null) return memo[i][w];
-    int result = best(weight, value, i - 1, w, memo);       // skip item i
-    if (w >= weight[i - 1])                                 // take it, move on to i - 1
-        result = Math.max(result,
-                best(weight, value, i - 1, w - weight[i - 1], memo) + value[i - 1]);
-    return memo[i][w] = result;
+int f(int[] weight, int[] value, int i, int room) {
+    if (i == weight.length) return 0;                       // no items left
+    int skip = f(weight, value, i + 1, room);
+    int take = 0;
+    if (weight[i] <= room) take = value[i] + f(weight, value, i + 1, room - weight[i]);
+    return Math.max(skip, take);
 }
 ```
 
-Both calls go to i - 1. That is what “each item at most once” looks like in recursion. It also solves only the capacities you can really reach, while the table solves all of them.
-
-**Table.**
+**Then, make it fast.** Different choices can leave the same room for the same items. Two numbers change, `i` and `room`, so the memo needs both: `new int[weight.length][capacity + 1]`, filled with -1.
 
 ```java
-for (int i = 1; i <= n; i++) {
-    for (int w = 0; w <= capacity; w++) {
-        dp[i][w] = dp[i - 1][w];                              // skip item i
-        if (w >= weight[i - 1])                               // take item i
-            dp[i][w] = Math.max(dp[i][w],
-                                dp[i - 1][w - weight[i - 1]] + value[i - 1]);
+if (memo[i][room] != -1) return memo[i][room];
+// skip and take, as before
+return memo[i][room] = Math.max(skip, take);
+```
+
+**Last, drop the recursion.** Fill the table from the last item to the first. Row `n` stays 0, because no items are left there.
+
+```java
+for (int i = n - 1; i >= 0; i--) {
+    for (int room = 0; room <= capacity; room++) {
+        dp[i][room] = dp[i + 1][room];                      // skip item i
+        if (weight[i] <= room)                              // take item i
+            dp[i][room] = Math.max(dp[i][room], value[i] + dp[i + 1][room - weight[i]]);
     }
 }
+return dp[0][capacity];
 ```
 
-In one row, the inner loop must go **down**:
+**One row is enough.** But then the inner loop must go **down**:
 
 ```java
 for (int i = 0; i < n; i++)
-    for (int w = capacity; w >= weight[i]; w--)
-        dp[w] = Math.max(dp[w], dp[w - weight[i]] + value[i]);
+    for (int room = capacity; room >= weight[i]; room--)
+        dp[room] = Math.max(dp[room], value[i] + dp[room - weight[i]]);
 ```
 
-Try one item of weight 2 and value 3 with capacity 4. Going up sets dp\[2\] = 3, then dp\[4\] = dp\[2\] + 3 = 6, so the item was used twice. Going down reads dp\[2\] before this item touched it.
+Try one item of weight 2 and value 3 with capacity 4. Going up sets dp\[2\] = 3, then dp\[4\] = 3 + dp\[2\] = 6, so the item was used twice. Going down reads dp\[2\] before this item touched it.
 
-**What got harder than level 2.** The second coordinate is not in the input. You have to invent it: the budget that is left. You also jump back by the item’s weight instead of to the next cell. Time is O(n × capacity), so it only works when the budget is a reasonably small integer.
+**What got harder than level 2.** The second number is not in the input. You have to invent it: the room that is left. Time is O(n × capacity), so it only works when the capacity is a reasonably small integer.
 
 **Variants usually asked**
 

@@ -1,0 +1,89 @@
+---
+title: 0/1 Knapsack (classic)
+level: 3
+summary: Pack a bag that holds 10 kilos. Skip an item or take it, see the solution with a memo, then write it in Java.
+picture: 4 2 5 1* 3* 6*
+---
+<p class="lead">The robber is back, this time with a bag. It holds 10 kilos. Every item has a weight and a value, and there is only one of each. Which items are worth the most together?</p>
+<main>
+<section id="idea">
+<h2>Skip it, or take it?</h2>
+<div class="things row" role="img" aria-label="Six items: 4 kilos worth 7, 2 kilos worth 4, 5 kilos worth 9, 1 kilo worth 2, 3 kilos worth 6, and 6 kilos worth 12. The best choice is the last three.">
+<i><span>4 kg</span><small>worth 7</small></i><i><span>2 kg</span><small>worth 4</small></i><i><span>5 kg</span><small>worth 9</small></i><b><span>1 kg</span><small>worth 2</small></b><b><span>3 kg</span><small>worth 6</small></b><b><span>6 kg</span><small>worth 12</small></b>
+</div>
+<p>The red items weigh 1 + 3 + 6 = 10 kilos and are worth 2 + 6 + 12 = 20. It is easy to miss: 6 kg and 4 kg fill the bag too, but are worth only 19.</p>
+<p>You stand in front of item <code>i</code>, with some <code>room</code> left in the bag. There are only two possibilities:</p>
+<ul>
+<li><b>skip it:</b> go to item <code>i + 1</code> with the same room,</li>
+<li><b>take it,</b> if it fits: get <code>value[i]</code>, and go to item <code>i + 1</code> with <code>room - weight[i]</code>.</li>
+</ul>
+<p>Keep the <b>better</b> of the two. When no items are left, the rest is worth 0.</p>
+<p>Different choices can leave the same room for the same items, so we remember every answer. Two numbers change, <code>i</code> and <code>room</code>, and that is why the memo has two dimensions.</p>
+<pre><code>class Solution {
+    public int knapsack(int[] weight, int[] value, int capacity) {
+        int[][] memo = new int[weight.length][capacity + 1];
+        for (int[] row : memo) Arrays.fill(row, -1);
+        return f(weight, value, 0, capacity, memo);
+    }
+
+    // The most value from item i on, with this much room left
+    public int f(int[] weight, int[] value, int i, int room, int[][] memo) {
+        if (i == weight.length) return 0;
+        if (memo[i][room] != -1) return memo[i][room];
+        int skip = f(weight, value, i + 1, room, memo);
+        int take = 0;
+        if (weight[i] &lt;= room) {
+            take = value[i] + f(weight, value, i + 1, room - weight[i], memo);
+        }
+        return memo[i][room] = Math.max(skip, take);
+    }
+}</code></pre>
+<p>Why <code>capacity + 1</code>? The room can be anything from 0 to <code>capacity</code>.</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Open the code next to this page and write it without looking up: first the plain recursion, then the memo. Press Run after every change.</p>
+<div class="widget" data-widget="bag-code">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: when do we stop?</h3>
+<p>The items have the indexes 0 to 5. What does <code>f</code> return when no items are left?</p>
+<div class="hint"><p>Then <code>i</code> is equal to <code>weight.length</code>, and there is nothing more to take.</p></div>
+<div class="hint"><pre><code>if (i == weight.length) return 0;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: skip it, or take it</h3>
+<p>Work out both, and return the larger one. You can take an item only when it fits. For the items above, the answer is 20.</p>
+<div class="hint"><p>Both calls go to <code>i + 1</code>. Only the room is different.</p></div>
+<div class="hint"><pre><code>int skip = f(weight, value, i + 1, room);
+int take = 0;
+if (weight[i] &lt;= room) {
+    take = value[i] + f(weight, value, i + 1, room - weight[i]);
+}
+return Math.max(skip, take);</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: the memo</h3>
+<p>Remember the answer for every <code>i</code> and <code>room</code>, where -1 means “not solved yet”. Then Run also tries 40 items.</p>
+<div class="hint"><p>In <code>knapsack</code>, create <code>memo</code> with a row for every item and <code>capacity + 1</code> columns, fill every row with -1, and give it to <code>f</code> as a fifth parameter.</p></div>
+<div class="hint"><p>In <code>f</code>, read <code>memo[i][room]</code> right after the stop. Store the result before you return it.</p></div>
+<div class="hint"><pre><code>// in knapsack
+int[][] memo = new int[weight.length][capacity + 1];
+for (int[] row : memo) Arrays.fill(row, -1);
+return f(weight, value, 0, capacity, memo);
+
+// in f(int[] weight, int[] value, int i, int room, int[][] memo), after the stop
+if (memo[i][room] != -1) return memo[i][room];
+int skip = f(weight, value, i + 1, room, memo);
+int take = 0;
+if (weight[i] &lt;= room) {
+    take = value[i] + f(weight, value, i + 1, room - weight[i], memo);
+}
+return memo[i][room] = Math.max(skip, take);</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+</main>
