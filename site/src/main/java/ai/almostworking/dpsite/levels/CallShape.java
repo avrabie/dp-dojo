@@ -30,6 +30,9 @@ public interface CallShape {
     /** True when the call answers at once, with or without a memo. */
     boolean isBase(int call, int size);
 
+    /** True for a base call that counts as one way to reach the goal. */
+    default boolean isGoal(int call, int size) { return false; }
+
     String label(int call);
 
     String plain(int size, int calls);
@@ -91,6 +94,38 @@ public interface CallShape {
             return "With the memo, " + size + " houses need " + calls + " calls. Only " + work + " do real work, one per house. "
                     + "The " + fromMemo + " with a dashed circle read the memo, the " + base
                     + " grey ones are past the last house and return 0, and the faded ones never happen.";
+        }
+    };
+
+    /** Climbing Stairs: f(i) asks f(i + 1) and f(i + 2). At the top it returns 1, and past the top 0. */
+    CallShape STAIRS = new CallShape() {
+        @Override public int smallest() { return 2; }
+        @Override public int largest() { return 5; }
+        @Override public int start() { return 4; }
+        @Override public String sizeName(int size) { return size + " steps"; }
+        @Override public int root(int size) { return 0; }
+        @Override public int[] children(int call, int size) { return call >= size ? new int[0] : new int[] {call + 1, call + 2}; }
+        @Override public boolean isBase(int call, int size) { return call >= size; }
+        @Override public boolean isGoal(int call, int size) { return call == size; }
+        @Override public String label(int call) { return "" + call; }
+        @Override public String plain(int size, int calls) {
+            return "Every green circle is one way to land exactly on " + size + ". Count them: " + ways(size) + ". "
+                    + "Plain recursion makes " + calls + " calls to find them.";
+        }
+        @Override public String memo(int size, int calls, int work, int fromMemo, int base) {
+            return "Still " + ways(size) + " ways, now with " + calls + " calls. "
+                    + (fromMemo == 0 ? "Nothing repeats yet, so the memo doesn't help. Try more steps."
+                    : (fromMemo == 1 ? "The dashed circle reads" : "The " + fromMemo + " dashed circles read") + " the memo, and the faded calls never happen.");
+        }
+        private int ways(int size) {
+            int now = 1;
+            int before = 0;
+            for (int i = 0; i < size; i++) {
+                int next = now + before;
+                before = now;
+                now = next;
+            }
+            return now;
         }
     };
 }

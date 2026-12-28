@@ -18,7 +18,11 @@ DP works when two things hold. The best answer is built from best answers to sma
 
 ### To rob, or not to rob
 
-A robber stands in front of a house. To rob, or not to rob: that is the question. (Hamlet had it easy, with only one castle.) The one rule: never rob two neighbours, because their alarms are connected.
+**The problem.** Houses stand in a row, and each one has some money. A robber walks down the street and wants to take as much as possible. But neighbours share an alarm: rob two houses next to each other, and the police come. What is the most money the robber can take?
+
+For the houses 2, 7, 9, 3, 1 the answer is 12: rob 2, 9 and 1.
+
+**The question.** The robber stands in front of the first house. To rob, or not to rob: that is the question. (Hamlet had it easy, with only one castle.)
 
 We don't know which choice is better, so we try both. Each one leaves a smaller problem:
 
@@ -85,7 +89,7 @@ The memos below use `Integer` arrays, where `null` means “not solved yet”. T
 
 | Level | Pattern | State | The one new idea |
 | --- | --- | --- | --- |
-| 1 | Fixed look-back | index | Reuse a few earlier answers |
+| 1 | Look forward | index | Each choice moves you 1 or 2 places ahead |
 | 2 | Grid | row, column | Two coordinates |
 | 3 | 0/1 knapsack | item, budget left | A resource that runs out |
 | 4 | Unlimited knapsack | budget | Items can repeat, so loop order matters |
@@ -100,15 +104,26 @@ The memos below use `Integer` arrays, where `null` means “not solved yet”. T
 
 Whichever cells a level reads must be filled first. That is all “order” means.
 
-## Level 1: fixed look-back
+## Level 1: look forward
 
-**Kernel.** The answer at i needs only a fixed number of other answers. In [House Robber](#to-rob-or-not-to-rob) there are two: `rob(i) = max(rob(i+1), nums[i] + rob(i+2))`. You can also start at the other end of the street and look back, at `dp[i-1]` and `dp[i-2]`. The variants below do that.
+**Kernel.** The answer at i needs only a fixed number of other answers. In [House Robber](#to-rob-or-not-to-rob) there are two: `rob(i) = max(rob(i+1), nums[i] + rob(i+2))`.
+
+**Forward, or from the end?** Both work, so take the one that feels natural. The robber starts at the first house, so we look forward. Fibonacci is easier from the end: each number is the sum of the two before it, so start at n and go down to 0.
+
+```java
+int fib(int n) {
+    if (n <= 1) return n;                       // fib(0) = 0, fib(1) = 1
+    return fib(n - 1) + fib(n - 2);
+}
+```
+
+It is the same idea: two smaller problems, a place to stop, and a memo to make it fast.
 
 **Variants usually asked**
 
 | Problem | What changes in the kernel |
 | --- | --- |
-| [70 Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) | Counting, so max becomes +: `dp[i] = dp[i-1] + dp[i-2]` |
+| [70 Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) | Counting, so max becomes +: `f(i) = f(i+1) + f(i+2)` |
 | [746 Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/) | max becomes min, and the goal is one step past the end |
 | [213 House Robber II](https://leetcode.com/problems/house-robber-ii/) | Houses form a circle. Solve twice, once without the first house and once without the last |
 | [91 Decode Ways](https://leetcode.com/problems/decode-ways/) | Climbing Stairs where a step is legal only if the digits form 1 to 26 |

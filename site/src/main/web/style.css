@@ -149,6 +149,8 @@ svg .row-name { font-weight: 400; font-size: 15px; fill: var(--soft); text-ancho
 .call.never, .branch.never { opacity: .13; }
 .call.end circle { fill: var(--grid); stroke: var(--soft); stroke-dasharray: 2 3; }
 .call.end text { fill: var(--soft); }
+.call.goal circle { fill: var(--green-wash); stroke: var(--green); stroke-width: 3; stroke-dasharray: none; }
+.call.goal text { fill: var(--ink); font-weight: 700; }
 
 /* A memo that fills in any order: the cell read from the memo, and the cell just stored */
 .cell.read rect { stroke: var(--green); fill: var(--green-wash); stroke-width: 3; }

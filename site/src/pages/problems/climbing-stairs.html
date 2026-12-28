@@ -1,0 +1,101 @@
+---
+title: Climbing Stairs
+level: 1
+leetcode: 70
+summary: Take 1 step or 2. Count the ways to land exactly on the top, then write it in Java: first plain recursion, then a memo.
+picture: 1* 2 3* 4*
+---
+<p class="lead">You climb n steps, and each time you take 1 or 2. In how many ways can you reach the top?</p>
+<main>
+<section id="idea">
+<h2>1 step, or 2?</h2>
+<p>You stand on step <code>i</code>. There are only two possibilities:</p>
+<ul>
+<li>take <b>1</b> step, and go on from <code>i + 1</code>,</li>
+<li>take <b>2</b> steps, and go on from <code>i + 2</code>.</li>
+</ul>
+<p>We want to count all the ways, so we <b>add</b> the two.</p>
+<p>When do we finish?</p>
+<ul>
+<li><b>Exactly on n:</b> return 1. You arrived, and that is one way.</li>
+<li><b>Past n:</b> return 0. Overshooting is not allowed, so this way doesn’t count.</li>
+</ul>
+<pre><code>class Solution {
+    public int climbStairs(int n) {
+        return f(n, 0);
+    }
+
+    public int f(int n, int i) {
+        if (n == i) return 1;                  // exactly on the top
+        if (i &gt; n) return 0;                   // too far
+        return f(n, i + 1) + f(n, i + 2);      // 1 step, or 2
+    }
+}</code></pre>
+</section>
+
+<section id="tree">
+<h2>See every way</h2>
+<p>A circle is one call, and its number is the step you stand on. Left takes 1 step, right takes 2.</p>
+<div class="widget wide" data-widget="stairs-tree"></div>
+</section>
+
+<section id="memo">
+<h2>Now remember the answers</h2>
+<p>The code is correct, but slow: for 45 steps it makes almost 6 billion calls. The ways from step 2 to the top are always the same, however you got there. So write each answer down the first time.</p>
+<pre><code>class Solution {
+    public int climbStairs(int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, -1);                   // -1: not counted yet
+        return f(n, 0, dp);
+    }
+
+    public int f(int n, int i, int[] dp) {
+        if (n == i) return 1;
+        if (i &gt; n) return 0;
+        if (dp[i] != -1) return dp[i];         // already counted
+        return dp[i] = f(n, i + 1, dp) + f(n, i + 2, dp);
+    }
+}</code></pre>
+<p>Now 45 steps need only 91 calls.</p>
+<p><a href="house-robber.html">House Robber</a> has the same two calls, <code>i+1</code> and <code>i+2</code>. It looks for the best way instead of counting all ways, so it uses <code>max</code> instead of <code>+</code>.</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Open the code next to this page, write one step at a time, and press Run after every change. The class is the one LeetCode asks for, so you can submit it there when you are done.</p>
+<div class="widget" data-widget="stairs-code">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: when do we finish?</h3>
+<p>There are two ways to finish: exactly on the top, or too far. Write both at the start of <code>f</code>.</p>
+<div class="hint"><p>Exactly on the top is one way. Too far is no way at all.</p></div>
+<div class="hint"><pre><code>if (n == i) return 1;
+if (i &gt; n) return 0;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: take 1 step, or 2</h3>
+<p>Count the ways after 1 step and the ways after 2 steps, and return them together. For 5 steps, the answer is 8.</p>
+<div class="hint"><p><code>f(n, i + 1)</code> is the number of ways after you take 1 step.</p></div>
+<div class="hint"><pre><code>return f(n, i + 1) + f(n, i + 2);</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: the memo</h3>
+<p>Remember every answer in an array <code>dp</code>, where -1 means “not counted yet”. Then Run also tries 45 steps.</p>
+<div class="hint"><p>In <code>climbStairs</code>, create <code>dp</code> with n cells, fill it with -1, and give it to <code>f</code> as a third parameter.</p></div>
+<div class="hint"><p>In <code>f</code>, read <code>dp[i]</code> after the two lines that finish, because <code>dp</code> has no cell n. Store the sum in <code>dp[i]</code> before you return it.</p></div>
+<div class="hint"><pre><code>// in climbStairs
+int[] dp = new int[n];
+Arrays.fill(dp, -1);
+return f(n, 0, dp);
+
+// in f(int n, int i, int[] dp)
+if (n == i) return 1;
+if (i &gt; n) return 0;
+if (dp[i] != -1) return dp[i];
+return dp[i] = f(n, i + 1, dp) + f(n, i + 2, dp);</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+</main>

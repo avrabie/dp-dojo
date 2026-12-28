@@ -94,7 +94,7 @@ public final class CallTree {
             case BASE -> "work base";
             default -> "work";
         });
-        e.setAttribute("data-name", name + (shape.isBase(node.call.id(), size) ? " end" : ""));
+        e.setAttribute("data-name", name + (shape.isBase(node.call.id(), size) ? " end" : "") + (shape.isGoal(node.call.id(), size) ? " goal" : ""));
         elements.add(e);
     }
 

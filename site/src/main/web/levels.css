@@ -177,7 +177,7 @@
 .practice { background: var(--cream); color: #10273a; }
 .practice .lead { max-width: 36em; }
 .lessons { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px; }
-.lesson-card { position: relative; background: var(--field); color: var(--reel-ink); border-radius: 14px; padding: clamp(24px, 4vw, 44px); display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: center; justify-content: space-between; }
+.lesson-card { position: relative; background: var(--field); color: var(--reel-ink); border-radius: 14px; padding: clamp(24px, 4vw, 44px); display: flex; flex-wrap: wrap; gap: 28px 48px; align-items: center; align-content: space-between; justify-content: space-between; }
 .lesson-card > div { flex: 1 1 300px; }
 .lesson-card p { max-width: 34em; }
 .lesson-card h3 { font: 800 clamp(2.1rem, 4vw, 3rem)/1 var(--poster); margin: 0 0 12px; }
@@ -186,8 +186,8 @@
 .lesson-card h3 a:focus-visible { outline: none; }
 .lesson-card h3 a:focus-visible::after { outline: 4px solid #10273a; outline-offset: 3px; }
 .lesson-card:hover h3 a { text-decoration: underline; text-decoration-thickness: 3px; }
-.lesson-card .row { display: flex; gap: 6px; margin: 0; font: 700 1.25rem var(--mono); }
-.row b, .row i { display: grid; place-items: center; width: clamp(38px, 4.4vw, 56px); height: clamp(42px, 5vw, 64px); border: 2px solid var(--reel-ink); border-radius: 5px; background: var(--reel-paper); font-style: normal; }
+.lesson-card .row { display: flex; gap: 6px; margin: 0; max-width: 100%; font: 700 1.25rem var(--mono); }
+.row b, .row i { display: grid; place-items: center; flex: 0 1 clamp(38px, 4.4vw, 56px); min-width: 0; width: clamp(38px, 4.4vw, 56px); height: clamp(42px, 5vw, 64px); border: 2px solid var(--reel-ink); border-radius: 5px; background: var(--reel-paper); font-style: normal; }
 .row b { background: var(--coral); color: #10273a; }
 .by-level { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-top: 28px; }
 .by-level p { margin: 0; }

@@ -36,6 +36,11 @@ public interface CodeLesson {
         return "";
     }
 
+    /** How to check the finished program in a browser that can't run it. */
+    default String checkElsewhere() {
+        return "To check it, paste your output under \u201cI prefer my own editor\u201d in the lesson.";
+    }
+
     /** The student's own arrays, or null when there is nothing to draw. */
     Picture picture(RunCheck.Report report);
 

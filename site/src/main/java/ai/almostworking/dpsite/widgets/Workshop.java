@@ -227,7 +227,7 @@ public final class Workshop {
     private void markDone() {
         if (selected == lesson.steps() - 1) {
             say("", JavaRunner.isAvailable() ? "That was the last step. Press Run to check the whole program."
-                    : "That was the last step. To check it, paste your output under \u201cI prefer my own editor\u201d in the lesson.");
+                    : "That was the last step. " + lesson.checkElsewhere());
             intoView(feedback);
             return;
         }
@@ -398,7 +398,7 @@ public final class Workshop {
             pendingWhy = r.why();
         }
         drawRows(r);
-        Dom.text(consoleText, r.console().isEmpty() ? "Your program printed nothing." : r.console());
+        Dom.text(consoleText, !r.console().isEmpty() ? r.console() : output.contains("@main") ? "Your program printed nothing." : "Run stopped before your main method started.");
         console.setHidden(false);
 
         int shown = selected;
