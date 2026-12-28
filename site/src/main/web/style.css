@@ -147,6 +147,18 @@ svg .row-name { font-weight: 400; font-size: 15px; fill: var(--soft); text-ancho
 .call.work circle { fill: var(--blue-wash); stroke-width: 3; }
 .call.memo circle { stroke: var(--green); stroke-dasharray: 4 4; }
 .call.never, .branch.never { opacity: .13; }
+.call.end circle { fill: var(--grid); stroke: var(--soft); stroke-dasharray: 2 3; }
+.call.end text { fill: var(--soft); }
+
+/* A memo that fills in any order: the cell read from the memo, and the cell just stored */
+.cell.read rect { stroke: var(--green); fill: var(--green-wash); stroke-width: 3; }
+.cell.stored rect { stroke: var(--blue); fill: var(--blue-wash); stroke-width: 3; }
+.calls-open { margin: 12px 0 0; font-size: 1rem; color: var(--soft); }
+.calls-open code { color: var(--ink); }
+
+/* The tree of the start page, inside a lesson */
+.calls-band { background: var(--night); color: var(--cream); --trunk: #fff6e4; --leaf: #ff8a5c; border-radius: 14px; padding: 20px 24px; margin: 18px 0; }
+.calls-band :focus-visible { outline-color: var(--yellow); }
 
 .results { list-style: none; padding: 0; margin: 16px 0 0; }
 .results li { padding: 6px 0 6px 14px; margin-bottom: 8px; border-left: 4px solid var(--green); }

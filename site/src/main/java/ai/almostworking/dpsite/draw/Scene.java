@@ -21,6 +21,16 @@ public final class Scene {
     public int wrongRow = -1;
     public int wrongColumn = -1;
     public boolean showArrows = true;
+    /** Which columns are finished, for an algorithm that doesn't fill from left to right. Null means: use filled. */
+    public boolean[] done;
+    /** What an empty cell shows, for example "-1" for a memo that hasn't been filled. */
+    public String blank = "";
+    /** A column whose answer is read from the memo right now, or -1. */
+    public int read = -1;
+    /** A column whose answer was just stored, or -1. */
+    public int stored = -1;
+    /** The calls that are open right now, for example "f(0) → f(2)". Null when there are none to show. */
+    public String calls;
     /** The columns that belong to the chain we collected. */
     public final boolean[] chain;
 

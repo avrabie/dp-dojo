@@ -115,15 +115,17 @@ public final class ArrayView {
             indexPill[c].setAttribute("class", "index" + who);
             Dom.text(indexText[c], isI ? "i = " + c : isJ ? "j = " + c : "" + c);
 
-            boolean done = c < s.filled;
+            boolean done = s.done != null ? s.done[c] : c < s.filled;
             boolean draft = isI && !done && s.draft != null;
             for (int r = 0; r < cell.length; r++) {
                 String state = done ? " done" : draft ? " draft" : " empty";
                 if (r != parentRow && c == s.best) state += " best";
                 if (r == s.wrongRow && c == s.wrongColumn) state += " wrong";
+                if (r != parentRow && c == s.read) state += " read";
+                if (r != parentRow && c == s.stored) state += " stored";
                 cell[r][c].setAttribute("class", "cell" + state + who + chain);
                 int value = done ? s.rows[r][c] : draft ? s.draft[r] : Scene.UNKNOWN;
-                Dom.text(cellText[r][c], value == Scene.UNKNOWN ? "" : "" + value);
+                Dom.text(cellText[r][c], value == Scene.UNKNOWN ? (done || draft ? "" : s.blank) : "" + value);
             }
 
             int parent = parentRow < 0 ? -1 : done ? s.rows[parentRow][c] : draft ? s.draft[parentRow] : -1;
@@ -202,10 +204,11 @@ public final class ArrayView {
     }
 
     private void drawArrow(Element g, int from, int to) {
-        int x1 = x(from) - 6;
-        int x2 = x(to) + 6;
+        int inward = to < from ? 6 : -6;
+        int x1 = x(from) - inward;
+        int x2 = x(to) + inward;
         int y = top;
-        int h = (18 + 11 * (from - to)) * 4 / 3;
+        int h = (18 + 11 * Math.abs(from - to)) * 4 / 3;
         g.querySelector(".line").setAttribute("d",
                 "M" + x1 + " " + y + " C" + x1 + " " + (y - h) + " " + x2 + " " + (y - h) + " " + x2 + " " + (y - 6));
         g.querySelector(".head").setAttribute("d",

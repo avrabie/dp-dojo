@@ -1,0 +1,183 @@
+---
+title: House Robber
+level: 1
+leetcode: 198
+summary: Rob a row of houses by hand, watch the memo fill from right to left, then write the recursion in Java and make it fast with a memo.
+picture: 2* 7 9* 3 1*
+---
+<p class="lead">Houses stand in a row, and each one has some money. Take as much as you can. But never rob two neighbours: their alarms are connected.</p>
+<nav aria-label="On this page"><ul class="parts">
+<li><a href="#hand">Try it by hand</a></li><li><a href="#watch">Watch it</a></li><li><a href="#guess">Guess the memo</a></li><li><a href="#write">Write it</a></li><li><a href="#memo">Why the memo matters</a></li><li><a href="#table">As a table</a></li>
+</ul></nav>
+<main>
+<noscript><p>The pictures on this page need JavaScript. The lesson steps and hints work without it.</p></noscript>
+
+<section id="hand">
+<h2>Try it by hand</h2>
+<p>Click houses to rob them. Find the largest total.</p>
+<div class="widget" data-widget="hr-pick"></div>
+<p>Did you rob every second house? That works here. Now try these four houses.</p>
+<div class="widget" data-widget="hr-pick" data-nums="2 1 1 2"></div>
+<p>Every second house gives 3, but houses 0 and 3 give 4. So there is no fixed pattern. At every house, you choose.</p>
+<h3>One question, asked at every house</h3>
+<p>Stand at house <code>i</code> and ask: “What is the most money from here to the end?” Call that <code>f(i)</code>. You have two choices:</p>
+<ul>
+<li><b>Rob</b> house i. Take <code>nums[i]</code>. House i + 1 is its neighbour, so go on at i + 2: <code>nums[i] + f(i + 2)</code>.</li>
+<li><b>Skip</b> house i. Take nothing here, and go on at i + 1: <code>f(i + 1)</code>.</li>
+</ul>
+<p><code>f(i)</code> is the larger of the two. Past the last house nothing is left, so there <code>f</code> is 0. The answer is <code>f(0)</code>.</p>
+<p class="soft">We look forward, so the memo fills from right to left, and the answer is in the first cell. You can also start at the other end of the street and look back at i − 1 and i − 2. Many solutions do that, and it gives the same answer.</p>
+</section>
+
+<section id="watch">
+<h2>Watch the memo fill in</h2>
+<p><code>dp</code> is the memo. -1 means “not solved yet”. The line under the picture shows the calls that are waiting for an answer. Watch the green cells: there <code>f</code> reads an answer instead of working it out again.</p>
+<div class="widget wide player" data-widget="hr-player">
+<pre class="code" tabindex="0" aria-label="The Java code"><span data-line="start">int rob(int[] nums) {</span><span data-line="start">    int[] dp = new int[nums.length];</span><span data-line="start">    Arrays.fill(dp, -1);</span><span data-line="answer">    return f(nums, 0, dp);</span><span>}</span><span></span><span data-line="call">int f(int[] nums, int i, int[] dp) {</span><span data-line="base">    if (i &gt;= nums.length) return 0;</span><span data-line="read">    if (dp[i] != -1) return dp[i];</span><span data-line="rob">    int rob = nums[i] + f(nums, i + 2, dp);</span><span data-line="skip">    int skip = f(nums, i + 1, dp);</span><span data-line="store">    return dp[i] = Math.max(rob, skip);</span><span>}</span></pre>
+</div>
+<h3>Two questions to think about</h3>
+<details><summary>Why does the memo fill from right to left?</summary>
+<p><code>f(0)</code> can’t finish before it knows <code>f(2)</code> and <code>f(1)</code>. Those wait for the houses after them, and so on. The first call that can finish is the one for the last house, because nothing comes after it. So the answers come back from the right.</p>
+</details>
+<details><summary>House 4 asks <code>f(6)</code>, but there is no house 6. Is that a bug?</summary>
+<p>No. From the last house, rob jumps two houses ahead. The base case <code>i &gt;= nums.length</code> catches both 5 and 6, and returns 0. With <code>i == nums.length</code>, 6 would slip through.</p>
+</details>
+</section>
+
+<section id="guess">
+<h2>Guess the memo</h2>
+<p>Now you are the algorithm. Fill <code>dp</code> from the last house to the first. For each house, compare rob, <code>nums[i] + dp[i + 2]</code>, with skip, <code>dp[i + 1]</code>. Past the end, count 0.</p>
+<div class="widget wide" data-widget="hr-guess"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Open the code next to this lesson, or maximize it when you want to focus. Write one small step at a time, and press Run after every change. Run compiles your Java in this page and draws your own <code>dp</code>. If you wrote a step somewhere else, or only want to read on, press “I’ve done this”.</p>
+<p>First you write plain recursion. It gives the right answer, but slowly. Then a memo makes it fast.</p>
+<div class="widget" data-widget="hr-code">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the base case</h3>
+<p>When <code>i</code> is past the last house, no money is left. Return 0. Put this line at the top of <code>f</code>, before anything reads <code>nums[i]</code>.</p>
+<p>Run asks <code>f(5)</code> and <code>f(6)</code> for five houses, and both must be 0. Your answer is still 2, because for now <code>f</code> only takes house 0.</p>
+<div class="hint"><p>“Past the last house” means that i is <code>nums.length</code> or more.</p></div>
+<div class="hint"><p>From house 4, rob jumps to house 6. So check with <code>&gt;=</code>, not <code>==</code>.</p></div>
+<div class="hint"><pre><code>if (i &gt;= nums.length) return 0;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: rob house i</h3>
+<p>Take <code>nums[i]</code>, and add the most money from house i + 2 to the end. House i + 1 is the neighbour, so you can’t rob it. Return that for now.</p>
+<p>For 2, 7, 9, 3, 1 the answer becomes 12: houses 0, 2 and 4. Is it always right? Think of 2, 1, 1, 2.</p>
+<div class="hint"><p><code>f</code> may call itself. <code>f(nums, i + 2, dp)</code> is the most money from house i + 2 to the end.</p></div>
+<div class="hint"><pre><code>int rob = nums[i] + f(nums, i + 2, dp);
+return rob;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: skip house i, and return the larger</h3>
+<p>Skipping house i takes nothing here, and goes on at house i + 1. Work out both choices, and return the larger one.</p>
+<p>Now every answer is right: 12 for 2, 7, 9, 3, 1, and 4 for 2, 1, 1, 2. But <code>dp</code> still prints all zeros, because nothing writes in it. The program is correct, but slow.</p>
+<div class="hint"><p>skip is <code>f(nums, i + 1, dp)</code>.</p></div>
+<div class="hint"><p><code>Math.max(a, b)</code> returns the larger of two numbers.</p></div>
+<div class="hint"><pre><code>int rob = nums[i] + f(nums, i + 2, dp);
+int skip = f(nums, i + 1, dp);
+return Math.max(rob, skip);</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: the memo</h3>
+<p>Plain recursion solves the same house again and again: for five houses, <code>f(3)</code> is solved three times. Remember each answer the first time. There are three small changes:</p>
+<ol>
+<li>In <code>rob</code>, fill <code>dp</code> with -1 before you call <code>f</code>.</li>
+<li>In <code>f</code>, after the base case: if <code>dp[i]</code> isn’t -1, return it.</li>
+<li>At the end of <code>f</code>, store the result in <code>dp[i]</code> before you return it.</li>
+</ol>
+<p><b>Why -1, and not 0?</b> <code>dp</code> starts with zeros, but 0 can be a real answer. With the houses 0, 0, 0, every answer is 0. If 0 meant “not solved yet”, <code>f</code> couldn’t tell a solved house from a new one. Money is never negative, so -1 is never a real answer.</p>
+<p>Now <code>dp</code> prints <code>[12, 10, 10, 3, 1]</code>. Read it from the right: from house 4 you get 1, from house 3 you get 3, and from house 0 you get 12.</p>
+<div class="hint"><p><code>Arrays.fill(dp, -1)</code> sets every cell to -1.</p></div>
+<div class="hint"><p>Read the memo after the base case, because <code>dp</code> has no cell <code>nums.length</code>.</p></div>
+<div class="hint"><p>In Java, <code>return dp[i] = x;</code> stores x and returns it in one line.</p></div>
+<div class="hint"><pre><code>// in rob
+Arrays.fill(dp, -1);
+
+// in f
+if (i &gt;= nums.length) return 0;
+if (dp[i] != -1) return dp[i];
+int rob = nums[i] + f(nums, i + 2, dp);
+int skip = f(nums, i + 1, dp);
+return dp[i] = Math.max(rob, skip);</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+
+<details>
+<summary>I prefer my own editor</summary>
+<p><a href="../files/HouseRobberStarter.java" download>Download the starter file</a>, follow the same steps, and paste what your program prints here.</p>
+<div class="widget" data-widget="hr-check"></div>
+</details>
+
+<h3>Submit it</h3>
+<p>LeetCode calls the method <code>public int rob(int[] nums)</code>. Keep <code>f</code> next to it, and remove the <code>show</code> lines. You can compare with the <a href="../files/HouseRobberSolution.java" download>finished file</a>.</p>
+</section>
+
+<section id="memo">
+<h2>Why the memo matters</h2>
+<p>Here is every call for a few houses. A circle is one call: 2 means <code>f(2)</code>. Rob is the left branch, skip is the right one. Turn the memo on.</p>
+<div class="widget wide" data-widget="hr-tree"></div>
+<p>Without the memo, each house more makes about 1.6 times as many calls. With it, every house is solved once, and the calls grow by two per house.</p>
+<div class="calls-band calls" data-widget="calls">
+<canvas role="img" aria-label="A tree with one branch for every call of the recursion"></canvas>
+<p class="calls-numbers" aria-live="polite"><strong class="calls-count"></strong> <span class="calls-label"></span></p>
+<div class="calls-controls"><button type="button" class="primary">Remember every answer</button>
+<label for="hr-houses">Houses</label><input id="hr-houses" type="range" min="3" max="16" value="10"></div>
+</div>
+</section>
+
+<section id="table">
+<h2>The same idea as a table</h2>
+<p>The memo fills from right to left anyway. So you can fill it with a loop instead, in that order. Then every value you read is already there, and there is no recursion at all. Two extra cells past the end hold the 0 of the base case.</p>
+<pre><code>int rob(int[] nums) {
+    int n = nums.length;
+    int[] dp = new int[n + 2];                              // dp[n] and dp[n + 1] are 0
+    for (int i = n - 1; i &gt;= 0; i--)                        // right to left
+        dp[i] = Math.max(nums[i] + dp[i + 2], dp[i + 1]);   // rob, or skip
+    return dp[0];
+}</code></pre>
+<p>Look at the loop: <code>dp[i]</code> only needs the two cells after it. So two variables are enough, and the memory becomes O(1). The time stays O(n).</p>
+<pre><code>int rob(int[] nums) {
+    int next = 0;                     // dp[i + 1]
+    int afterNext = 0;                // dp[i + 2]
+    for (int i = nums.length - 1; i &gt;= 0; i--) {
+        int now = Math.max(nums[i] + afterNext, next);
+        afterNext = next;
+        next = now;
+    }
+    return next;
+}</code></pre>
+
+<h3>House Robber II: the houses stand in a circle</h3>
+<p>In <a href="https://leetcode.com/problems/house-robber-ii/">213 House Robber II</a>, the first and the last house are neighbours too, so you can’t rob both. Solve the row twice: once without the last house, and once without the first. Take the larger answer. The code above only needs a start and an end.</p>
+<pre><code>int robCircle(int[] nums) {
+    int n = nums.length;
+    if (n == 1) return nums[0];                       // one house: no neighbour at all
+    return Math.max(rob(nums, 0, n - 2), rob(nums, 1, n - 1));
+}
+
+int rob(int[] nums, int from, int to) {               // the houses from..to, both included
+    int next = 0;
+    int afterNext = 0;
+    for (int i = to; i &gt;= from; i--) {
+        int now = Math.max(nums[i] + afterNext, next);
+        afterNext = next;
+        next = now;
+    }
+    return next;
+}</code></pre>
+<h3>Variants that are often asked</h3>
+<div class="scroll"><table><thead><tr><th>Problem</th><th>What changes</th></tr></thead><tbody>
+<tr><td><a href="https://leetcode.com/problems/climbing-stairs/">70 Climbing Stairs</a></td><td>Count the ways, so max becomes +: <code>f(i) = f(i + 1) + f(i + 2)</code></td></tr>
+<tr><td><a href="https://leetcode.com/problems/min-cost-climbing-stairs/">746 Min Cost Climbing Stairs</a></td><td>max becomes min, and you pay for every step you stand on</td></tr>
+<tr><td><a href="https://leetcode.com/problems/house-robber-ii/">213 House Robber II</a></td><td>A circle: solve twice, without the first house and without the last</td></tr>
+<tr><td><a href="https://leetcode.com/problems/house-robber-iii/">337 House Robber III</a></td><td>The houses form a tree. Each node returns two answers: robbed, and not robbed (level 9)</td></tr>
+</tbody></table></div>
+</section>
+</main>

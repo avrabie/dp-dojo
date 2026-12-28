@@ -6,7 +6,7 @@ Dynamic programming is recursion that never solves the same smaller problem twic
 
 Answer five questions, in this order, and the code writes itself:
 
-1. **State.** What is the least I must know to describe a smaller problem? Say it as a full sentence: “dp\[i\] is the most money I can take from the first i houses.”
+1. **State.** What is the least I must know to describe a smaller problem? Say it as a full sentence: “rob(i) is the most money I can take from house i to the end of the street.”
 2. **Choice.** What can the last step be?
 3. **Recurrence.** For each choice, which smaller answer do I need, and how do I combine them (max, min, +, OR)?
 4. **Base case.** Which problems are so small that the answer is known?
@@ -16,51 +16,54 @@ Most failed attempts fail at question 1. If you cannot write the recurrence, the
 
 DP works when two things hold. The best answer is built from best answers to smaller problems, and those smaller problems repeat. If they do not repeat, plain recursion is enough.
 
-### One problem, four versions
+### To rob, or not to rob
 
-House Robber: take money from houses in a row, but never from two neighbours. At house i you either skip it, and keep the best up to i-1, or rob it, and add its money to the best up to i-2.
+A robber stands in front of a house. To rob, or not to rob: that is the question. (Hamlet had it easy, with only one castle.) The one rule: never rob two neighbours, because their alarms are connected.
 
-**Version 1, recursion.** Write the choice down directly. It is correct but exponential, because the same i is solved again and again.
+We don't know which choice is better, so we try both. Each one leaves a smaller problem:
+
+- **Not to rob:** ask the same question at the next house, `i+1`.
+- **To rob:** take the money. The next house is now forbidden, so go on at `i+2`.
+
+No more houses, no more money: there the answer is 0.
+
+**First, make it right.** The same story in Java:
 
 ```java
-int rob(int[] a, int i) {
-    if (i < 0) return 0;                                    // base case
-    return Math.max(rob(a, i - 1), rob(a, i - 2) + a[i]);   // skip, or rob
+int rob(int[] nums, int i) {
+    if (i >= nums.length) return 0;             // no more houses
+    int skip = rob(nums, i + 1);                // not to rob
+    int take = nums[i] + rob(nums, i + 2);      // to rob
+    return Math.max(skip, take);
 }
 ```
 
-**Version 2, memo.** Same code, but store each answer the first time. Now it is O(n).
+For 2, 7, 9, 3, 1, `rob(nums, 0)` returns 12. That is correct, but slow: you reach house 2 by skipping two houses or by robbing house 0, and each time the rest of the street is worked out again.
+
+**Then, make it fast.** Write down each answer the first time. This memo starts filled with -1, for “not solved yet”.
 
 ```java
-int rob(int[] a, int i, int[] memo) {                       // memo starts filled with -1
-    if (i < 0) return 0;
-    if (memo[i] != -1) return memo[i];
-    return memo[i] = Math.max(rob(a, i - 1, memo), rob(a, i - 2, memo) + a[i]);
+int rob(int[] nums, int i, int[] memo) {
+    if (i >= nums.length) return 0;
+    if (memo[i] != -1) return memo[i];          // already solved
+    int skip = rob(nums, i + 1, memo);
+    int take = nums[i] + rob(nums, i + 2, memo);
+    return memo[i] = Math.max(skip, take);
 }
 ```
 
-**Version 3, table.** Drop the recursion and fill from small to large. Here dp\[i\] covers the first i houses, so house i is `a[i - 1]`.
+**Last, drop the recursion.** The memo fills from the last house to the first, and a loop can do that too.
 
 ```java
-int[] dp = new int[n + 1];
-dp[1] = a[0];                                               // assumes n >= 1
-for (int i = 2; i <= n; i++)
-    dp[i] = Math.max(dp[i - 1], dp[i - 2] + a[i - 1]);
+int[] dp = new int[nums.length + 2];            // two extra zeros: no more houses
+for (int i = nums.length - 1; i >= 0; i--)
+    dp[i] = Math.max(dp[i + 1], nums[i] + dp[i + 2]);
+return dp[0];
 ```
 
-**Version 4, less memory.** Only two old cells are ever read, so keep two variables.
+Each house reads only the two answers after it, so two variables can even replace the array.
 
-```java
-int prev2 = 0, prev1 = 0;
-for (int x : a) {
-    int cur = Math.max(prev1, prev2 + x);
-    prev2 = prev1;
-    prev1 = cur;
-}
-return prev1;
-```
-
-When you are stuck on a new problem, start at version 1. Versions 2 to 4 are mechanical.
+When you are stuck on a new problem, write the first version. The others are mechanical.
 
 ### Memo or table?
 
@@ -99,11 +102,7 @@ Whichever cells a level reads must be filled first. That is all “order” mean
 
 ## Level 1: fixed look-back
 
-**Kernel.** The answer at i depends on a fixed number of answers just before it. House Robber above is the model: `dp[i] = max(dp[i-1], dp[i-2] + a[i-1])`. It takes O(n) time and O(1) memory.
-
-**Recursion with memo and table.** Both are written out in [One problem, four versions](#one-problem-four-versions): version 2 is the memo, versions 3 and 4 are the table.
-
-**What is hard here.** Only the change of habit: define the answer for a prefix, then ask what the last step was.
+**Kernel.** The answer at i needs only a fixed number of other answers. In [House Robber](#to-rob-or-not-to-rob) there are two: `rob(i) = max(rob(i+1), nums[i] + rob(i+2))`. You can also start at the other end of the street and look back, at `dp[i-1]` and `dp[i-2]`. The variants below do that.
 
 **Variants usually asked**
 

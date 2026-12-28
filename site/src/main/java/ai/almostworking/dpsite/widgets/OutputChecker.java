@@ -2,15 +2,26 @@ package ai.almostworking.dpsite.widgets;
 
 import ai.almostworking.dpsite.draw.Dom;
 import ai.almostworking.dpsite.levels.OutputCheck;
+import java.util.List;
+import java.util.function.Function;
 import org.teavm.jso.dom.html.HTMLElement;
 import org.teavm.jso.dom.html.HTMLTextAreaElement;
 
 /** The student pastes the output of their own program and reads what is right and what isn't. */
 public final class OutputChecker {
+    /** What Largest Divisible Subset prints. */
+    public static final String LDS_EXAMPLE = "nums:      1   2   3   4   8   9\nlen:       ...\nparent:    ...\nanswer: [...]";
+
+    private final Function<String, List<OutputCheck.Finding>> checker;
     private final HTMLTextAreaElement box;
     private final HTMLElement results;
 
-    public OutputChecker(HTMLElement host) {
+    /**
+     * @param example  what the output looks like, shown in the empty box
+     * @param checker  reads the output and says what is right and what isn't
+     */
+    public OutputChecker(HTMLElement host, String example, Function<String, List<OutputCheck.Finding>> checker) {
+        this.checker = checker;
         host.setTextContent("");
         HTMLElement form = Dom.add(host, "form", "");
         HTMLElement label = Dom.add(form, "label", "");
@@ -18,7 +29,7 @@ public final class OutputChecker {
         box = (HTMLTextAreaElement) Dom.add(form, "textarea", "");
         box.setRows(5);
         box.setAttribute("spellcheck", "false");
-        box.setPlaceholder("nums:      1   2   3   4   8   9\nlen:       ...\nparent:    ...\nanswer: [...]");
+        box.setPlaceholder(example);
         Dom.text(Dom.add(form, "button", "primary"), "Check my output");
         results = Dom.add(host, "ul", "results");
         results.setAttribute("aria-live", "polite");
@@ -27,7 +38,7 @@ public final class OutputChecker {
 
     private void check() {
         results.setTextContent("");
-        for (OutputCheck.Finding f : OutputCheck.check(box.getValue())) {
+        for (OutputCheck.Finding f : checker.apply(box.getValue())) {
             HTMLElement li = Dom.add(results, "li", f.ok() ? "ok" : "todo");
             Dom.text(Dom.add(li, "strong", ""), f.ok() ? "Right" : "Look here");
             Dom.rich(Dom.add(li, "span", ""), f.full());

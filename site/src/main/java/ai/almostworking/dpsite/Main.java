@@ -2,13 +2,21 @@ package ai.almostworking.dpsite;
 
 import ai.almostworking.dpsite.home.CallsView;
 import ai.almostworking.dpsite.home.MountainView;
+import ai.almostworking.dpsite.levels.CallShape;
+import ai.almostworking.dpsite.levels.HouseRobber;
+import ai.almostworking.dpsite.levels.HrCheck;
+import ai.almostworking.dpsite.levels.HrCode;
 import ai.almostworking.dpsite.levels.LargestDivisibleSubset;
+import ai.almostworking.dpsite.levels.LdsCode;
+import ai.almostworking.dpsite.levels.OutputCheck;
+import ai.almostworking.dpsite.player.Numbers;
 import ai.almostworking.dpsite.player.Player;
 import ai.almostworking.dpsite.reels.ReelView;
 import ai.almostworking.dpsite.reels.Reels;
 import ai.almostworking.dpsite.widgets.CallTree;
 import ai.almostworking.dpsite.widgets.FollowParents;
 import ai.almostworking.dpsite.widgets.GuessCells;
+import ai.almostworking.dpsite.widgets.GuessMemo;
 import ai.almostworking.dpsite.widgets.OutputChecker;
 import ai.almostworking.dpsite.widgets.PickGroup;
 import ai.almostworking.dpsite.widgets.Playground;
@@ -22,6 +30,8 @@ import org.teavm.jso.dom.xml.NodeList;
 public final class Main {
     private static final int[] LESSON = {4, 8, 1, 9, 2, 3};
 
+    private static final int[] HOUSES = {2, 7, 9, 3, 1};
+
     public static void main(String[] args) {
         NodeList<? extends HTMLElement> hosts = Window.current().getDocument().querySelectorAll("[data-widget]");
         for (int k = 0; k < hosts.getLength(); k++) {
@@ -34,13 +44,19 @@ public final class Main {
                 case "reel-pause" -> ReelView.pauseButton(host);
                 case "problem-filter" -> new ProblemFilter(host);
                 case "playground" -> new Playground(host);
-                case "lds-pick" -> new PickGroup(host, LESSON);
+                case "lds-pick" -> new PickGroup(host, LESSON, PickGroup.dividing());
                 case "lds-follow" -> new FollowParents(host, LESSON);
                 case "lds-player" -> new Player(host, LESSON, nums -> new LargestDivisibleSubset(nums).frames(), 1, "len", "parent");
                 case "lds-guess" -> new GuessCells(host, new int[] {2, 3, 4, 8, 9, 12, 27, 81});
-                case "lds-check" -> new OutputChecker(host);
-                case "lds-code" -> new Workshop(host);
-                case "lds-tree" -> new CallTree(host);
+                case "lds-check" -> new OutputChecker(host, OutputChecker.LDS_EXAMPLE, OutputCheck::check);
+                case "lds-code" -> new Workshop(host, LdsCode.LESSON);
+                case "lds-tree" -> new CallTree(host, CallShape.DIVISORS);
+                case "hr-pick" -> new PickGroup(host, host.hasAttribute("data-nums") ? Numbers.money(host.getAttribute("data-nums")) : HOUSES, PickGroup.houses());
+                case "hr-player" -> new Player(host, HOUSES, nums -> new HouseRobber(nums).frames(), Numbers::money, "Next call", -1, "dp");
+                case "hr-guess" -> new GuessMemo(host, HOUSES);
+                case "hr-code" -> new Workshop(host, HrCode.LESSON);
+                case "hr-check" -> new OutputChecker(host, "nums: [2, 7, 9, 3, 1]\ndp: [...]\nanswer: ...", HrCheck::pasted);
+                case "hr-tree" -> new CallTree(host, CallShape.HOUSES);
                 default -> throw new IllegalStateException("Unknown widget " + host.getAttribute("data-widget"));
             }
         }

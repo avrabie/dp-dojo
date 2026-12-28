@@ -18,10 +18,12 @@ import org.teavm.jso.dom.xml.NodeList;
  */
 public final class Player {
     private final Function<int[], List<Frame>> algorithm;
+    private final Function<String, int[]> parse;
     private final String[] rowNames;
     private final int parentRow;
     private final HTMLElement stage;
     private final HTMLElement message;
+    private final HTMLElement calls;
     private final HTMLElement code;
     private final HTMLElement playButton;
     private final HTMLElement backButton;
@@ -40,7 +42,17 @@ public final class Player {
 
     /** The host element holds the code listing, a pre with class "code". */
     public Player(HTMLElement host, int[] start, Function<int[], List<Frame>> algorithm, int parentRow, String... rowNames) {
+        this(host, start, algorithm, Numbers::parse, "Next number", parentRow, rowNames);
+    }
+
+    /**
+     * @param parse         reads the numbers that the student types, and throws IllegalArgumentException with a message
+     * @param chapterLabel  the button that jumps to the next frame with chapter set
+     */
+    public Player(HTMLElement host, int[] start, Function<int[], List<Frame>> algorithm, Function<String, int[]> parse,
+                  String chapterLabel, int parentRow, String... rowNames) {
         this.algorithm = algorithm;
+        this.parse = parse;
         this.rowNames = rowNames;
         this.parentRow = parentRow;
         this.code = host.querySelector(".code");
@@ -49,6 +61,8 @@ public final class Player {
         host.insertBefore(left, host.getFirstChild());
 
         stage = Dom.add(left, "div", "stage");
+        calls = Dom.add(left, "p", "calls-open");
+        calls.setHidden(true);
         message = Dom.add(left, "p", "message");
         message.setAttribute("aria-live", "polite");
 
@@ -56,7 +70,7 @@ public final class Player {
         backButton = Dom.button(controls, "Back", "", () -> { pause(); show(position - 1); });
         playButton = Dom.button(controls, "Play", "primary", this::togglePlay);
         nextButton = Dom.button(controls, "Next", "", () -> { pause(); show(position + 1); });
-        Dom.button(controls, "Next number", "quiet", this::nextChapter);
+        Dom.button(controls, chapterLabel, "quiet", this::nextChapter);
         HTMLElement speedLabel = Dom.add(controls, "label", "speed");
         speedLabel.appendChild(Window.current().getDocument().createTextNode("Speed "));
         speed = (HTMLSelectElement) Dom.add(speedLabel, "select", "");
@@ -109,7 +123,7 @@ public final class Player {
 
     private void useNumbers() {
         try {
-            int[] nums = Numbers.parse(numbers.getValue());
+            int[] nums = parse.apply(numbers.getValue());
             Dom.text(error, "");
             load(nums);
         } catch (IllegalArgumentException e) {
@@ -122,6 +136,8 @@ public final class Player {
         Frame f = frames.get(position);
         view.render(f.scene());
         Dom.rich(message, f.message());
+        calls.setHidden(f.scene().calls == null);
+        Dom.rich(calls, f.scene().calls == null ? "" : "Open calls: `" + f.scene().calls + "`");
         timeline.setValue("" + position);
         Dom.text(counter, "step " + (position + 1) + " of " + frames.size());
         disable(backButton, position == 0);

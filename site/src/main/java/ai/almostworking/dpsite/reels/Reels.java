@@ -32,10 +32,10 @@ public final class Reels {
         };
     }
 
-    /** Level 1. best[i] is the most money from the houses up to i. */
+    /** Level 1. best[i] is the most money from house i to the end of the street. */
     static Reel houses(int[] money) {
         int n = money.length;
-        Reel r = new Reel(440, 250, "A row of houses. The best total at each house uses only the two totals before it.");
+        Reel r = new Reel(440, 250, "A row of houses. The best total from each house on uses only the two totals after it.");
         int[] house = new int[n];
         int[] cell = new int[n];
         for (int i = 0; i < n; i++) {
@@ -46,33 +46,34 @@ public final class Reels {
         }
         int a1 = r.path("arrow off", "");
         int a2 = r.path("arrow off", "");
-        r.frame(1100, "Take the most money, but never from two neighbours.");
+        r.frame(1100, "To rob, or not to rob? Never two neighbours.");
 
         int[] best = new int[n];
-        for (int i = 0; i < n; i++) {
-            int skip = i > 0 ? best[i - 1] : 0;
-            int rob = money[i] + (i > 1 ? best[i - 2] : 0);
+        for (int i = n - 1; i >= 0; i--) {
+            int skip = i + 1 < n ? best[i + 1] : 0;
+            int rest = i + 2 < n ? best[i + 2] : 0;
+            int rob = money[i] + rest;
             best[i] = Math.max(skip, rob);
             double x = 55 + i * 66;
-            showArrow(r, a1, i > 0, x - 66, 178, x - 8, 178, 14);
-            showArrow(r, a2, i > 1, x - 132, 178, x, 178, 22);
+            showArrow(r, a1, i + 1 < n, x + 66, 178, x + 8, 178, -14);
+            showArrow(r, a2, i + 2 < n, x + 132, 178, x, 178, -22);
             r.only("now", cell[i], house[i]);
-            r.only("read", i > 1 ? new int[] {cell[i - 1], cell[i - 2]} : i > 0 ? new int[] {cell[i - 1]} : new int[0]);
+            r.only("read", i + 2 < n ? new int[] {cell[i + 1], cell[i + 2]} : i + 1 < n ? new int[] {cell[i + 1]} : new int[0]);
             r.write(cell[i], best[i]);
             r.add(cell[i], "done");
-            r.frame(1500, i == 0 ? "One house: take its " + money[0] + "."
-                    : "Skip this house and keep " + skip + ", or rob it for " + (i > 1 ? best[i - 2] : 0) + " + " + money[i] + ". Best: " + best[i] + ".");
+            r.frame(1500, i == n - 1 ? "The last house: take its " + money[i] + "."
+                    : "Not to rob: " + skip + ". To rob: " + money[i] + " + " + rest + ". Best: " + best[i] + ".");
         }
         clear(r, a1, a2);
         List<String> robbed = new ArrayList<>();
-        for (int i = n - 1; i >= 0; i--) {
-            if (best[i] == (i > 0 ? best[i - 1] : 0)) continue;
+        for (int i = 0; i < n; i++) {
+            if (best[i] == (i + 1 < n ? best[i + 1] : 0)) continue;
             r.add(house[i], "best");
-            robbed.add(0, "" + money[i]);
-            i--;
+            robbed.add("" + money[i]);
+            i++;
         }
-        r.add(cell[n - 1], "best");
-        r.frame(END, "The best plan robs " + list(robbed) + ". Together that is " + best[n - 1] + ".");
+        r.add(cell[0], "best");
+        r.frame(END, "The best plan robs " + list(robbed) + ". Together that is " + best[0] + ".");
         return r;
     }
 

@@ -272,8 +272,8 @@ public final class Pages {
         int variants = text.indexOf(VARIANTS);
         String afterTable = text.substring(text.lastIndexOf("|\n") + 2);
         // Level 1 refers to the House Robber text, which stands before the levels in the guide.
-        String versions = "One problem, four versions";
-        String body = (l.number == 1 ? "<h2 id=\"" + id(versions) + "\">" + versions + "</h2>\n" + titled(html(section(kernel, versions)), "h3") : "")
+        String story = "To rob, or not to rob";
+        String body = (l.number == 1 ? "<h2 id=\"" + id(story) + "\">" + story + "</h2>\n" + titled(html(section(kernel, story)), "h3") : "")
                 + titled(html(text.substring(0, variants)), "h2");
         String list = "<h3>The main example</h3>\n" + list(problemsOf(l).stream().filter(Problem::main).toList(), "../", "h4")
                 + "<h3>Variants usually asked</h3>\n" + list(problemsOf(l).stream().filter(p -> !p.main).toList(), "../", "h4") + html(afterTable);

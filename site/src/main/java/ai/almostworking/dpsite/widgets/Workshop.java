@@ -4,8 +4,7 @@ import ai.almostworking.dpsite.code.JavaRunner;
 import ai.almostworking.dpsite.code.JavacErrors;
 import ai.almostworking.dpsite.draw.ArrayView;
 import ai.almostworking.dpsite.draw.Dom;
-import ai.almostworking.dpsite.draw.Scene;
-import ai.almostworking.dpsite.levels.LdsCode;
+import ai.almostworking.dpsite.levels.CodeLesson;
 import ai.almostworking.dpsite.levels.RunCheck;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,14 +22,15 @@ import org.teavm.jso.dom.xml.NodeList;
  * is one hint, in the order in which they are shown. This class decides which step and how many hints are visible.
  */
 public final class Workshop {
-    private static final String SAVED = "dpsite.lds.code";
-
-    private static final String SAVED_STEP = "dpsite.lds.step";
-
     private static final String SAVED_VIEW = "dpsite.code.view";
 
     /** How much of the window the code panel takes. The names are also css classes on the body. */
     private enum View { CLOSED, HALF, FULL }
+
+    private final CodeLesson lesson;
+    /** Where the browser keeps the code and the step of this lesson. */
+    private final String saved;
+    private final String savedStep;
 
     private final HTMLElement body;
     private final HTMLElement host;
@@ -57,10 +57,10 @@ public final class Workshop {
     private final HTMLElement checkpointButton;
     private final HTMLElement doneButton;
     private final HTMLElement undoButton;
-    private final HTMLElement[] tabs = new HTMLElement[LdsCode.STEPS];
-    private final HTMLElement[] panels = new HTMLElement[LdsCode.STEPS];
+    private final HTMLElement[] tabs;
+    private final HTMLElement[] panels;
     private final List<List<HTMLElement>> hints = new ArrayList<>();
-    private final int[] hintsShown = new int[LdsCode.STEPS];
+    private final int[] hintsShown;
 
     private int selected;
     /** The first step that the last run found not right yet. */
@@ -72,8 +72,14 @@ public final class Workshop {
     private int replacedStep;
     private int replacedReached;
 
-    public Workshop(HTMLElement host) {
+    public Workshop(HTMLElement host, CodeLesson lesson) {
         this.host = host;
+        this.lesson = lesson;
+        saved = "dpsite." + lesson.key() + ".code";
+        savedStep = "dpsite." + lesson.key() + ".step";
+        tabs = new HTMLElement[lesson.steps()];
+        panels = new HTMLElement[lesson.steps()];
+        hintsShown = new int[lesson.steps()];
         body = Window.current().getDocument().getBody();
         guide = host.querySelector(".guide");
 
@@ -119,7 +125,7 @@ public final class Workshop {
         checkpointButton = Dom.button(help, "", "quiet", this::takeSolution);
         doneButton = Dom.button(help, "I\u2019ve done this", "quiet", this::markDone);
 
-        for (int k = 0; k < LdsCode.STEPS; k++) {
+        for (int k = 0; k < lesson.steps(); k++) {
             int step = k;
             panels[k] = steps.item(k);
             tabs[k] = Dom.button(tabRow, "" + k, "quiet", () -> select(step));
@@ -130,7 +136,7 @@ public final class Workshop {
             hints.add(list);
         }
 
-        editor = new Editor(code, () -> { store(SAVED, editorText()); hideUndo(); });
+        editor = new Editor(code, () -> { store(saved, editorText()); hideUndo(); });
         HTMLElement foot = Dom.add(code, "div", "panel-foot");
         Dom.button(foot, "Start over", "quiet", this::startOver);
         undoButton = Dom.button(foot, "Get my code back", "quiet", this::undoReplace);
@@ -145,9 +151,9 @@ public final class Workshop {
             }
         });
 
-        String saved = load(SAVED);
-        boolean fresh = saved == null || saved.isBlank();
-        editor.setText(fresh ? LdsCode.solvedUpTo(0) : saved);
+        String kept = load(saved);
+        boolean fresh = kept == null || kept.isBlank();
+        editor.setText(fresh ? lesson.solvedUpTo(0) : kept);
         int start = fresh ? 0 : savedStep();
         claimed = start;
         if (JavaRunner.isAvailable()) {
@@ -194,8 +200,8 @@ public final class Workshop {
 
     private void select(int step) {
         selected = step;
-        store(SAVED_STEP, "" + step);
-        for (int k = 0; k < LdsCode.STEPS; k++) {
+        store(savedStep, "" + step);
+        for (int k = 0; k < lesson.steps(); k++) {
             panels[k].setHidden(k != step);
             tabs[k].setAttribute("aria-pressed", "" + (k == step));
             tabs[k].setClassName("quiet" + (k < reached ? " solved" : ""));
@@ -209,7 +215,7 @@ public final class Workshop {
     private void updateHintButton() {
         int left = hints.get(selected).size() - hintsShown[selected];
         boolean aboutTheirCode = !pendingWhy.isEmpty();
-        boolean solved = reached == LdsCode.STEPS;
+        boolean solved = reached == lesson.steps();
         hintButton.setHidden(solved || left == 0 && !aboutTheirCode);
         Dom.text(hintButton, aboutTheirCode ? "What did I do wrong?" : left == 1 ? "Show the solution" : hintsShown[selected] == 0 ? "Give me a hint" : "Another hint");
         checkpointButton.setHidden(solved || left > 0);
@@ -219,7 +225,7 @@ public final class Workshop {
 
     /** The student says that this step is finished, for example in their own editor. We believe them. */
     private void markDone() {
-        if (selected == LdsCode.STEPS - 1) {
+        if (selected == lesson.steps() - 1) {
             say("", JavaRunner.isAvailable() ? "That was the last step. Press Run to check the whole program."
                     : "That was the last step. To check it, paste your output under \u201cI prefer my own editor\u201d in the lesson.");
             intoView(feedback);
@@ -230,8 +236,8 @@ public final class Workshop {
 
     private void takeSolution() {
         int step = selected;
-        replace(LdsCode.solvedUpTo(step + 1));
-        if (step < LdsCode.STEPS - 1) {
+        replace(lesson.solvedUpTo(step + 1));
+        if (step < lesson.steps() - 1) {
             moveTo(step + 1, "The solution of step " + step + " is in the editor. Now do step " + (step + 1) + ".");
         } else {
             say("good", "The finished program is in the editor.");
@@ -241,7 +247,7 @@ public final class Workshop {
     }
 
     private void startOver() {
-        replace(LdsCode.solvedUpTo(0));
+        replace(lesson.solvedUpTo(0));
         reached = 0;
         claimed = 0;
         moveTo(0, "This is the starter again. Do step 0.");
@@ -278,9 +284,9 @@ public final class Workshop {
         if (view == View.HALF) intoView(guide);
     }
 
-    private static int savedStep() {
-        String s = load(SAVED_STEP);
-        return s != null && s.matches("[0-" + (LdsCode.STEPS - 1) + "]") ? Integer.parseInt(s) : 0;
+    private int savedStep() {
+        String s = load(savedStep);
+        return s != null && s.matches("[0-" + (lesson.steps() - 1) + "]") ? Integer.parseInt(s) : 0;
     }
 
     private void nextHint() {
@@ -302,7 +308,7 @@ public final class Workshop {
         replacedStep = selected;
         replacedReached = reached;
         editor.setText(text);
-        store(SAVED, text);
+        store(saved, text);
         undoButton.setHidden(false);
     }
 
@@ -312,8 +318,8 @@ public final class Workshop {
 
     private void run() {
         String source = editor.text();
-        if (!source.contains("class " + LdsCode.CLASS_NAME)) {
-            say("bad", "Keep the class name `" + LdsCode.CLASS_NAME + "`, because Run looks for it.");
+        if (!source.contains("class " + lesson.className())) {
+            say("bad", "Keep the class name `" + lesson.className() + "`, because Run looks for it.");
             return;
         }
         if (source.replaceAll("\\s+", " ").trim().startsWith("package ")) {
@@ -321,7 +327,7 @@ public final class Workshop {
             return;
         }
         setRunning(true);
-        JavaRunner.run(LdsCode.CLASS_NAME + ".java", source, "Run.java", LdsCode.runner(source), "Run", 2000,
+        JavaRunner.run(lesson.className() + ".java", source, "Run.java", lesson.runner(source), "Run", 2000,
                 this::showStatus, this::showCompileError, (how, output) -> showResult(source, how, output), this::showFailure);
     }
 
@@ -352,7 +358,7 @@ public final class Workshop {
         finish();
         clearResult();
         if (file.contains("Run.java")) {
-            say("bad", "Run couldn't call your method. Keep `static List<Integer> largestDivisibleSubset(int[] nums)` as it was in the starter, without `private`.");
+            say("bad", "Run couldn't call your method. Keep `" + lesson.signature() + "` as it was in the starter, without `private`.");
         } else {
             say("bad", (line > 0 ? "Java stopped at line " + line + ": " : "Java stopped: ") + message.trim().replace("\n", ", ").replaceAll(" +", " "));
             pendingWhy = JavacErrors.explain(message);
@@ -369,7 +375,7 @@ public final class Workshop {
 
     private void showResult(String source, String how, String output) {
         finish();
-        RunCheck.Report r = RunCheck.check(source, output, switch (how) {
+        RunCheck.Report r = lesson.check(source, output, switch (how) {
             case "finished" -> RunCheck.Ending.FINISHED;
             case "slow" -> RunCheck.Ending.TOO_SLOW;
             case "deep" -> RunCheck.Ending.TOO_DEEP;
@@ -378,15 +384,15 @@ public final class Workshop {
         });
         int before = reached;
         reached = r.step();
-        boolean solved = reached == LdsCode.STEPS;
+        boolean solved = reached == lesson.steps();
         boolean untouched = source.contains("TODO step " + reached);
 
         if (solved) {
-            say("good", r.message() + " You solved Largest Divisible Subset.");
+            say("good", r.message() + " You solved " + lesson.title() + ".");
         } else if (untouched && reached < claimed) {
             say("bad", "Step " + reached + " isn't in the editor yet. Add it first, because the next steps need it.");
         } else if (untouched) {
-            say(reached > 0 ? "good" : "", (reached > 0 ? "Step " + (reached - 1) + " is right. " : "Your program runs. ") + "Now do step " + reached + ".");
+            say(reached > 0 ? "good" : "", (reached > 0 ? "Step " + (reached - 1) + " is right. " : "Your program runs. ") + lesson.beforeStep(reached) + "Now do step " + reached + ".");
         } else {
             say("bad", r.message());
             pendingWhy = r.why();
@@ -396,7 +402,7 @@ public final class Workshop {
         console.setHidden(false);
 
         int shown = selected;
-        select(solved ? LdsCode.STEPS - 1 : reached);
+        select(solved ? lesson.steps() - 1 : reached);
         // Leave the editor where it is when the student kept typing during the run.
         if ((reached > before || untouched) && source.equals(editor.text())) editor.reveal("TODO step " + reached);
         if (selected != shown) showStep();
@@ -404,33 +410,15 @@ public final class Workshop {
 
     /** Draws what the student's own program printed. */
     private void drawRows(RunCheck.Report r) {
-        int[] nums = r.rows()[0];
-        if (nums == null || nums.length != r.input().length) {
+        CodeLesson.Picture p = lesson.picture(r);
+        if (p == null) {
             picture.setHidden(true);
             Dom.text(caption, "");
             return;
         }
-        int n = nums.length;
-        int[][] rows = new int[2][n];
-        for (int row = 0; row < 2; row++) {
-            int[] theirs = r.rows()[row + 1];
-            for (int c = 0; c < n; c++) rows[row][c] = theirs != null && theirs.length == n ? theirs[c] : Scene.UNKNOWN;
-        }
-        Scene s = new Scene(nums, rows);
-        s.filled = n;
-        s.showArrows = r.step() >= 2;
-        if (r.step() == 1 || r.step() == 2) {
-            s.wrongRow = r.step() - 1;
-            s.wrongColumn = r.column();
-        }
-        if (r.step() == LdsCode.STEPS) {
-            for (int x : r.answer()) for (int c = 0; c < n; c++) if (nums[c] == x) s.chain[c] = true;
-        }
         picture.setHidden(false);
-        new ArrayView(picture, n, 1, s.showArrows, "len", "parent").render(s);
-        StringBuilder input = new StringBuilder();
-        for (int x : r.input()) input.append(input.length() == 0 ? "" : ", ").append(x);
-        Dom.text(caption, "Your arrays for the input " + input + ".");
+        new ArrayView(picture, p.scene().nums.length, p.parentRow(), p.arrows(), p.rowNames()).render(p.scene());
+        Dom.rich(caption, p.caption());
     }
 
     private void say(String mood, String text) {

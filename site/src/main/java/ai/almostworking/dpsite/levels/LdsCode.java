@@ -1,5 +1,7 @@
 package ai.almostworking.dpsite.levels;
 
+import ai.almostworking.dpsite.draw.Scene;
+
 /** The program that students complete on the page, and what it looks like after each step. */
 public final class LdsCode {
     public static final String CLASS_NAME = "LargestDivisibleSubset";
@@ -82,7 +84,45 @@ public final class LdsCode {
                     result.add(nums[index]);
                     return result;""";
 
+    /** The lesson for the code panel. The browser keys stay "dpsite.lds.*", so code that students saved still loads. */
+    public static final CodeLesson LESSON = new CodeLesson() {
+        @Override public String key() { return "lds"; }
+        @Override public String className() { return CLASS_NAME; }
+        @Override public String title() { return "Largest Divisible Subset"; }
+        @Override public String signature() { return "static List<Integer> largestDivisibleSubset(int[] nums)"; }
+        @Override public int steps() { return STEPS; }
+        @Override public String solvedUpTo(int steps) { return LdsCode.solvedUpTo(steps); }
+        @Override public String runner(String source) { return LdsCode.runner(source); }
+        @Override public RunCheck.Report check(String source, String output, RunCheck.Ending ending) { return RunCheck.check(source, output, ending); }
+        @Override public Picture picture(RunCheck.Report r) { return LdsCode.picture(r); }
+    };
+
     private LdsCode() { }
+
+    /** Draws what the student's own program printed: nums, len and parent, with the chain when it is solved. */
+    static CodeLesson.Picture picture(RunCheck.Report r) {
+        int[] nums = r.rows()[0];
+        if (nums == null || nums.length != r.input().length) return null;
+        int n = nums.length;
+        int[][] rows = new int[2][n];
+        for (int row = 0; row < 2; row++) {
+            int[] theirs = r.rows()[row + 1];
+            for (int c = 0; c < n; c++) rows[row][c] = theirs != null && theirs.length == n ? theirs[c] : Scene.UNKNOWN;
+        }
+        Scene s = new Scene(nums, rows);
+        s.filled = n;
+        s.showArrows = r.step() >= 2;
+        if (r.step() == 1 || r.step() == 2) {
+            s.wrongRow = r.step() - 1;
+            s.wrongColumn = r.column();
+        }
+        if (r.step() == STEPS) {
+            for (int x : r.answer()) for (int c = 0; c < n; c++) if (nums[c] == x) s.chain[c] = true;
+        }
+        StringBuilder input = new StringBuilder();
+        for (int x : r.input()) input.append(input.length() == 0 ? "" : ", ").append(x);
+        return new CodeLesson.Picture(s, 1, s.showArrows, new String[] {"len", "parent"}, "Your arrays for the input " + input + ".");
+    }
 
     /** The program with the first steps solved: 0 is the starter, 5 is the finished program. */
     public static String solvedUpTo(int steps) {
