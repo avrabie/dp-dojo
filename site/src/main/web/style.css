@@ -61,6 +61,33 @@ button:hover:not([disabled]) { border-color: var(--blue); }
 button[disabled] { opacity: .45; cursor: default; }
 button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); font-weight: 700; }
 button.quiet { background: none; }
+button.icon { position: relative; flex: none; width: 44px; padding: 0; display: grid; place-items: center; background: none; border-color: transparent; color: var(--soft); }
+button.icon:hover:not([disabled]) { background: var(--grid); border-color: transparent; color: var(--ink); }
+.icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+button.icon.run, button.icon.run:hover:not([disabled]) { color: var(--green); }
+button.icon.run:hover:not([disabled]) { background: var(--green-wash); }
+.run svg { width: 28px; height: 28px; fill: currentColor; }
+/* The word of an icon, on hover or when it has the keyboard focus */
+.icon::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; padding: 4px 10px; border-radius: 6px; background: var(--ink); color: var(--page); font-size: .9rem; font-weight: 400; line-height: 1.4; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .12s; }
+.run::after, .tools .icon::after { right: auto; left: 0; }
+.icon:focus-visible::after { opacity: 1; visibility: visible; }
+@media (hover: hover) { .icon:hover::after { opacity: 1; visibility: visible; } }
+
+/* A border that can be dragged */
+.divider { position: absolute; z-index: 3; touch-action: none; }
+.divider::after { content: ""; position: absolute; border-radius: 3px; background: var(--blue); opacity: 0; transition: opacity .15s; }
+.divider:hover::after, .divider:focus-visible::after, .resizing .divider:active::after { opacity: 1; }
+.divider:focus-visible { outline: none; }
+.divider.edge, .divider.between, .code-full .divider.inner { top: 0; bottom: 0; left: -7px; width: 14px; cursor: col-resize; }
+.divider.edge::after, .divider.between::after, .code-full .divider.inner::after { top: 0; bottom: 0; left: 5px; width: 4px; }
+/* These two lie mostly beside the editor, so that they don't cover a scrollbar */
+.divider.inner { left: 0; right: 0; bottom: -11px; height: 14px; cursor: row-resize; }
+.divider.inner::after { left: 0; right: 0; top: 1px; height: 4px; }
+.code-full .divider.inner { left: -3px; right: auto; height: auto; }
+.code-full .divider.inner::after { left: 1px; right: auto; height: auto; }
+.code-full .divider.edge { display: none; }
+.resizing { user-select: none; -webkit-user-select: none; }
+.resizing, .resizing .code-panel { transition: none; }
 button.quiet[aria-pressed="true"] { background: var(--blue-wash); border-color: var(--blue); }
 input, select, textarea { font: inherit; font-size: 1rem; color: inherit; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 44px; }
 textarea { font-family: var(--mono); font-size: .9rem; width: 100%; resize: vertical; margin: 6px 0 10px; display: block; }
@@ -204,25 +231,25 @@ footer { padding: 56px 20px; color: var(--soft); font-size: 1rem; }
 .guide { margin-bottom: 16px; }
 .result { min-width: 0; }
 
-/* The code panel: closed, half of the window, or all of it */
-.code-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 10; width: 50vw; background: var(--page); border-left: 1px solid var(--line); box-shadow: 0 0 32px rgb(10 20 60 / .14); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "bar" "code" "side"; transform: translateX(102%); visibility: hidden; transition: transform .3s cubic-bezier(.3, .8, .3, 1), width .3s cubic-bezier(.3, .8, .3, 1), visibility 0s .3s; }
+/* The code panel: closed, next to the lesson, or all of the window. Dragging sets --code-width, --result-height and --result-width */
+body { --panel: clamp(360px, var(--code-width, 50vw), calc(100vw - 380px)); }
+.code-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 10; width: var(--panel); background: var(--page); border-left: 1px solid var(--line); box-shadow: 0 0 32px rgb(10 20 60 / .14); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "bar" "code" "side"; transform: translateX(102%); visibility: hidden; transition: transform .3s cubic-bezier(.3, .8, .3, 1), width .3s cubic-bezier(.3, .8, .3, 1), visibility 0s .3s; }
 .code-half .code-panel, .code-full .code-panel { transform: none; visibility: visible; transition-delay: 0s; }
 body { transition: padding-right .3s cubic-bezier(.3, .8, .3, 1); }
-.code-half { padding-right: 50vw; }
+.code-half { padding-right: var(--panel); }
 .code-full { overflow: hidden; }
-.code-full .code-panel { width: 100vw; border: 0; box-shadow: none; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: clamp(320px, 32vw, 500px) minmax(0, 1fr); grid-template-areas: "bar bar" "side code"; }
-.panel-bar { grid-area: bar; display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--sheet); }
-.panel-bar .primary { min-width: 5.5em; }
+.code-full .code-panel { width: 100vw; border: 0; box-shadow: none; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: var(--result-width, clamp(320px, 32vw, 500px)) minmax(0, 1fr); grid-template-areas: "bar bar" "side code"; }
+.panel-bar { grid-area: bar; display: flex; gap: 4px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sheet); position: relative; z-index: 4; }
 .step-title { border: 0; background: none; font-weight: 700; flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .step-title:hover { text-decoration: underline; }
 .code-full .step-title { pointer-events: none; }
-.panel-code { grid-area: code; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.panel-code .editor { flex: 1; min-height: 0; max-height: none; border: 0; border-radius: 0; align-content: start; }
+.panel-code { grid-area: code; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.panel-code .editor { flex: 1; min-height: 0; max-height: none; border: 0; border-radius: 0; }
 .panel-code .editor:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
-.panel-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 16px; border-top: 1px solid var(--line); }
-.panel-foot button { min-height: 36px; padding: 4px 12px; font-size: .95rem; }
+.panel-code .status { position: absolute; right: 14px; bottom: 14px; z-index: 2; margin: 0 0 0 14px; min-width: 0; padding: 4px 12px; border-radius: 8px; background: var(--sheet); border: 1px solid var(--line); }
+.panel-code .status:empty { display: none; }
 .panel-side { grid-area: side; overflow: auto; position: relative; padding: 4px 20px 12px; font-size: 1.0625rem; }
-.code-half .panel-side { max-height: 46vh; border-top: 1px solid var(--line); }
+.code-half .panel-side { height: var(--result-height, auto); max-height: var(--result-height, 46vh); border-top: 1px solid var(--line); }
 .code-full .panel-side { border-right: 1px solid var(--line); padding-top: 18px; }
 .code-full .editor { font-size: .95rem; }
 .panel-side .stage { padding: 14px 8px; }
@@ -267,7 +294,10 @@ body { transition: padding-right .3s cubic-bezier(.3, .8, .3, 1); }
 @media (max-width: 899px) {
   .code-half { padding-right: 0; }
   .code-half .code-panel, .code-full .code-panel { width: 100vw; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "bar" "code" "side"; }
-  .code-full .panel-side { max-height: 48vh; border-right: 0; border-top: 1px solid var(--line); }
+  .code-full .panel-side { height: var(--result-height, auto); max-height: var(--result-height, 48vh); border-right: 0; border-top: 1px solid var(--line); }
+  .divider.edge { display: none; }
+  .code-full .divider.inner { top: auto; left: 0; right: 0; bottom: -11px; width: auto; height: 14px; cursor: row-resize; }
+  .code-full .divider.inner::after { top: 1px; bottom: auto; left: 0; right: 0; width: auto; height: 4px; }
   .panel-bar .size { display: none; }
   .open-tab { top: auto; right: 16px; bottom: 16px; transform: none; writing-mode: horizontal-tb; padding: 10px 20px; border-radius: 22px; box-shadow: 0 2px 12px rgb(10 20 60 / .25); }
 }

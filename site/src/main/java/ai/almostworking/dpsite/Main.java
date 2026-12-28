@@ -9,6 +9,7 @@ import ai.almostworking.dpsite.levels.HrCode;
 import ai.almostworking.dpsite.levels.LargestDivisibleSubset;
 import ai.almostworking.dpsite.levels.LdsCode;
 import ai.almostworking.dpsite.levels.OutputCheck;
+import ai.almostworking.dpsite.levels.PathCode;
 import ai.almostworking.dpsite.levels.StairsCode;
 import ai.almostworking.dpsite.player.Numbers;
 import ai.almostworking.dpsite.player.Player;
@@ -58,6 +59,7 @@ public final class Main {
                 case "hr-code" -> new Workshop(host, HrCode.LESSON);
                 case "hr-check" -> new OutputChecker(host, "nums: [2, 7, 9, 3, 1]\ndp: [...]\nanswer: ...", HrCheck::pasted);
                 case "hr-tree" -> new CallTree(host, CallShape.HOUSES);
+                case "path-code" -> new Workshop(host, PathCode.LESSON);
                 case "stairs-code" -> new Workshop(host, StairsCode.LESSON);
                 case "stairs-tree" -> new CallTree(host, CallShape.STAIRS);
                 default -> throw new IllegalStateException("Unknown widget " + host.getAttribute("data-widget"));

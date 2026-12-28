@@ -5,15 +5,19 @@ import ai.almostworking.dpsite.code.JavacErrors;
 import ai.almostworking.dpsite.code.PracticeExamples;
 import ai.almostworking.dpsite.code.PracticeProgram;
 import ai.almostworking.dpsite.draw.Dom;
+import ai.almostworking.dpsite.draw.Icon;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.dom.events.KeyboardEvent;
 import org.teavm.jso.dom.html.HTMLElement;
 import org.teavm.jso.dom.html.HTMLSelectElement;
+import org.teavm.jso.dom.html.TextRectangle;
 
 /** The practice page: an editor for any Java program, and a screen with what the program prints. */
 public final class Playground {
     private static final String SAVED = "dpsite.practice.code";
     private static final int TIME_LIMIT = 15000;
+    /** The divider stands in the middle of the 16 pixels between the editor and the output. */
+    private static final int HALF_GAP = 8;
 
     private final Editor editor;
     private final HTMLElement runButton;
@@ -25,8 +29,7 @@ public final class Playground {
 
     public Playground(HTMLElement host) {
         HTMLElement tools = Dom.add(host, "div", "tools");
-        runButton = Dom.button(tools, "Run", "primary", this::run);
-        runButton.setAttribute("title", "Ctrl+Enter or Cmd+Enter");
+        runButton = Icon.RUN.button(tools, "Run", this::run);
         HTMLSelectElement examples = (HTMLSelectElement) Dom.add(tools, "select", "");
         examples.setAttribute("aria-label", "Open an example");
         option(examples, "", "Open an example");
@@ -36,13 +39,19 @@ public final class Playground {
             replace(PracticeExamples.valueOf(examples.getValue()).code);
             examples.setValue("");
         });
-        Dom.button(tools, "Clear", "quiet", () -> replace(""));
-        undoButton = Dom.button(tools, "Get my code back", "quiet", () -> replace(replaced));
+        Icon.CLEAR.button(tools, "Clear", () -> replace(""));
+        undoButton = Icon.UNDO.button(tools, "Get my code back", () -> replace(replaced));
         undoButton.setHidden(true);
         status = Dom.add(tools, "span", "status");
         status.setAttribute("role", "status");
 
-        editor = new Editor(Dom.add(host, "div", "editor-place"), this::changed);
+        HTMLElement place = Dom.add(host, "div", "editor-place");
+        editor = new Editor(place, this::changed);
+        Divider.Share width = new Divider.Share(host, "editor-width", "%", 25, 80, (x, y) -> {
+            TextRectangle box = host.getBoundingClientRect();
+            return 100 * (x - HALF_GAP - box.getLeft()) / box.getWidth();
+        });
+        new Divider(place, "between", "Width of the editor", () -> width).setUpright(true);
         HTMLElement side = Dom.add(host, "div", "screen");
         message = Dom.add(side, "p", "message");
         message.setAttribute("aria-live", "polite");
@@ -61,7 +70,7 @@ public final class Playground {
         String saved = load(SAVED);
         editor.setText(saved == null || saved.isBlank() ? PracticeExamples.HELLO.code : saved);
         if (JavaRunner.isAvailable()) {
-            say("", "Press Run, and the output appears here.");
+            say("", "Press Run, the green arrow, and the output appears here.");
         } else {
             say("bad", JavaRunner.isOpenedFromFile() ? "Run needs a web address, and you opened this page as a file. In a terminal, go to the folder with this page, start `jwebserver -p 8000`, and open `http://localhost:8000/practice.html`."
                     : "This browser is too old to run Java in the page.");
@@ -136,7 +145,7 @@ public final class Playground {
         }
         switch (how) {
             case "finished" -> say("good", printed.isEmpty() ? "Your program finished, but it printed nothing. Use `System.out.println(...)` to see a value." : "Your program finished.");
-            case "slow" -> say("bad", "Your program was still running after 5 seconds, so I stopped it. Look for a loop that never ends.");
+            case "slow" -> say("bad", "Your program was still running after " + TIME_LIMIT / 1000 + " seconds, so I stopped it. Look for a loop that never ends.");
             case "deep" -> say("bad", "A method keeps calling itself and never stops. Look at its base case.");
             case "output" -> say("bad", "Your program printed far too much, so I stopped it.");
             default -> say("bad", "Your program stopped with an error.");

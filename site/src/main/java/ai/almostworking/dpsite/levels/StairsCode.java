@@ -72,24 +72,24 @@ public final class StairsCode {
 
     /** A second class that calls the student's methods and prints marks between the results. */
     public static String runner(String source) {
-        String flat = StairsCheck.flat(source);
+        String flat = RunMarks.flat(source);
         boolean withMemo = flat.matches(".*intf\\(int\\w+,int\\w+,int\\[\\]\\w+\\)\\{.*");
         boolean hidden = flat.matches(".*private(static)?intf\\(.*");
         StringBuilder probes = new StringBuilder();
         // Run asks f directly for the top and one step past it, so a missing stop shows before anything else.
         if (!hidden && (withMemo || flat.matches(".*intf\\(int\\w+,int\\w+\\)\\{.*"))) {
             for (int i = CLOSE; i <= CLOSE + 1; i++) {
-                probes.append(attempt("\"@f " + i + " \" + new Solution().f(" + CLOSE + ", " + i + (withMemo ? ", new int[" + CLOSE + "]" : "") + ")", "@ferror " + i + " "));
+                probes.append(RunMarks.attempt("\"@f " + i + " \" + new Solution().f(" + CLOSE + ", " + i + (withMemo ? ", new int[" + CLOSE + "]" : "") + ")", "@ferror " + i + " "));
             }
         }
         StringBuilder cases = new StringBuilder();
-        for (int n : CASES) cases.append(attempt("\"@ways " + n + " \" + new Solution().climbStairs(" + n + ")", "@error " + n + " "));
+        for (int n : CASES) cases.append(RunMarks.attempt("\"@ways " + n + " \" + new Solution().climbStairs(" + n + ")", "@error " + n + " "));
         // The page shows the student's memo for a small staircase.
         String memo = !hidden && withMemo ? "        int[] dp = new int[" + CLOSE + "];\n"
-                + (StairsCheck.fillsMinusOne(flat) ? "        java.util.Arrays.fill(dp, -1);\n" : "")
-                + attempt("\"@memo \" + new Solution().f(" + CLOSE + ", 0, dp) + \" \" + java.util.Arrays.toString(dp)", "@memoerror ") : "";
+                + (RunMarks.fillsMinusOne(flat) ? "        java.util.Arrays.fill(dp, -1);\n" : "")
+                + RunMarks.attempt("\"@memo \" + new Solution().f(" + CLOSE + ", 0, dp) + \" \" + java.util.Arrays.toString(dp)", "@memoerror ") : "";
         String many = StairsCheck.triesMemo(source) ? "        System.out.println(\"@many\");\n"
-                + attempt("\"@ways " + MANY + " \" + new Solution().climbStairs(" + MANY + ")", "@error " + MANY + " ") : "";
+                + RunMarks.attempt("\"@ways " + MANY + " \" + new Solution().climbStairs(" + MANY + ")", "@error " + MANY + " ") : "";
         String main = flat.contains("voidmain()") ? "main()" : flat.contains("voidmain(") ? "main(args)" : null;
         return "public class Run {\n"
                 + "    public static void main(String[] args) {\n"
@@ -99,10 +99,5 @@ public final class StairsCode {
                 + "        } catch (Exception e) {\n            System.out.println(\"Exception: \" + e);\n        }\n")
                 + "    }\n"
                 + "}\n";
-    }
-
-    private static String attempt(String print, String error) {
-        return "        try {\n            System.out.println(" + print + ");\n"
-                + "        } catch (RuntimeException e) {\n            System.out.println(\"" + error + "\" + e);\n        }\n";
     }
 }

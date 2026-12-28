@@ -4,6 +4,7 @@ import ai.almostworking.dpsite.code.JavaRunner;
 import ai.almostworking.dpsite.code.JavacErrors;
 import ai.almostworking.dpsite.draw.ArrayView;
 import ai.almostworking.dpsite.draw.Dom;
+import ai.almostworking.dpsite.draw.Icon;
 import ai.almostworking.dpsite.levels.CodeLesson;
 import ai.almostworking.dpsite.levels.RunCheck;
 import java.util.ArrayList;
@@ -23,6 +24,8 @@ import org.teavm.jso.dom.xml.NodeList;
  */
 public final class Workshop {
     private static final String SAVED_VIEW = "dpsite.code.view";
+    /** The middle of the inner divider is this many pixels away from the border that it moves. See .divider.inner. */
+    private static final int BESIDE = 4;
 
     /** How much of the window the code panel takes. The names are also css classes on the body. */
     private enum View { CLOSED, HALF, FULL }
@@ -42,6 +45,8 @@ public final class Workshop {
     private final HTMLElement stepTitle;
     private final HTMLElement sizeButton;
     private final HTMLElement hintList;
+    /** Between the editor and the result. */
+    private final Divider inner;
     private View view = View.CLOSED;
 
     private final Editor editor;
@@ -86,12 +91,15 @@ public final class Workshop {
         panel = Dom.add(body, "aside", "code-panel");
         panel.setAttribute("aria-label", "Your code");
         HTMLElement bar = Dom.add(panel, "div", "panel-bar");
-        runButton = Dom.button(bar, "Run", "primary", this::run);
-        runButton.setAttribute("title", "Ctrl+Enter or Cmd+Enter");
+        runButton = Icon.RUN.button(bar, "Run", this::run);
         stepTitle = Dom.button(bar, "", "step-title", () -> guide.scrollIntoView());
         stepTitle.setAttribute("title", "Read this step in the lesson");
-        sizeButton = Dom.button(bar, "", "quiet size", () -> setView(view == View.FULL ? View.HALF : View.FULL));
-        Dom.button(bar, "Close", "quiet", () -> setView(View.CLOSED));
+        undoButton = Icon.UNDO.button(bar, "Get my code back", this::undoReplace);
+        undoButton.setHidden(true);
+        Icon.START_OVER.button(bar, "Start over", this::startOver);
+        sizeButton = Icon.MAXIMIZE.button(bar, "Maximize", () -> setView(view == View.FULL ? View.HALF : View.FULL));
+        sizeButton.getClassList().add("size");
+        Icon.CLOSE.button(bar, "Close", () -> setView(View.CLOSED));
 
         side = Dom.add(panel, "div", "panel-side");
         HTMLElement code = Dom.add(panel, "div", "panel-code");
@@ -137,12 +145,15 @@ public final class Workshop {
         }
 
         editor = new Editor(code, () -> { store(saved, editorText()); hideUndo(); });
-        HTMLElement foot = Dom.add(code, "div", "panel-foot");
-        Dom.button(foot, "Start over", "quiet", this::startOver);
-        undoButton = Dom.button(foot, "Get my code back", "quiet", this::undoReplace);
-        undoButton.setHidden(true);
-        status = Dom.add(foot, "span", "status");
+        status = Dom.add(code, "p", "status");
         status.setAttribute("role", "status");
+
+        Window window = Window.current();
+        Divider.Share codeWidth = new Divider.Share(body, "code-width", "vw", 20, 80, (x, y) -> 100 - 100 * x / window.getInnerWidth());
+        Divider.Share resultHeight = new Divider.Share(body, "result-height", "vh", 15, 80, (x, y) -> 100 - 100 * (y - BESIDE) / window.getInnerHeight());
+        Divider.Share resultWidth = new Divider.Share(body, "result-width", "vw", 18, 70, (x, y) -> 100 * (x - BESIDE) / window.getInnerWidth());
+        new Divider(panel, "edge", "Width of the code panel", () -> codeWidth).setUpright(true);
+        inner = new Divider(code, "inner", "Size of the editor", () -> isSideBySide() ? resultWidth : resultHeight);
         panel.onEvent("keydown", e -> {
             KeyboardEvent key = (KeyboardEvent) e;
             if (key.getKey().equals("Enter") && (key.isCtrlKey() || key.isMetaKey())) {
@@ -157,7 +168,7 @@ public final class Workshop {
         int start = fresh ? 0 : savedStep();
         claimed = start;
         if (JavaRunner.isAvailable()) {
-            say("", "Read step " + start + ", change the code, and press Run.");
+            say("", "Read step " + start + ", change the code, and press Run, the green arrow.");
         } else if (JavaRunner.isOpenedFromFile()) {
             say("bad", "Run needs a web address, and you opened this page as a file. In a terminal, go to the folder with this page, start `jwebserver -p 8000`, and open `http://localhost:8000`.");
         } else {
@@ -186,12 +197,19 @@ public final class Workshop {
         if (view == View.FULL) side.insertBefore(guide, side.getFirstChild());
         else host.insertBefore(guide, openButton);
 
-        Dom.text(sizeButton, view == View.FULL ? "Show the lesson" : "Maximize");
+        if (view == View.FULL) Icon.SHRINK.show(sizeButton, "Show the lesson");
+        else Icon.MAXIMIZE.show(sizeButton, "Maximize");
+        inner.setUpright(isSideBySide());
         openTab.setHidden(view != View.CLOSED);
         openButton.setHidden(view != View.CLOSED);
         if (!moveFocus) return;
         if (view == View.CLOSED) focusInPlace(openTab);
         else if (before == View.CLOSED && !isNarrow()) editor.focus();
+    }
+
+    /** In the full view of a wide window, the result stands left of the editor. Otherwise it is under it. */
+    private boolean isSideBySide() {
+        return view == View.FULL && !isNarrow();
     }
 
     private String editorText() {
@@ -250,7 +268,7 @@ public final class Workshop {
         replace(lesson.solvedUpTo(0));
         reached = 0;
         claimed = 0;
-        moveTo(0, "This is the starter again. Do step 0.");
+        moveTo(0, "This is the starter again. Do step 0. The curved arrow at the top brings your code back.");
     }
 
     private void undoReplace() {

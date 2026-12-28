@@ -204,11 +204,11 @@
 /* The practice page */
 .playground-page main { max-width: none; padding: 20px max(20px, calc((100vw - 1500px) / 2)) 28px; }
 .playground-page h1 { font-size: 2.4rem; margin: 0 0 12px; }
-.playground { max-width: none; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px 16px; height: max(460px, calc(100svh - 230px)); margin-bottom: 14px; }
+.playground { max-width: none; display: grid; grid-template-columns: minmax(0, var(--editor-width, 60%)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px 16px; height: max(460px, calc(100svh - 230px)); margin-bottom: 14px; }
 .playground .tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.playground .tools .primary { min-width: 6em; }
 .playground .status { min-width: 0; }
-.playground .editor-place { min-width: 0; min-height: 0; display: grid; }
+.playground .editor-place { min-width: 0; min-height: 0; display: grid; position: relative; }
+.playground .divider.between { left: auto; right: -15px; }
 .playground .editor { max-height: none; min-height: 0; font-size: .92rem; }
 .playground .screen { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .playground .screen pre { flex: 1; min-height: 0; margin: 0; overflow: auto; background: #10192b; color: #eef2fb; font-size: .92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -273,6 +273,8 @@
   .problem-level { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .playground { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(280px, 52svh) auto; }
   .playground .screen pre { min-height: 9em; max-height: 50svh; }
+  .playground .divider { display: none; }
+  .playground .tools select { flex: 1; min-width: 0; }
   .problem-level h2 a { display: flex; gap: 16px; align-items: center; padding: 12px 20px; position: static; }
   .problem-level h2 b { font-size: 2.4rem; }
   .level-top { grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
@@ -290,3 +292,7 @@
   .drawn .camps a { width: 32px; margin: -40px 0 0 -16px; height: 40px; }
   .drawn .camps span { width: 28px; height: 28px; font-size: 1rem; border-width: 2px; }
 }
+
+/* A small grid of numbers in a lesson. The cells of the walk are red */
+.prices { margin: 16px 0 20px; }
+.prices .row { display: flex; gap: 6px; margin: 0 0 6px; font: 700 1.25rem var(--mono); }

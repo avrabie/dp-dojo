@@ -131,46 +131,57 @@ It is the same idea: two smaller problems, a place to stop, and a memo to make i
 
 ## Level 2: grid
 
-**Kernel.** One index no longer describes where you are, so the state is (row, column). For [64 Minimum Path Sum](https://leetcode.com/problems/minimum-path-sum/), dp\[r\]\[c\] is the cheapest way to arrive at that cell, and you can only arrive from above or from the left.
+**The problem.** Every cell of a grid has a price. Walk from the top left corner to the bottom right corner, only down or right, and pay for every cell you step on. What is the cheapest walk? This is [64 Minimum Path Sum](https://leetcode.com/problems/minimum-path-sum/).
 
-**Recursion with memo.** Start at the goal and ask how you got there. Call it with `min(g, m - 1, n - 1, new Integer[m][n])`.
+**The question.** You stand on a cell. Down, or right? We don't know which one is cheaper, so we try both, and each one leaves a smaller grid.
+
+- **On the goal:** pay for this last cell and stop.
+- **Outside the grid:** not allowed. Return a price so high that `min` never takes it.
+
+**First, make it right.** One index no longer says where you are, so `f` needs two: the row `i` and the column `j`. Start with `f(grid, 0, 0)`.
 
 ```java
-int min(int[][] g, int r, int c, Integer[][] memo) {
-    if (r < 0 || c < 0) return Integer.MAX_VALUE;           // outside the grid
-    if (r == 0 && c == 0) return g[0][0];
-    if (memo[r][c] != null) return memo[r][c];
-    return memo[r][c] = g[r][c]
-            + Math.min(min(g, r - 1, c, memo), min(g, r, c - 1, memo));
+int f(int[][] grid, int i, int j) {
+    if (i == grid.length - 1 && j == grid[0].length - 1) return grid[i][j];     // the goal
+    if (i >= grid.length || j >= grid[0].length) return 1_000_000;              // outside
+    int down = f(grid, i + 1, j) + grid[i][j];
+    int right = f(grid, i, j + 1) + grid[i][j];
+    return Math.min(down, right);
 }
 ```
 
-Without the memo line, the same cell is solved once for every path that crosses it. With it, each cell is solved once.
-
-**Table.** Rows top to bottom and columns left to right, so up and left are always ready.
+**Then, make it fast.** Many walks cross the same cell. Remember its answer in `memo[i][j]`, filled with -1 at the start. Add one line after the two stops, and store the result:
 
 ```java
-for (int r = 0; r < m; r++) {
-    for (int c = 0; c < n; c++) {
-        if (r == 0 && c == 0) { dp[r][c] = g[r][c]; continue; }
-        int up   = r > 0 ? dp[r - 1][c] : Integer.MAX_VALUE;
-        int left = c > 0 ? dp[r][c - 1] : Integer.MAX_VALUE;
-        dp[r][c] = Math.min(up, left) + g[r][c];
+if (memo[i][j] != -1) return memo[i][j];
+// down and right, as before
+return memo[i][j] = Math.min(down, right);
+```
+
+**Last, drop the recursion.** Fill the table from the goal back to the start, so that down and right are always ready.
+
+```java
+for (int i = m - 1; i >= 0; i--) {
+    for (int j = n - 1; j >= 0; j--) {
+        if (i == m - 1 && j == n - 1) { dp[i][j] = grid[i][j]; continue; }
+        int down  = i + 1 < m ? dp[i + 1][j] : 1_000_000;
+        int right = j + 1 < n ? dp[i][j + 1] : 1_000_000;
+        dp[i][j] = Math.min(down, right) + grid[i][j];
     }
 }
-return dp[m - 1][n - 1];
+return dp[0][0];
 ```
 
-**What got harder than level 1.** The base case is now a whole edge, not one or two cells. The first row has nothing above it and the first column has nothing on its left. Time grows to O(m × n), and memory can shrink to one row.
+**What got harder than level 1.** You need two numbers to say where you are, and there are two different stops: the goal and the outside. Time grows to O(m × n), and memory can shrink to one row.
 
 **Variants usually asked**
 
 | Problem | What changes in the kernel |
 | --- | --- |
-| [62 Unique Paths](https://leetcode.com/problems/unique-paths/) | Counting: `dp[r][c] = up + left` |
+| [62 Unique Paths](https://leetcode.com/problems/unique-paths/) | Counting, so min becomes +: `f(i, j) = f(i+1, j) + f(i, j+1)` |
 | [63 Unique Paths II](https://leetcode.com/problems/unique-paths-ii/) | A blocked cell gets 0 |
-| [221 Maximal Square](https://leetcode.com/problems/maximal-square/) | Also read the diagonal: `1 + min(up, left, diagonal)` |
-| [174 Dungeon Game](https://leetcode.com/problems/dungeon-game/) | The health you need depends on what comes later, so fill from the bottom-right corner back to the start |
+| [221 Maximal Square](https://leetcode.com/problems/maximal-square/) | Also read the diagonal: `1 + min(down, right, diagonal)` |
+| [174 Dungeon Game](https://leetcode.com/problems/dungeon-game/) | The health you need depends on what comes later, so only looking forward works |
 
 ## Level 3: 0/1 knapsack
 

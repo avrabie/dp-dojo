@@ -1,0 +1,85 @@
+---
+title: Minimum Path Sum
+level: 2
+leetcode: 64
+summary: Walk through a grid of prices, down or right. Find the cheapest walk with plain recursion, then write it in Java and add a memo.
+picture: 1* 3* 1* 1* 1*
+---
+<p class="lead">Every cell of a grid has a price. Walk from the top left to the bottom right, only down or right. What is the cheapest walk?</p>
+<main>
+<section id="idea">
+<h2>Down, or right?</h2>
+<div class="prices" role="img" aria-label="The rows are 1 3 1, then 1 5 1, then 4 2 1. The cheapest walk is 1, 3, 1, 1, 1.">
+<p class="row"><b>1</b><b>3</b><b>1</b></p>
+<p class="row"><i>1</i><i>5</i><b>1</b></p>
+<p class="row"><i>4</i><i>2</i><b>1</b></p>
+</div>
+<p>The red walk costs 1 + 3 + 1 + 1 + 1 = 7, and no walk is cheaper.</p>
+<p>You stand on row <code>i</code>, column <code>j</code>. There are only two possibilities:</p>
+<ul>
+<li>go <b>down</b>, to <code>i + 1</code>,</li>
+<li>go <b>right</b>, to <code>j + 1</code>.</li>
+</ul>
+<p>Pay for the cell you stand on, and take the <b>cheaper</b> of the two.</p>
+<p>When do we stop?</p>
+<ul>
+<li><b>On the goal:</b> return its price. There is nowhere left to go.</li>
+<li><b>Outside the grid:</b> return 1,000,000. That is not allowed, and a price this high is never the cheaper one.</li>
+</ul>
+<pre><code>class Solution {
+    public int minPathSum(int[][] grid) {
+        return f(grid, 0, 0);
+    }
+
+    public int f(int[][] grid, int i, int j) {
+        if (i == grid.length - 1 &amp;&amp; j == grid[0].length - 1) return grid[i][j];
+        if (i &gt;= grid.length || j &gt;= grid[0].length) return 1_000_000;
+        int down = f(grid, i + 1, j) + grid[i][j];
+        int right = f(grid, i, j + 1) + grid[i][j];
+        return Math.min(down, right);
+    }
+}</code></pre>
+<p>This is correct, but slow. A grid of 20 by 20 has 35 billion walks, and many of them cross the same cells. You know what helps: a memo. Add it yourself in the last step.</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Open the code next to this page, write one step at a time, and press Run after every change. You can submit the finished class on LeetCode.</p>
+<div class="widget" data-widget="path-code">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: when do we stop?</h3>
+<p>Write both stops at the start of <code>f</code>: on the goal, and outside the grid.</p>
+<div class="hint"><p>The goal is the last row and the last column: <code>grid.length - 1</code> and <code>grid[0].length - 1</code>.</p></div>
+<div class="hint"><pre><code>if (i == grid.length - 1 &amp;&amp; j == grid[0].length - 1) return grid[i][j];
+if (i &gt;= grid.length || j &gt;= grid[0].length) return 1_000_000;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: go down, or right</h3>
+<p>Work out what both ways cost, with the cell you stand on, and return the smaller one. For the grid above, the answer is 7.</p>
+<div class="hint"><p><code>f(grid, i + 1, j)</code> is the cheapest walk from the cell below you.</p></div>
+<div class="hint"><pre><code>int down = f(grid, i + 1, j) + grid[i][j];
+int right = f(grid, i, j + 1) + grid[i][j];
+return Math.min(down, right);</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: the memo</h3>
+<p>Remember the answer of every cell in a second grid, <code>memo</code>, where -1 means “not solved yet”. Then Run also tries a grid of 20 by 20.</p>
+<div class="hint"><p>In <code>minPathSum</code>, create <code>memo</code> with the size of <code>grid</code>, and give it to <code>f</code> as a fourth parameter. <code>Arrays.fill</code> fills one row, so call it for every row.</p></div>
+<div class="hint"><p>In <code>f</code>, read <code>memo[i][j]</code> after the two stops, because outside the grid there is no cell. Store the result before you return it.</p></div>
+<div class="hint"><pre><code>// in minPathSum
+int[][] memo = new int[grid.length][grid[0].length];
+for (int[] row : memo) Arrays.fill(row, -1);
+return f(grid, 0, 0, memo);
+
+// in f(int[][] grid, int i, int j, int[][] memo), after the two stops
+if (memo[i][j] != -1) return memo[i][j];
+int down = f(grid, i + 1, j, memo) + grid[i][j];
+int right = f(grid, i, j + 1, memo) + grid[i][j];
+return memo[i][j] = Math.min(down, right);</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+</main>

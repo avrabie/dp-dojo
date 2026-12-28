@@ -77,44 +77,46 @@ public final class Reels {
         return r;
     }
 
-    /** Level 2. best[r][c] is the cheapest way to arrive at that cell. */
+    /** Level 2. best[y][x] is the cheapest way from that cell to the goal. */
     static Reel grid(int[][] cost) {
         int m = cost.length;
         int n = cost[0].length;
-        Reel r = new Reel(440, 270, "A grid of prices. Each cell keeps the cheapest way to arrive, from above or from the left.");
+        Reel r = new Reel(440, 270, "A grid of prices. Each cell keeps the cheapest way from there to the goal, down or right.");
         int[][] cell = new int[m][n];
         for (int y = 0; y < m; y++) for (int x = 0; x < n; x++) cell[y][x] = r.box(50 + x * 69, 9 + y * 64, 63, 58, "cell price", cost[y][x]);
-        r.frame(1400, "Every cell has a price. Walk from the top left to the bottom right, only right or down.");
+        r.frame(1400, "Every cell has a price. Walk from the top left to the bottom right, only down or right.");
 
         int[][] best = new int[m][n];
-        for (int y = 0; y < m; y++) {
-            for (int x = 0; x < n; x++) {
-                int up = y > 0 ? best[y - 1][x] : Integer.MAX_VALUE;
-                int left = x > 0 ? best[y][x - 1] : Integer.MAX_VALUE;
-                boolean start = x == 0 && y == 0;
-                best[y][x] = cost[y][x] + (start ? 0 : Math.min(up, left));
+        for (int y = m - 1; y >= 0; y--) {
+            for (int x = n - 1; x >= 0; x--) {
+                boolean canDown = y + 1 < m;
+                boolean canRight = x + 1 < n;
+                int down = canDown ? best[y + 1][x] : Integer.MAX_VALUE;
+                int right = canRight ? best[y][x + 1] : Integer.MAX_VALUE;
+                boolean goal = !canDown && !canRight;
+                best[y][x] = cost[y][x] + (goal ? 0 : Math.min(down, right));
                 r.only("now", cell[y][x]);
-                r.only("read", y > 0 && x > 0 ? new int[] {cell[y - 1][x], cell[y][x - 1]}
-                        : y > 0 ? new int[] {cell[y - 1][x]} : x > 0 ? new int[] {cell[y][x - 1]} : new int[0]);
+                r.only("read", canDown && canRight ? new int[] {cell[y + 1][x], cell[y][x + 1]}
+                        : canDown ? new int[] {cell[y + 1][x]} : canRight ? new int[] {cell[y][x + 1]} : new int[0]);
                 r.remove(cell[y][x], "price");
                 r.add(cell[y][x], "done");
                 r.write(cell[y][x], best[y][x]);
-                r.frame(y == 0 ? 520 : 640, start ? "The start costs " + cost[0][0] + "."
-                        : y > 0 && x > 0 ? "From above " + up + ", from the left " + left + ". Take " + Math.min(up, left) + " and add " + cost[y][x] + "."
-                        : "Only one way to get here: " + Math.min(up, left) + " + " + cost[y][x] + ".");
+                r.frame(canDown ? 640 : 520, goal ? "The goal costs " + cost[y][x] + "."
+                        : canDown && canRight ? "Down " + down + ", right " + right + ". Take " + Math.min(down, right) + " and add " + cost[y][x] + "."
+                        : "Only one way to go: " + Math.min(down, right) + " + " + cost[y][x] + ".");
             }
         }
         clear(r);
-        int y = m - 1;
-        int x = n - 1;
+        int y = 0;
+        int x = 0;
         while (true) {
             r.add(cell[y][x], "best");
-            if (y == 0 && x == 0) break;
-            if (x == 0 || y > 0 && best[y - 1][x] < best[y][x - 1]) y--;
-            else x--;
-            r.frame(130, "Walk back, always to the cheaper neighbour.");
+            if (y == m - 1 && x == n - 1) break;
+            if (x == n - 1 || y < m - 1 && best[y + 1][x] < best[y][x + 1]) y++;
+            else x++;
+            r.frame(130, "Now walk, always to the cheaper neighbour.");
         }
-        r.frame(END, "The cheapest walk costs " + best[m - 1][n - 1] + ".");
+        r.frame(END, "The cheapest walk costs " + best[0][0] + ".");
         return r;
     }
 
