@@ -7,4 +7,4 @@ resources:
   - network-policies.yaml
 images:
   - name: moldovean/dp-site
-    newTag: 0.6.1
+    newTag: 0.7.0
