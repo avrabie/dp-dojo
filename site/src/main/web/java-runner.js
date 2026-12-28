@@ -1,6 +1,5 @@
 // Compiles and runs Java in the browser. The Java side of the page calls window.runJava, see code/JavaRunner.java.
 (() => {
-  const TIME_LIMIT = 2000;
   const base = new URL("java/", document.currentScript.src);
   let compiler = null;
   let busy = false;
@@ -26,7 +25,7 @@
     });
   }
 
-  function run(wasm) {
+  function run(wasm, timeLimit) {
     return new Promise((resolve, reject) => {
       const worker = new Worker(new URL("run-worker.js", base), { type: "module" });
       let output = "";
@@ -38,7 +37,7 @@
       };
       worker.onerror = e => { clearTimeout(timer); worker.terminate(); reject(new Error(e.message || "The program didn't start.")); };
       worker.onmessage = ({ data }) => {
-        if (data.status === "started") timer = setTimeout(() => end("slow"), TIME_LIMIT);
+        if (data.status === "started") timer = setTimeout(() => end("slow"), timeLimit);
         else if (data.status === "output") output += data.text;
         else end(data.how);
       };
@@ -46,7 +45,7 @@
     });
   }
 
-  window.runJava = async (name1, text1, name2, text2, main, onStatus, onErrors, onOutput, onFailure) => {
+  window.runJava = async (name1, text1, name2, text2, main, timeLimit, onStatus, onErrors, onOutput, onFailure) => {
     if (busy) return;
     busy = true;
     try {
@@ -57,7 +56,7 @@
         return;
       }
       onStatus("running");
-      const result = await run(built.wasm);
+      const result = await run(built.wasm, timeLimit);
       onOutput(result.how, result.output);
     } catch (e) {
       onFailure(String(e?.message ?? e));

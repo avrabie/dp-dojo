@@ -22,7 +22,7 @@ onmessage = async event => {
     const program = await load(event.data, {
       installImports(o) {
         o.teavmConsole.putcharStdout = put;
-        o.teavmConsole.putcharStderr = () => {};
+        o.teavmConsole.putcharStderr = put;
       }
     });
     postMessage({ status: "started" });

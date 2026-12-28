@@ -15,7 +15,8 @@ public final class RunCheck {
      * @param input    the numbers that show the problem
      * @param rows     what the student printed for them: nums, len and parent. A missing row is null
      * @param column   the first wrong column of len (step 1) or parent (step 2), or -1
-     * @param console  what the student's own main method printed
+     * @param console  what the student's own main method printed. When the program stopped before main could run,
+     *                 it is what the program printed until then
      */
     public record Report(int step, String message, String why, int[] input, int[][] rows, int column, int[] answer, String console) { }
 
@@ -31,6 +32,7 @@ public final class RunCheck {
             output = output.substring(0, main);
         }
         String[] parts = output.split("@case [0-9]+\n", -1);
+        if (main < 0) console = parts[parts.length - 1].replace("@error ", "Exception: ").replaceAll("(?m)^@best .*\n?", "");
         boolean walkWritten = !source.contains("TODO step 4");
 
         Problem worst = null;

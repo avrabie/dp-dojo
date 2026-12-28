@@ -244,6 +244,11 @@ body { transition: padding-right .3s cubic-bezier(.3, .8, .3, 1); }
 .why { border-color: var(--blue); min-height: 0; }
 .result .message { min-height: 0; }
 
+/* What a program printed */
+.output { margin: 0 0 16px; }
+.output h4 { margin: 0 0 6px; font-size: 1rem; }
+.output pre { margin: 0; max-height: 15em; overflow: auto; background: #10192b; color: #eef2fb; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* The same width as Workshop.isNarrow: the panel takes the whole window, and everything in it is one column */
 @media (max-width: 899px) {
   .code-half { padding-right: 0; }

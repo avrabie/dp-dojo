@@ -28,7 +28,7 @@ Then open http://localhost:8000. You can also open `dist/index.html` as a file. 
 | `src/main/web/` | The styles, the fonts, and the files students download |
 | `src/pages/java/` | A small Java program that makes all pages from the guide, the lessons and the templates |
 | `src/main/web/java/` | The Java compiler that runs in the browser. `NOTICE.txt` says where it comes from and how to build it. Keep that file online, because it holds the licence information |
-| `src/main/web/java-runner.js` | Compiles and runs a student's program, and stops it after 2 seconds |
+| `src/main/web/java-runner.js` | Compiles and runs a student's program, and stops it when it runs too long |
 | `.../code/` | The Java side of the runner, the colours in the editor, and plain words for compiler errors |
 | `.../home/` | The mountain and the tree of calls on the start page |
 | `.../reels/` | The ten small animations. `Reels.java` runs the algorithm of each level and records what to show |
@@ -46,6 +46,7 @@ Then open http://localhost:8000. You can also open `dist/index.html` as a file. 
 | `problems.html` | All problems by level, with search. `problems.html#level-5` goes to one level |
 | `levels/level-5.html` | A level: the animation, the text of the guide, and its problems |
 | `problems/largest-divisible-subset.html` | The lesson for one problem |
+| `practice.html` | An editor for any Java program, with its output next to it |
 | `how-it-works.html` | The five questions, and memo or table |
 
 `level05-largest-divisible-subset.html` was the first address of the first lesson. It sends visitors to the new one.

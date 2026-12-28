@@ -103,6 +103,11 @@ public final class Workshop {
 
         feedback = Dom.add(result, "p", "message");
         feedback.setAttribute("aria-live", "polite");
+        console = Dom.add(result, "div", "output");
+        Dom.text(Dom.add(console, "h4", ""), "Output");
+        consoleText = Dom.add(console, "pre", "");
+        consoleText.setAttribute("tabindex", "0");
+        console.setHidden(true);
         picture = Dom.add(result, "div", "stage");
         picture.setHidden(true);
         caption = Dom.add(result, "p", "soft caption");
@@ -113,10 +118,6 @@ public final class Workshop {
         hintButton = Dom.button(help, "Give me a hint", "", this::nextHint);
         checkpointButton = Dom.button(help, "", "quiet", this::takeSolution);
         doneButton = Dom.button(help, "I\u2019ve done this", "quiet", this::markDone);
-        console = Dom.add(result, "details", "");
-        Dom.text(Dom.add(console, "summary", ""), "What your main method printed");
-        consoleText = Dom.add(console, "pre", "");
-        console.setHidden(true);
 
         for (int k = 0; k < LdsCode.STEPS; k++) {
             int step = k;
@@ -320,7 +321,7 @@ public final class Workshop {
             return;
         }
         setRunning(true);
-        JavaRunner.run(LdsCode.CLASS_NAME + ".java", source, "Run.java", LdsCode.runner(source), "Run",
+        JavaRunner.run(LdsCode.CLASS_NAME + ".java", source, "Run.java", LdsCode.runner(source), "Run", 2000,
                 this::showStatus, this::showCompileError, (how, output) -> showResult(source, how, output), this::showFailure);
     }
 
@@ -391,8 +392,8 @@ public final class Workshop {
             pendingWhy = r.why();
         }
         drawRows(r);
-        Dom.text(consoleText, r.console());
-        console.setHidden(r.console().isEmpty());
+        Dom.text(consoleText, r.console().isEmpty() ? "Your program printed nothing." : r.console());
+        console.setHidden(false);
 
         int shown = selected;
         select(solved ? LdsCode.STEPS - 1 : reached);

@@ -30,8 +30,8 @@ public final class JavaRunner {
     @JSBody(script = "return location.protocol === 'file:';")
     public static native boolean isOpenedFromFile();
 
-    @JSBody(params = {"name1", "text1", "name2", "text2", "main", "onStatus", "onError", "onOutput", "onFailure"},
-            script = "window.runJava(name1, text1, name2, text2, main, onStatus, onError, onOutput, onFailure);")
-    public static native void run(String name1, String text1, String name2, String text2, String main,
+    @JSBody(params = {"name1", "text1", "name2", "text2", "main", "timeLimit", "onStatus", "onError", "onOutput", "onFailure"},
+            script = "window.runJava(name1, text1, name2, text2, main, timeLimit, onStatus, onError, onOutput, onFailure);")
+    public static native void run(String name1, String text1, String name2, String text2, String main, int timeLimit,
             OnText onStatus, OnError onError, OnOutput onOutput, OnText onFailure);
 }

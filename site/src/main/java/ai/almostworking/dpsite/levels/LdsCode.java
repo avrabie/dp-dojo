@@ -126,7 +126,9 @@ public final class LdsCode {
                 + "                System.out.println(\"@error \" + e);\n"
                 + "            }\n"
                 + "        }\n"
-                + (main == null ? "" : "        System.out.println(\"@main\");\n        " + CLASS_NAME + "." + main + ";\n")
+                + (main == null ? "" : "        System.out.println(\"@main\");\n"
+                + "        try {\n            " + CLASS_NAME + "." + main + ";\n"
+                + "        } catch (Exception e) {\n            System.out.println(\"Exception: \" + e);\n        }\n")
                 + "    }\n"
                 + "}\n";
     }

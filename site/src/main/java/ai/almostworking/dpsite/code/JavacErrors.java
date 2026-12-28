@@ -11,6 +11,7 @@ public final class JavacErrors {
         if (m.contains("class, interface, enum, or record expected")) return "There is probably one `}` too many above this line.";
         if (m.contains("')' expected") || m.contains("')' or ',' expected")) return "A closing `)` is missing, or something before it is.";
         if (m.contains("missing return statement")) return "This method promises a result, so every path through it must `return` one.";
+        if (m.contains("cannot find symbol") && m.contains("class scanner")) return "There is no `Scanner` here, because the program can't read input. Put the values in your code.";
         if (m.contains("cannot find symbol")) return "Java doesn't know this name. Check the spelling, capital letters, and that it is declared inside the same `{ }`.";
         if (m.contains("might not have been initialized")) return "Give the variable a first value where you declare it.";
         if (m.contains("already defined")) return "This name is used twice in the same method. Remove the type to reuse the variable, or choose another name.";

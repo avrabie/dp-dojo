@@ -11,6 +11,7 @@ import ai.almostworking.dpsite.widgets.FollowParents;
 import ai.almostworking.dpsite.widgets.GuessCells;
 import ai.almostworking.dpsite.widgets.OutputChecker;
 import ai.almostworking.dpsite.widgets.PickGroup;
+import ai.almostworking.dpsite.widgets.Playground;
 import ai.almostworking.dpsite.widgets.ProblemFilter;
 import ai.almostworking.dpsite.widgets.Workshop;
 import org.teavm.jso.browser.Window;
@@ -32,6 +33,7 @@ public final class Main {
                 case "reel-controls" -> new ReelView(host, Reels.of(level(host)), true);
                 case "reel-pause" -> ReelView.pauseButton(host);
                 case "problem-filter" -> new ProblemFilter(host);
+                case "playground" -> new Playground(host);
                 case "lds-pick" -> new PickGroup(host, LESSON);
                 case "lds-follow" -> new FollowParents(host, LESSON);
                 case "lds-player" -> new Player(host, LESSON, nums -> new LargestDivisibleSubset(nums).frames(), 1, "len", "parent");

@@ -91,6 +91,8 @@ public final class Pages {
         p.startPage();
         p.ideaPage();
         p.problemsPage();
+        p.write("practice.html", "practice.html", "practice", Map.of("title", "Practice Java in the browser",
+                "description", "Write any Java program, run it in the browser, and see what it prints."));
         for (Level level : p.levels) p.levelPage(level);
         for (Lesson lesson : p.lessons) p.lessonPage(lesson);
     }
@@ -307,11 +309,11 @@ public final class Pages {
         return new Lesson(file.getFileName().toString(), settings, all.substring(end + 5));
     }
 
-    /** Fills in a template. The place is the menu entry to mark: levels, problems, idea, or nothing. */
+    /** Fills in a template. The place is the menu entry to mark: levels, problems, practice, idea, or nothing. */
     private void write(String template, String file, String place, Map<String, String> values) throws IOException {
         Map<String, String> all = new HashMap<>(values);
         all.put("root", file.contains("/") ? "../" : "");
-        for (String entry : List.of("levels", "problems", "idea")) all.put("at-" + entry, entry.equals(place) ? " aria-current=\"true\"" : "");
+        for (String entry : List.of("levels", "problems", "practice", "idea")) all.put("at-" + entry, entry.equals(place) ? " aria-current=\"true\"" : "");
         for (String part : List.of("head", "menu", "end")) all.put(part, fill("_" + part + ".html", all));
         Files.writeString(out.resolve(file), fill(template, all));
     }

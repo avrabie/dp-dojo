@@ -99,4 +99,18 @@ class RunCheckTest {
         assertEquals(3, RunCheck.check(LdsCode.solvedUpTo(4), rows, Ending.TOO_SLOW).step());
         assertEquals(1, RunCheck.check(DONE, "@case 0\n", Ending.TOO_SLOW).step());
     }
+
+    @Test
+    void showsWhatTheProgramPrinted() throws Exception {
+        String console = run(change("Arrays.sort(nums);", "Arrays.sort(nums); System.out.println(\"hi \" + nums.length);")).console();
+        assertTrue(console.startsWith("hi 6\nnums: [1, 2, 3, 4, 8, 9]\n"), console);
+        assertTrue(console.contains("answer: "), console);
+    }
+
+    @Test
+    void showsThePrintedPartWhenMainNeverRan() throws Exception {
+        String console = run(change("if (index == -1) return new ArrayList<>();", "System.out.println(\"at \" + index); if (index == -1) return walkBack(nums, parent, index);")).console();
+        assertTrue(console.startsWith("nums: [1, 2, 3, 4, 8, 9]\n"), console);
+        assertTrue(console.contains("at -1\n") && !console.contains("@"), console.substring(0, Math.min(200, console.length())));
+    }
 }
