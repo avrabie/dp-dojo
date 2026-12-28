@@ -191,13 +191,13 @@ return dp[0][0];
 
 - **Skip it:** go to the next item with the same room.
 - **Take it, if it fits:** get its value, and go to the next item with less room.
-- **No items left:** the rest is worth 0.
+- **No items left, or no room left:** the rest is worth 0.
 
 **First, make it right.** Start with `f(weight, value, 0, capacity)`.
 
 ```java
 int f(int[] weight, int[] value, int i, int room) {
-    if (i == weight.length) return 0;                       // no items left
+    if (i == weight.length || room == 0) return 0;          // nothing more to take
     int skip = f(weight, value, i + 1, room);
     int take = 0;
     if (weight[i] <= room) take = value[i] + f(weight, value, i + 1, room - weight[i]);

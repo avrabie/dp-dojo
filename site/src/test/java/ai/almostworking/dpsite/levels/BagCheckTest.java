@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 class BagCheckTest {
     private static final String PLAIN = BagCode.solvedUpTo(2);
     private static final String DONE = BagCode.solvedUpTo(3);
-    private static final String STOP = "        if (i == weight.length) return 0;\n";
+    private static final String STOP = "        if (i == weight.length || room == 0) return 0;\n";
     private static final String READ = "        if (memo[i][room] != -1) return memo[i][room];\n";
     private static final String FILL = "        for (int[] row : memo) Arrays.fill(row, -1);\n";
 
@@ -52,7 +52,7 @@ class BagCheckTest {
     void theFinishedProgramCountsTheMemo() throws Exception {
         Report r = Programs.run(BagCode.LESSON, DONE, dir);
         assertEquals("best value: 20\n", r.console());
-        assertTrue(r.message().contains("66 cells and only 36 are filled"), r.message());
+        assertTrue(r.message().contains("66 cells and only 34 are filled"), r.message());
     }
 
     @Test

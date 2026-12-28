@@ -66,7 +66,7 @@ public final class BagCode {
         String start = memo ? "        int[][] memo = new int[weight.length][capacity + 1];\n        for (int[] row : memo) Arrays.fill(row, -1);\n        return f(weight, value, 0, capacity, memo);"
                 : "        // TODO step 2: create memo, fill it with -1, and give it to f\n        return f(weight, value, 0, capacity);";
         StringBuilder f = new StringBuilder();
-        f.append(steps < 1 ? "        // TODO step 0: when do we stop?\n" : "        if (i == weight.length) return 0;\n");
+        f.append(steps < 1 ? "        // TODO step 0: when do we stop?\n" : "        if (i == weight.length || room == 0) return 0;\n");
         f.append(memo ? "        if (memo[i][room] != -1) return memo[i][room];\n" : "        // TODO step 2: read the memo\n");
         if (steps < 2) {
             f.append("        // TODO step 1: skip item i, or take it\n        return -1;   // for now");
@@ -81,7 +81,7 @@ public final class BagCode {
 
     static String beforeStep(int step) {
         return switch (step) {
-            case 1 -> "`f` stops when no items are left. ";
+            case 1 -> "`f` stops when nothing more can be taken. ";
             case 2 -> "Every answer is right. But " + MANY + " items can be packed in about a trillion ways, and this code tries far too many of them. ";
             default -> "";
         };
