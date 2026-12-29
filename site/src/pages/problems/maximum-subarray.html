@@ -46,7 +46,7 @@ picture: 2 -5 4* -1* 3*
 
 <section id="trap">
 <h2>Why not one function?</h2>
-<p>Most people try this first. It looks right, but for our list it returns 9:</p>
+<p>This is a natural first try. It looks right, but for our list it returns 9:</p>
 <pre><code>int f(int[] nums, int i) {
     if (i == nums.length) return 0;
     int take = Math.max(nums[i], nums[i] + f(nums, i + 1));

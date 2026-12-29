@@ -28,7 +28,7 @@ public final class SubarrayCheck {
         Problem p = problem(source, output, ending);
         int[][] rows = {};
         if (p != null) return new Report(p.step, p.message, p.why, new int[0], rows, -1, null, console);
-        return new Report(SubarrayCode.STEPS, "Every step is right, also for negative numbers and for a list of " + SubarrayCode.LONG + ".", "", new int[0], rows, -1, null, console);
+        return new Report(SubarrayCode.STEPS, "Every step is right, also for negative numbers and for a list of 2,000 numbers.", "", new int[0], rows, -1, null, console);
     }
 
     private static Problem problem(String source, String output, Ending ending) {
@@ -141,22 +141,22 @@ public final class SubarrayCheck {
 
     /** Step 3: a long list, many times. */
     private static Problem slow(String flat, String output) {
-        String list = "a list of " + SubarrayCode.LONG + " numbers";
+        String list = "a list of 2,000 numbers";
         for (String mark : new String[] {"long", "ones", "zeros"}) {
             String error = RunMarks.after(output, "@" + mark + "error ");
             if (error != null) return new Problem(3, "The short lists are right, but for " + list + " your program stopped with `" + RunMarks.name(error) + "`.", "Give the memo one cell for every number: `new Integer[nums.length]`.");
         }
         if (RunMarks.after(output, "@long ") == null) {
-            return new Problem(3, "The short lists are right, but " + list + " takes too long. The memo doesn't help yet.",
+            return new Problem(3, "The short lists are right, but to solve " + list + " 1,500 times takes too long. The memo doesn't help yet.",
                     !writes(flat) && !RunMarks.usesMap(flat) ? "You never write in the memo. Store the result of `solve` before you return it."
                             : "You store answers but don't use them. Look into the memo at the start of `solve`, and pass the same memo to every call.");
         }
         if (RunMarks.after(output, "@ones ") == null) {
-            return new Problem(3, "Your memo works, but not when every number is -1. Then " + list + " takes too long.",
+            return new Problem(3, "Your memo works, but not when every number is -1. Then to solve " + list + " 1,500 times takes too long.",
                     "You use -1 for “not solved yet”, but here -1 is also a real answer. `solve` can't see that the cell was solved, and solves it again. Use an `Integer[]`, where `null` means “not solved yet”.");
         }
         if (RunMarks.after(output, "@zeros ") == null) {
-            return new Problem(3, "Your memo works, but not when every number is 0. Then " + list + " takes too long.",
+            return new Problem(3, "Your memo works, but not when every number is 0. Then to solve " + list + " 1,500 times takes too long.",
                     "You use 0 for “not solved yet”, but 0 can also be a real answer. Use an `Integer[]`, where `null` means “not solved yet”.");
         }
         return null;
