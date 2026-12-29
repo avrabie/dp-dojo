@@ -41,12 +41,13 @@ picture: 2 -5 4* -1* 3*
 <section id="watch">
 <h2>Watch it work</h2>
 <p>Follow <code>f</code> as it looks for the start, and <code>solve</code> as it builds a run without gaps.</p>
-<!-- animation -->
+<link rel="stylesheet" href="../formulas.css">
+<div class="widget wide work" data-widget="max-subarray" data-no-code></div>
 </section>
 
 <section id="trap">
 <h2>Why not one function?</h2>
-<p>This is a natural first try. It looks right, but for our list it returns 9:</p>
+<p>This is a natural first try. It looks right, but for our list it returns 9. You can watch that above, under “What if there is only one?”</p>
 <pre><code>int f(int[] nums, int i) {
     if (i == nums.length) return 0;
     int take = Math.max(nums[i], nums[i] + f(nums, i + 1));
