@@ -1,6 +1,8 @@
 package ai.almostworking.dpsite;
 
 import ai.almostworking.dpsite.formulas.FormulaMap;
+import ai.almostworking.dpsite.formulas.Formulas;
+import ai.almostworking.dpsite.formulas.ModelView;
 import ai.almostworking.dpsite.home.CallsView;
 import ai.almostworking.dpsite.home.MountainView;
 import ai.almostworking.dpsite.home.StreetView;
@@ -14,6 +16,7 @@ import ai.almostworking.dpsite.levels.OutputCheck;
 import ai.almostworking.dpsite.levels.PathCode;
 import ai.almostworking.dpsite.levels.BagCode;
 import ai.almostworking.dpsite.levels.StairsCode;
+import ai.almostworking.dpsite.levels.SumCode;
 import ai.almostworking.dpsite.levels.WordsCode;
 import ai.almostworking.dpsite.player.Numbers;
 import ai.almostworking.dpsite.player.Player;
@@ -68,6 +71,8 @@ public final class Main {
                 case "words-code" -> new Workshop(host, WordsCode.LESSON);
                 case "bag-code" -> new Workshop(host, BagCode.LESSON);
                 case "path-code" -> new Workshop(host, PathCode.LESSON);
+                case "sum-code" -> new Workshop(host, SumCode.LESSON);
+                case "one-step" -> new ModelView(host, Formulas.get("one-step"));
                 case "stairs-code" -> new Workshop(host, StairsCode.LESSON);
                 case "stairs-tree" -> new CallTree(host, CallShape.STAIRS);
                 default -> throw new IllegalStateException("Unknown widget " + host.getAttribute("data-widget"));

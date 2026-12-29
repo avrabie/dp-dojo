@@ -14,7 +14,7 @@ import org.teavm.jso.dom.xml.Element;
  * Plays the recursion of a small example as Java runs it: the questions go out to the stop, and the answers come back.
  * After that it shows for each answer which smaller answers it was made from.
  */
-final class ModelView {
+public final class ModelView {
     private static final double CELL = 56;
     private static final double GAP = 8;
     private static final Set<String> NEVER_TWICE = Set.of("one-step", "tree", "one-arm");
@@ -31,7 +31,7 @@ final class ModelView {
     private int chosen = -1;
     private int run;
 
-    ModelView(HTMLElement host, Formula formula) {
+    public ModelView(HTMLElement host, Formula formula) {
         model = formula.model().solve();
         cells = new Element[model.places.size()];
         values = new Element[cells.length];

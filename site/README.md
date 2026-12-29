@@ -69,7 +69,7 @@ Then open http://localhost:8000. You can also open `dist/index.html` as a file. 
    ---
    ```
 
-   `leetcode` connects the lesson to the problem in the guide. Leave it out for a classic problem, and use the same title as the guide. `picture` is optional: it draws a row of cells on the start page, and a star marks a cell.
+   `leetcode` connects the lesson to the problem in the guide. Leave it out for a classic problem, and use the same title as the guide. `order` is optional: `order: 1` puts a lesson first in its level. `picture` is optional too: it draws a row of cells on the start page, and a star marks a cell.
 4. Add the new widgets to `Main.java`.
 
 The build then links the lesson from the start page, the page of its level and the list of problems.

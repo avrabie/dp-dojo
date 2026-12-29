@@ -53,6 +53,11 @@ public final class Pages {
             return Integer.parseInt(setting("level"));
         }
 
+        /** Where the lesson stands among the lessons of its level. Without a line "order: ..." it comes after the ones that have it. */
+        int order() {
+            return Integer.parseInt(settings.getOrDefault("order", "100"));
+        }
+
         String setting(String name) {
             String value = settings.get(name);
             if (value == null) throw new IllegalStateException(file + " has no line \"" + name + ": ...\" at the top");
@@ -81,7 +86,7 @@ public final class Pages {
         try (Stream<Path> files = Files.list(lessonFolder)) {
             for (Path f : files.filter(f -> f.toString().endsWith(".html")).sorted().toList()) lessons.add(readLesson(f));
         }
-        lessons.sort(Comparator.comparingInt(Lesson::level));   // "Next lesson" goes up through the levels
+        lessons.sort(Comparator.comparingInt(Lesson::level).thenComparingInt(Lesson::order));   // "Next lesson" goes up through the levels
         for (Level level : levels) findProblems(level);
     }
 
@@ -143,10 +148,10 @@ public final class Pages {
         return problems.stream().filter(p -> p.level == l).toList();
     }
 
-    /** One list of problems. The ones with a lesson come first. */
+    /** One list of problems. The ones with a lesson come first, in the order of the lessons. */
     private String list(List<Problem> list, String root, String headingTag) {
         StringBuilder s = new StringBuilder("<ul class=\"problems\">\n");
-        list.stream().sorted(Comparator.comparing(p -> p.lesson == null)).forEach(p -> {
+        list.stream().sorted(Comparator.comparingInt(p -> p.lesson == null ? lessons.size() : lessons.indexOf(p.lesson))).forEach(p -> {
             boolean here = p.lesson != null;
             String target = here ? root + p.lesson.page() : p.url;
             String title = escape(p.title);

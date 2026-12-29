@@ -103,7 +103,7 @@ public final class Formulas {
                     return a[i] + f(a, i + 1);
                 }
                 """,
-                classic("Sum of an array", "The first recursion everybody writes"),
+                lesson("", "Sum of an array", "", "The first recursion everybody writes", "sum-of-an-array"),
                 classic("Factorial", "Multiply instead of adding, and stop at 1"));
 
         add("climbing-stairs", START, 1, "Climbing Stairs", "Two ways to go on: count them",
