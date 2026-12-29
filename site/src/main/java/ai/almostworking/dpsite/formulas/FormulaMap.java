@@ -386,9 +386,10 @@ public final class FormulaMap {
         }
         HTMLElement work = Dom.add(details, "div", "work");
         Dom.text(Dom.add(work, "h2", ""), "Watch it work");
-        if (now.id().equals("house-robber")) {
+        Choice choice = Choice.of(now.id());
+        if (choice != null) {
             // Its picture runs next to the code, so the code is part of it
-            new ChoiceView(work, now, Formulas.HOUSES);
+            new ChoiceView(work, now, choice);
             return;
         }
         new ModelView(work, now);

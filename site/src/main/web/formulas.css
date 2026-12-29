@@ -121,8 +121,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .focus, .lines path { animation: none; } }
 
-/* House Robber: the code and the calls run together. Skip is blue and take is amber */
+/* Two questions: the code and the calls run together. The first (skip) is blue and the second (take) is amber */
 .running > span { display: block; width: max-content; min-width: 100%; margin: 0 -16px; padding: 0 12px; border-left: 4px solid transparent; box-sizing: content-box; }
+.work .running.long { font-size: .76rem; }
 .running .note { color: var(--soft); font-size: inherit; }
 .running .on { background: var(--grid); border-color: var(--ink); }
 .running .on.skip { background: var(--blue-wash); border-color: var(--blue); }
@@ -130,6 +131,9 @@
 .running .on .note { color: var(--ink); font-weight: 700; }
 .choice .row-name { font-size: 13px; }
 .call-box { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.call-box.unasked { opacity: .55; fill: none; }
+.choice .item { font-weight: 700; font-size: 15px; fill: var(--ink); }
+.choice .item.taking { fill: var(--amber); }
 .call-box.waits { stroke: var(--soft); stroke-dasharray: none; }
 .call-box.known { stroke: var(--soft); stroke-dasharray: none; fill: var(--grid); }
 .call-box.here { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: none; fill: var(--yellow); }
@@ -140,6 +144,8 @@
 .home { fill: var(--sheet); stroke: var(--soft); stroke-width: 2; stroke-linejoin: round; }
 .home.taking { fill: var(--amber-wash); stroke: var(--amber); stroke-width: 3; }
 .home.skipping, .money.skipping { opacity: .4; }
+.home.standing { fill: var(--yellow); stroke: var(--ink); }
+.choice .money.standing { fill: #10273a; }
 .closed { stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
 .slot { fill: var(--sheet); stroke-width: 1.5; }
 .slot.skip { stroke: var(--blue); }

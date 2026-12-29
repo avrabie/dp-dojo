@@ -9,20 +9,15 @@ import org.teavm.jso.dom.html.HTMLInputElement;
 import org.teavm.jso.dom.xml.Element;
 
 /**
- * Plays a formula with two calls next to its code. Each call has a place for skip and one for take, because one
- * question mark can't show which of the two lines is running. Skip is blue and take is amber, everywhere.
+ * Plays a formula with two questions next to its code. Each call has a place for each of its two variables, because one
+ * question mark can't show which line is running. The first is blue and the second is amber, everywhere.
  */
 final class ChoiceView {
-    private static final double LEFT = 46;
-    private static final double PITCH = 88;
-    private static final double WIDTH = 78;
-    private static final double END_PITCH = 58;
-    private static final double END_WIDTH = 52;
-    private static final double TOP = 84;
-
     private final ChoiceRun run;
     private final HTMLElement[] lines;
     private final HTMLElement[] notes;
+    private final ChoiceDrawing drawing;
+    private final HTMLElement stage;
     private final Element picture;
     private final HTMLElement message;
     private final HTMLElement playButton;
@@ -31,11 +26,12 @@ final class ChoiceView {
     private boolean playing;
     private int timer;
 
-    ChoiceView(HTMLElement host, Formula formula, int... numbers) {
-        run = new ChoiceRun(numbers);
+    ChoiceView(HTMLElement host, Formula formula, Choice choice) {
+        run = new ChoiceRun(choice);
+        drawing = ChoiceDrawing.of(run);
         Dom.text(Dom.add(host, "p", "example"), formula.example() + ".");
 
-        HTMLElement pre = Dom.add(host, "pre", "running");
+        HTMLElement pre = Dom.add(host, "pre", choice instanceof Choice.Bag ? "running long" : "running");
         String[] code = formula.code().strip().split("\n");
         lines = new HTMLElement[code.length];
         notes = new HTMLElement[code.length];
@@ -45,10 +41,9 @@ final class ChoiceView {
             notes[k] = Dom.add(line, "span", "note");
         }
 
-        HTMLElement stage = Dom.add(host, "div", "stage choice");
-        double right = x(run.a.length + 1) + END_WIDTH + 4;
-        picture = Dom.svg(stage, "svg", "viewBox", "0 0 " + right + " 286", "role", "img", "aria-label", "The calls, with skip and take for each house",
-                "style", "min-width:520px;max-width:" + right * 1.15 + "px");
+        stage = Dom.add(host, "div", "stage choice");
+        picture = Dom.svg(stage, "svg", "viewBox", "0 0 " + drawing.width + " " + drawing.height, "role", "img", "aria-label",
+                "The calls, with " + choice.first + " and " + choice.second + " for each one", "style", "min-width:520px;max-width:" + drawing.width * 1.15 + "px");
         message = Dom.add(host, "p", "message");
         message.setAttribute("aria-live", "polite");
 
@@ -68,8 +63,10 @@ final class ChoiceView {
             show(Integer.parseInt(timeline.getValue()));
         });
         long plain = formula.model().solve().plainCalls();
-        Dom.text(Dom.add(host, "p", "soft"), "The picture looks up an answer that it found before. The code above has no memo, so it works it out again: "
-                + plain + " calls, where " + (run.a.length + 2) + " answers are enough.");
+        Dom.text(Dom.add(host, "p", "soft"), plain > run.answers()
+                ? "The picture looks up an answer that it found before. The code above has no memo, so it works it out again: " + plain + " calls, where "
+                + run.answers() + " answers are enough."
+                : "This example is too small to ask the same thing twice. Larger ones do, and then a memo helps.");
 
         show(0);
         if (Motion.isReduced()) return;
@@ -100,7 +97,7 @@ final class ChoiceView {
     private void schedule() {
         ChoiceRun.Moment m = run.moments.get(position);
         // The way out says the same for each house. The way back is where the reader has to think
-        int pause = m.line() == ChoiceRun.Line.SKIP && m.call() > 0 ? 1500 : 2800;
+        int pause = m.line() == Choice.Line.FIRST && position > 0 ? 1500 : 2800;
         timer = Window.setTimeout(() -> {
             // The reader went on to another formula
             if (playButton.getClientHeight() == 0) return;
@@ -122,115 +119,35 @@ final class ChoiceView {
         timeline.setValue("" + position);
         Dom.rich(message, m.message());
         code(m);
-        picture.setTextContent("");
-        for (int i = 0; i < m.answer().length; i++) {
-            if (i < run.a.length) house(m, i);
-            answer(m, i);
-        }
-        label("row-name", 0, 219, "skip");
-        label("row-name", 0, 253, "take");
-        for (ChoiceRun.Arrow arrow : m.arrows()) arrow(arrow, m.line() == ChoiceRun.Line.DONE);
+        drawing.draw(picture, m);
+        // On a narrow screen only a part of the picture is there: keep the running call in it
+        stage.setScrollLeft((int) (drawing.across(m.call()) * stage.getScrollWidth() - stage.getClientWidth() / 2.0));
     }
 
-    /** The line that runs, and what its variables hold in this call. */
+    /** The line that runs, and what the variables hold in this call. */
     private void code(ChoiceRun.Moment m) {
-        int i = m.call();
-        boolean done = m.line() == ChoiceRun.Line.DONE;
-        for (int k = 0; k < lines.length; k++) lines[k].setClassName(!done && k == m.line().ordinal() + 1 ? "on " + m.line().name().toLowerCase() : "");
-        boolean stop = m.line() == ChoiceRun.Line.STOP;
-        boolean max = m.line() == ChoiceRun.Line.MAX || done;
-        note(0, "i = " + i);
-        note(1, stop ? "yes, 0" : "");
-        note(2, stop ? "" : m.skip()[i] == null ? "?" : "" + m.skip()[i]);
-        note(3, stop || m.skip()[i] == null ? "" : m.take()[i] == null ? run.a[i] + " + ?" : sum(i, m.take()[i], " "));
-        note(4, max ? "" + m.answer()[i] : "");
-    }
-
-    private void note(int line, String text) {
-        Dom.text(notes[line], text.isEmpty() ? "" : "  // " + text);
-    }
-
-    private String sum(int i, int take, String space) {
-        return run.a[i] + space + "+" + space + (take - run.a[i]) + space + "=" + space + take;
-    }
-
-    private double x(int i) {
-        int n = run.a.length;
-        return LEFT + Math.min(i, n) * PITCH + Math.max(0, i - n) * END_PITCH;
-    }
-
-    private double width(int i) {
-        return i < run.a.length ? WIDTH : END_WIDTH;
-    }
-
-    private Element label(String cssClass, double x, double y, String text) {
-        Element t = Dom.svg(picture, "text", "class", cssClass, "x", "" + x, "y", "" + y);
-        t.setTextContent(text);
-        return t;
-    }
-
-    private void box(String cssClass, double x, double y, double w, double h) {
-        Dom.svg(picture, "rect", "class", cssClass, "x", "" + x, "y", "" + y, "width", "" + w, "height", "" + h, "rx", "6");
-    }
-
-    private void answer(ChoiceRun.Moment m, int i) {
-        boolean here = i == m.call() && m.line() != ChoiceRun.Line.DONE;
-        boolean known = m.answer()[i] != null;
-        box("call-box" + (here ? " here" : known ? " known" : m.called()[i] ? " waits" : ""), x(i), TOP, width(i), 52);
-        double middle = x(i) + width(i) / 2;
-        label("call-name" + (here ? " here" : ""), middle, TOP + 17, i < run.a.length ? ChoiceRun.name(i) : "f(" + i + ")");
-        label("call-value" + (here ? " here" : ""), middle, TOP + 41, known ? "" + m.answer()[i] : m.called()[i] ? "?" : "");
-        if (i >= run.a.length) label("no-house", middle, TOP + 84, "end");
-    }
-
-    private void house(ChoiceRun.Moment m, int i) {
-        boolean done = m.line() == ChoiceRun.Line.DONE;
-        boolean taking = done ? run.taken().contains(i) : i == m.call() && m.line() == ChoiceRun.Line.TAKE;
-        boolean closed = false;
-        for (ChoiceRun.Arrow arrow : m.arrows()) {
-            if (!done && arrow.take()) {
-                taking |= arrow.asker() == i;
-                closed |= arrow.asker() == i - 1;
+        Choice choice = run.choice;
+        int s = m.call();
+        Integer first = m.first()[s];
+        Integer second = m.second()[s];
+        Choice.Line before = null;
+        for (int k = 0; k < lines.length; k++) {
+            Choice.Line line = choice.lineOf(k);
+            lines[k].setClassName(line == null || line != m.line() ? "" : line == Choice.Line.FIRST ? "on skip" : line == Choice.Line.SECOND ? "on take" : "on");
+            String note = "";
+            if (k == 0) note = choice.variables(s);
+            else if (line != null && line != before) {
+                note = switch (line) {
+                    case STOP -> m.line() == Choice.Line.STOP ? "yes, 0" : "";
+                    case FIRST -> m.line() == Choice.Line.STOP ? "" : first == null ? "?" : "" + first;
+                    case HEAVY -> m.line() == Choice.Line.HEAVY ? "yes, " + first : "";
+                    case SECOND -> first == null || m.line() == Choice.Line.HEAVY ? "" : choice.secondText(s, second, " ");
+                    case BEST -> second == null ? "" : choice.bestText(s, first, second);
+                    case DONE -> "";
+                };
             }
+            before = line;
+            Dom.text(notes[k], note.isEmpty() ? "" : "  // " + note);
         }
-        boolean skipping = done ? !taking : i == m.call() && m.line() == ChoiceRun.Line.SKIP;
-        double middle = x(i) + WIDTH / 2;
-        String state = "home" + (taking ? " taking" : skipping || closed ? " skipping" : "");
-        Dom.svg(picture, "path", "class", state, "d", "M" + (middle - 27) + " 163L" + middle + " 144L" + (middle + 27) + " 163M" + (middle - 21) + " 163V194H" + (middle + 21) + "V163z");
-        label("money" + (skipping || closed ? " skipping" : ""), middle, 184, "" + run.a[i]);
-        if (closed) Dom.svg(picture, "path", "class", "closed", "d", "M" + (middle - 22) + " 150L" + (middle + 22) + " 194M" + (middle + 22) + " 150L" + (middle - 22) + " 194");
-
-        Integer skip = m.skip()[i];
-        Integer take = m.take()[i];
-        boolean compared = skip != null && take != null;
-        slot(i, 201, "skip", m.called()[i] ? skip == null ? "?" : "" + skip : "", compared, compared && skip >= take);
-        slot(i, 235, "take", skip == null ? "" : take == null ? run.a[i] + "+?" : sum(i, take, ""), compared, compared && take > skip);
-    }
-
-    private void slot(int i, double y, String kind, String text, boolean compared, boolean wins) {
-        String state = text.isEmpty() ? " empty" : !compared ? "" : wins ? " wins" : " loses";
-        box("slot " + kind + state, x(i), y, WIDTH, 28);
-        label("slot-text" + state, x(i) + WIDTH / 2, y + 19, text);
-    }
-
-    /** Above the calls: a short arrow to the neighbour for skip, and a high one over the neighbour for take. */
-    private void arrow(ChoiceRun.Arrow a, boolean path) {
-        // The two directions of a skip never meet a take at the same point
-        double ax = x(a.asker()) + width(a.asker()) * (a.take() ? .5 : .72);
-        double bx = x(a.asked()) + width(a.asked()) * (a.take() ? .5 : .28);
-        double height = a.take() ? 100 : 52;
-        double y = TOP - 3;
-        boolean back = a.value() != null;
-        String css = (a.take() ? "take" : "skip") + (back || path ? "" : " asks");
-        Dom.svg(picture, "path", "class", "arc " + css, "d", "M" + ax + " " + y + "C" + ax + " " + (y - height) + " " + bx + " " + (y - height) + " " + bx + " " + y);
-        double tip = back ? ax : bx;
-        Dom.svg(picture, "path", "class", "arc-tip " + css, "d", "M" + tip + " " + (y + 3) + "l-6 -11h12z");
-        // The number travels from the call that answers to the call that asked
-        double middle = (ax + bx) / 2;
-        double top = y - height * .75;
-        if (!back) return;
-        Element g = Dom.svg(picture, "g", "class", "travels", "style", "--from:" + (bx - middle) + "px;--down:" + (y - top) + "px");
-        Dom.svg(g, "rect", "class", "pill " + css, "x", "" + (middle - 17), "y", "" + (top - 12), "width", "34", "height", "24", "rx", "12");
-        Dom.svg(g, "text", "class", "pill-text", "x", "" + middle, "y", "" + (top + 5)).setTextContent("" + a.value());
     }
 }

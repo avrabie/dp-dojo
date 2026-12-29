@@ -1,112 +1,108 @@
 package ai.almostworking.dpsite.formulas;
 
+import ai.almostworking.dpsite.formulas.Choice.Line;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * House Robber, one line of code at a time: which call runs, which line it is on, and what skip and take hold.
- * An answer that was found before is looked up. The message says so, because the code on the page has no memo.
+ * A formula with two questions, one line of code at a time: which call runs, which line it is on, and what its two
+ * variables hold. An answer that was found before is looked up. The message says so, because the code on the page has no memo.
  */
-public final class ChoiceRun {
-    public enum Line { STOP, SKIP, TAKE, MAX, DONE }
+final class ChoiceRun {
+    /** A question that is still open, or an answer on its way back when value is there. It belongs to one of the two variables. */
+    record Arrow(int asker, int asked, boolean second, Integer value) { }
 
-    /** A question that is still open, or an answer on its way back when value is there. It belongs to skip or to take. */
-    public record Arrow(int asker, int asked, boolean take, Integer value) { }
+    /** One moment. The arrays have one place for each state, and null means "not known yet". */
+    record Moment(int call, Line line, Integer[] first, Integer[] second, Integer[] answer, boolean[] called, List<Arrow> arrows, String message) { }
 
-    /** One moment. The arrays have one place for each call, and null means "not known yet". */
-    public record Moment(int call, Line line, Integer[] skip, Integer[] take, Integer[] answer, boolean[] called,
-                         List<Arrow> arrows, String message) { }
-
-    public final int[] a;
-    public final List<Moment> moments = new ArrayList<>();
-    private final Integer[] skip;
-    private final Integer[] take;
+    final Choice choice;
+    final List<Moment> moments = new ArrayList<>();
+    private final Integer[] first;
+    private final Integer[] second;
     private final Integer[] answer;
     private final boolean[] called;
-    /** The calls that wait for their skip line. */
+    /** The questions that wait for an answer. The last one is the question that the running call has to answer. */
     private final List<Arrow> waiting = new ArrayList<>();
 
-    public ChoiceRun(int... a) {
-        this.a = a;
-        // Taking the last house asks for one place more than skipping it
-        int calls = a.length + 2;
-        skip = new Integer[calls];
-        take = new Integer[calls];
-        answer = new Integer[calls];
-        called = new boolean[calls];
-        f(0);
-        follow();
+    ChoiceRun(Choice choice) {
+        this.choice = choice;
+        first = new Integer[choice.states];
+        second = new Integer[choice.states];
+        answer = new Integer[choice.states];
+        called = new boolean[choice.states];
+        f(choice.start);
+        List<Integer> path = path();
+        List<Arrow> arrows = new ArrayList<>();
+        for (int s : path) arrows.add(new Arrow(s, takesSecond(s) ? choice.askSecond(s) : choice.askFirst(s), takesSecond(s), null));
+        moments.add(new Moment(choice.start, Line.DONE, first.clone(), second.clone(), answer.clone(), called.clone(), arrows, choice.saysPath(path, this)));
     }
 
-    public int answer() {
-        return answer[0];
+    int answer() {
+        return answer[choice.start];
     }
 
-    /** The houses that the winning choices take. */
-    public List<Integer> taken() {
-        List<Integer> all = new ArrayList<>();
-        for (int i = 0; i < a.length; i += takes(i) ? 2 : 1) if (takes(i)) all.add(i);
-        return all;
+    /** How many different calls there are. */
+    int answers() {
+        int n = 0;
+        for (boolean c : called) if (c) n++;
+        return n;
     }
 
-    private boolean takes(int i) {
-        return take[i] > skip[i];
+    boolean takesSecond(int s) {
+        return second[s] != null && choice.secondWins(first[s], second[s]);
     }
 
-    private int f(int i) {
-        called[i] = true;
-        if (i >= a.length) {
-            answer[i] = 0;
+    /** The states that the winning choices go through, without the stop. */
+    List<Integer> path() {
+        List<Integer> path = new ArrayList<>();
+        for (int s = choice.start; !choice.isStop(s); s = takesSecond(s) ? choice.askSecond(s) : choice.askFirst(s)) path.add(s);
+        return path;
+    }
+
+    private int f(int s) {
+        called[s] = true;
+        if (choice.isStop(s)) {
+            answer[s] = 0;
+            boolean forSecond = !waiting.isEmpty() && waiting.get(waiting.size() - 1).second;
+            add(s, Line.STOP, 0, choice.saysStop(s, forSecond));
             return 0;
         }
-        Arrow asksSkip = new Arrow(i, i + 1, false, null);
-        waiting.add(asksSkip);
-        add(i, Line.SKIP, null, (i == 0 ? "Start with house 0. " : "") + "What if we skip the " + a[i] + "? Then the best is whatever `" + name(i + 1)
-                + "` says, so this call has to wait.");
-        int skipped = f(i + 1);
-        waiting.remove(asksSkip);
-        Arrow back = new Arrow(i, i + 1, false, skipped);
-        if (i + 1 >= a.length) add(i + 1, Line.STOP, back, "No houses are left. This is the stop: `" + name(i + 1) + "` is 0, and the 0 goes back to skip.");
-        skip[i] = skipped;
-
-        add(i, Line.TAKE, new Arrow(i, i + 2, true, null), "Back in `" + name(i) + "`, skip is " + skipped + ". Now the next line: what if we take the " + a[i]
-                + "? Then " + (i + 1 < a.length ? "the neighbour is off limits, so we jump over it" : "we jump two places as well") + " and ask `" + name(i + 2) + "`.");
-        boolean known = answer[i + 2] != null;
-        int rest = known ? answer[i + 2] : f(i + 2);
-        add(i + 2 >= a.length && !known ? i + 2 : i, i + 2 >= a.length && !known ? Line.STOP : Line.TAKE, new Arrow(i, i + 2, true, rest),
-                known ? "We found `" + name(i + 2) + "` a moment ago: " + rest + ". It goes back to take, where the " + a[i] + " is waiting."
-                        : "Past the end again, so 0 goes back to take, where the " + a[i] + " is waiting.");
-        take[i] = a[i] + rest;
-        answer[i] = Math.max(skip[i], take[i]);
-        String wins = take[i].equals(skip[i]) ? "Both are the same" : takes(i) ? "Taking wins" : "Skipping wins";
-        add(i, Line.MAX, i == 0 ? null : new Arrow(i - 1, i, false, answer[i]), "Skip gives " + skip[i] + ", take gives " + a[i] + " + " + rest + " = " + take[i] + ". " + wins + ", so `"
-                + name(i) + "` is " + answer[i] + (i == 0 ? "." : ". It goes back to the skip line of `" + name(i - 1) + "`."));
-        return answer[i];
-    }
-
-    private void follow() {
-        List<Integer> houses = taken();
-        List<Arrow> path = new ArrayList<>();
-        StringBuilder sum = new StringBuilder();
-        for (int k = 0; k < houses.size(); k++) sum.append(k == 0 ? "" : " + ").append(a[houses.get(k)]);
-        for (int i = 0; i < a.length; i += takes(i) ? 2 : 1) {
-            int next = takes(i) ? i + 2 : i + 1;
-            if (next < a.length) path.add(new Arrow(i, next, takes(i), null));
+        first[s] = ask(s, choice.askFirst(s), Line.FIRST, choice.saysFirst(s));
+        int other = choice.askSecond(s);
+        if (other < 0) {
+            answer[s] = first[s];
+            add(s, Line.HEAVY, answer[s], choice.saysHeavy(s, first[s]) + goesBack());
+            return answer[s];
         }
-        moments.add(new Moment(0, Line.DONE, skip.clone(), take.clone(), answer.clone(), called.clone(), path,
-                "Follow the winners from house 0 and you see the robbery: " + sum + " = " + answer[0] + "."));
+        second[s] = choice.second(s, ask(s, other, Line.SECOND, choice.saysSecond(s, first[s])));
+        answer[s] = choice.best(s, first[s], second[s]);
+        add(s, Line.BEST, answer[s], choice.saysBest(s, first[s], second[s]) + goesBack());
+        return answer[s];
     }
 
-    private void add(int call, Line line, Arrow extra, String message) {
+    private int ask(int s, int asked, Line line, String message) {
+        waiting.add(new Arrow(s, asked, line == Line.SECOND, null));
+        add(s, line, null, message);
+        Integer value = answer[asked];
+        if (value == null) value = f(asked);
+        else add(s, line, value, choice.saysKnown(s, asked, value));
+        waiting.remove(waiting.size() - 1);
+        return value;
+    }
+
+    private String goesBack() {
+        if (waiting.isEmpty()) return "";
+        Arrow to = waiting.get(waiting.size() - 1);
+        return " It goes back to `" + (to.second ? choice.second : choice.first) + "` in `" + choice.name(to.asker) + "`.";
+    }
+
+    /** With a value, the last open question gets its answer. */
+    private void add(int call, Line line, Integer value, String message) {
         List<Arrow> arrows = new ArrayList<>(waiting);
-        if (extra != null) {
-            arrows.removeIf(w -> w.asker() == extra.asker() && w.take() == extra.take());
-            arrows.add(extra);
+        if (value != null && !arrows.isEmpty()) {
+            Arrow last = arrows.remove(arrows.size() - 1);
+            arrows.add(new Arrow(last.asker, last.asked, last.second, value));
         }
-        moments.add(new Moment(call, line, skip.clone(), take.clone(), answer.clone(), called.clone(), arrows, message));
-    }
-
-    public static String name(int i) {
-        return "f(a, " + i + ")";
+        moments.add(new Moment(call, line, first.clone(), second.clone(), answer.clone(), called.clone(), arrows, message));
     }
 }

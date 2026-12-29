@@ -13,6 +13,10 @@ public final class Formulas {
     public static final String START = "one-step";
     private static final int NEVER = Model.NEVER;
     static final int[] HOUSES = {2, 7, 9, 3, 1};
+    static final int[] PRICES = {1, 9, 2, 3, 1};
+    static final int[] WEIGHTS = {1, 3, 4};
+    static final int[] VALUES = {15, 20, 30};
+    static final int BAG = 4;
     private static final List<Formula> ALL = new ArrayList<>();
     public static final List<Twin> TWINS = List.of(
             new Twin("orderings", "coin-combinations", "The same coins and the same sum. Without the i, 1+3 and 3+1 are two ways. With it, they are one."),
@@ -191,7 +195,7 @@ public final class Formulas {
                 p(213, "House Robber II", "house-robber-ii", "A circle: solve it without the first house, then without the last"),
                 p(740, "Delete and Earn", "delete-and-earn", "All equal numbers together are one house"));
 
-        int[] price = {1, 9, 2, 3, 1};
+        int[] price = PRICES;
         add("cheapest-stairs", START, 1, "Min Cost Climbing Stairs", "Pay here, then go the cheaper way",
                 "The lowest price from step i to the top",
                 List.of("f(i) = a[i] + !min( f(i+1) , f(i+2) )"),
@@ -202,7 +206,9 @@ public final class Formulas {
                 """
                 int f(int[] a, int i) {
                     if (i >= a.length) return 0;
-                    return a[i] + Math.min(f(a, i + 1), f(a, i + 2));
+                    int one = f(a, i + 1);
+                    int two = f(a, i + 2);
+                    return a[i] + Math.min(one, two);
                 }
                 """,
                 p(746, "Min Cost Climbing Stairs", "min-cost-climbing-stairs", "You may start on step 0 or 1, so take the smaller of f(0) and f(1)"));
@@ -258,8 +264,8 @@ public final class Formulas {
     }
 
     private static void room() {
-        int[] weight = {1, 3, 4};
-        int[] value = {15, 20, 30};
+        int[] weight = WEIGHTS;
+        int[] value = VALUES;
         String[] items = s("1 kg, 15", "3 kg, 20", "4 kg, 30", "no items");
         add("knapsack", "house-robber", 3, "0/1 Knapsack", "Taking uses up room",
                 "The most value from item i on, with this much room in the bag",
@@ -279,7 +285,8 @@ public final class Formulas {
                     if (i == weight.length || room == 0) return 0;
                     int skip = f(weight, value, i + 1, room);
                     if (weight[i] > room) return skip;
-                    int take = value[i] + f(weight, value, i + 1, room - weight[i]);
+                    int take = value[i]
+                             + f(weight, value, i + 1, room - weight[i]);
                     return Math.max(skip, take);
                 }
                 """,
