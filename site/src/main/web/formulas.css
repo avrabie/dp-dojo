@@ -100,32 +100,7 @@
 .details .problems .statement { margin: 6px 0 8px; }
 .details .problems .sample { margin: 0 0 10px; }
 .twin a { font-weight: 700; }
-.work .stage { margin: 0; }
-.work .example { margin-bottom: 10px; }
 .work pre { font-size: .82rem; }
-.work .message { min-height: 3.2em; }
-.work .controls { gap: 8px 20px; }
-.work .answer { font-weight: 700; font-size: 1.2rem; }
-.state { cursor: pointer; outline: none; }
-.state rect { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
-.state.known rect { stroke: var(--soft); }
-.state.waits rect { stroke: var(--blue); stroke-width: 2.5; }
-.state.waits text { word-spacing: -4px; }
-.state.never rect { stroke-dasharray: 3 4; }
-.state.read rect { fill: var(--green-wash); stroke: var(--green); stroke-width: 2.5; }
-.state.chosen rect { fill: var(--yellow); stroke: var(--ink); stroke-width: 2.5; }
-.state.chosen text { fill: #10273a; }
-.state:focus-visible rect { stroke: var(--blue); stroke-width: 4; }
-.work .head, .work .value { font-size: 13px; font-weight: 400; fill: var(--soft); }
-.state.chosen .value { fill: #10273a; }
-.work .note { font-size: 15px; fill: var(--amber); }
-.work .row-name { font-size: 14px; }
-.work .edge { stroke: var(--soft); stroke-width: 2; }
-.reads { pointer-events: none; }
-.reads path { fill: none; stroke: var(--green); stroke-width: 2.5; }
-.reads .tip { fill: var(--green); stroke: none; }
-.reads .asks { stroke: var(--blue); }
-.reads .tip.asks { fill: var(--blue); stroke: none; }
 .java-keyword { color: var(--blue); } .java-comment { color: var(--soft); } .java-number { color: var(--amber); }
 
 /* Narrow: the formula first, then the way back, then the changes */

@@ -304,3 +304,30 @@ body { transition: padding-right .3s cubic-bezier(.3, .8, .3, 1); }
 @media (max-width: 520px) {
   .editor { font-size: 1rem; }
 }
+
+/* A recursion that plays: the questions go out, the answers come back. On the page with the formulas and in lessons */
+.work .stage { margin: 0; }
+.work .example { margin-bottom: 10px; }
+.work .message { min-height: 3.2em; }
+.work .controls { gap: 8px 20px; }
+.work .answer { font-weight: 700; font-size: 1.2rem; }
+.work .state { cursor: pointer; outline: none; }
+.work .state rect { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+.work .state.known rect { stroke: var(--soft); }
+.work .state.waits rect { stroke: var(--blue); stroke-width: 2.5; }
+.work .state.waits text { word-spacing: -4px; }
+.work .state.never rect { stroke-dasharray: 3 4; }
+.work .state.read rect { fill: var(--green-wash); stroke: var(--green); stroke-width: 2.5; }
+.work .state.chosen rect { fill: var(--yellow); stroke: var(--ink); stroke-width: 2.5; }
+.work .state.chosen text { fill: #10273a; }
+.work .state:focus-visible rect { stroke: var(--blue); stroke-width: 4; }
+.work .head, .work .value { font-size: 13px; font-weight: 400; fill: var(--soft); }
+.work .state.chosen .value { fill: #10273a; }
+.work .note { font-size: 15px; fill: var(--amber); }
+.work .row-name { font-size: 14px; }
+.work .edge { stroke: var(--soft); stroke-width: 2; }
+.work .reads { pointer-events: none; }
+.work .reads path { fill: none; stroke: var(--green); stroke-width: 2.5; }
+.work .reads .tip { fill: var(--green); stroke: none; }
+.work .reads .asks { stroke: var(--blue); }
+.work .reads .tip.asks { fill: var(--blue); stroke: none; }

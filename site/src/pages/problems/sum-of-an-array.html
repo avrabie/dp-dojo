@@ -1,0 +1,64 @@
+---
+title: Sum of an array
+level: 1
+order: 1
+summary: Your first recursion, in two lines. Take one number, and let the smaller problem add up the rest.
+picture: 2* 7 9 3 1
+---
+<p class="lead">You get a list of numbers. Add them all up, without a loop.</p>
+<main>
+<section id="idea">
+<h2>Take one, leave the rest</h2>
+<p>The numbers are 2, 7, 9, 3, 1. Don’t think about all of them. Suppose somebody already added up <b>the rest</b>: 7 + 9 + 3 + 1 = 20. Then one step is left: 2 + 20 = <b>22</b>.</p>
+<p>The rest is the same problem again, only smaller. So let <code>f(i)</code> be the sum of the numbers from position <code>i</code> to the end:</p>
+<pre><code>f(i) = nums[i] + f(i + 1)</code></pre>
+<p>When do we finish?</p>
+<ul>
+<li><b>No numbers left</b>, <code>i == nums.length</code>: return 0. The sum of nothing is 0.</li>
+</ul>
+<pre><code>class Solution {
+    public int sum(int[] nums) {
+        return f(nums, 0);                     // from the first number
+    }
+
+    public int f(int[] nums, int i) {
+        if (i == nums.length) return 0;        // no numbers left
+        return nums[i] + f(nums, i + 1);       // this number, and the rest
+    }
+}</code></pre>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>Blue arrows ask for the rest. Nobody can answer until the last call finds no numbers left. Then the green arrows bring the answers back.</p>
+<div class="widget wide work" data-widget="one-step"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Open the code next to this page, write one step at a time, and press Run after every change. Try it without looking at the solution above.</p>
+<div class="widget" data-widget="sum-code">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: when do we finish?</h3>
+<p><code>f</code> moves through the list from left to right. At some point no numbers are left. Write that at the start of <code>f</code>.</p>
+<div class="hint"><p>The last number is at <code>nums.length - 1</code>. So what is <code>i</code> when we are past it, and what is the sum of nothing?</p></div>
+<div class="hint"><pre><code>if (i == nums.length) return 0;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: this number, and the rest</h3>
+<p>Replace <code>return -1</code>. Take the number at <code>i</code>, and add the sum of everything after it. For 2, 7, 9, 3, 1 the answer is 22.</p>
+<div class="hint"><p>You already have a method that adds up everything after <code>i</code>. It is <code>f</code> itself. Trust it.</p></div>
+<div class="hint"><p>The rest starts one position later, at <code>i + 1</code>.</p></div>
+<div class="hint"><pre><code>return nums[i] + f(nums, i + 1);</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Many problems are this formula with one part changed. In <a href="climbing-stairs.html">Climbing Stairs</a>, <code>f</code> asks two smaller problems, not one. The <a href="../formulas.html#one-step">map of formulas</a> shows where the other changes lead.</p>
+</section>
+</main>
