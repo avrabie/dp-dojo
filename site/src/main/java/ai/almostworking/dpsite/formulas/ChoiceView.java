@@ -103,7 +103,7 @@ final class ChoiceView {
         int pause = m.line() == ChoiceRun.Line.SKIP && m.call() > 0 ? 1500 : 2800;
         timer = Window.setTimeout(() -> {
             // The reader went on to another formula
-            if (!playButton.getOwnerDocument().getDocumentElement().contains(playButton)) return;
+            if (playButton.getClientHeight() == 0) return;
             show(position + 1);
             if (position == run.moments.size() - 1) pause();
             else schedule();
