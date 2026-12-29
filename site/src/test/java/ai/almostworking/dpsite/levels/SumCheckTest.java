@@ -1,6 +1,7 @@
 package ai.almostworking.dpsite.levels;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ai.almostworking.dpsite.levels.RunCheck.Report;
@@ -46,11 +47,13 @@ class SumCheckTest {
         assertTrue(r.message().contains("[22, 20, 13, 4, 1, 0]"), r.message());
     }
 
+    /** Students should find the two lines themselves, so only the hints may show them. */
     @Test
-    void theProgramOnThePageIsRight() throws Exception {
+    void onlyTheHintsShowTheSolution() throws Exception {
         String page = Files.readString(Path.of("src/pages/problems/sum-of-an-array.html"));
-        int from = page.indexOf("class Solution {");
-        expect(page.substring(from, page.indexOf("</code>", from)), SumCode.STEPS, "Every step is right");
+        assertTrue(page.contains(STOP.trim()) && page.contains(STEP));
+        String text = page.replaceAll("(?s)<div class=\"hint\">.*?</div>", "");
+        for (String part : new String[] {"nums.length", "nums[i]", "i + 1", "return 0"}) assertFalse(text.contains(part), part);
     }
 
     @Test
