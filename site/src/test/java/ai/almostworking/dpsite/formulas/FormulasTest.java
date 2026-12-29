@@ -1,0 +1,118 @@
+package ai.almostworking.dpsite.formulas;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Method;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.tools.ToolProvider;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class FormulasTest {
+    /** Worked out without DP, by trying every possibility, and how to start the Java code of the page. */
+    private static final Map<String, String[]> ANSWERS = Map.ofEntries(
+            Map.entry("one-step", new String[] {"22", "f(new int[] {2, 7, 9, 3, 1}, 0)"}),
+            Map.entry("climbing-stairs", new String[] {"8", "f(5, 0)"}),
+            Map.entry("unique-paths", new String[] {"10", "f(3, 4, 0, 0)"}),
+            Map.entry("orderings", new String[] {"7", "f(new int[] {1, 2, 3}, 4)"}),
+            Map.entry("house-robber", new String[] {"12", "f(new int[] {2, 7, 9, 3, 1}, 0)"}),
+            Map.entry("cheapest-stairs", new String[] {"4", "f(new int[] {1, 9, 2, 3, 1}, 0)"}),
+            Map.entry("minimum-path-sum", new String[] {"7", "f(new int[][] {{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}, 0, 0)"}),
+            Map.entry("jump", new String[] {"2", "f(new int[] {2, 3, 1, 1, 4}, 0)"}),
+            Map.entry("knapsack", new String[] {"35", "f(new int[] {1, 3, 4}, new int[] {15, 20, 30}, 0, 4)"}),
+            Map.entry("equal-halves", new String[] {"yes", "f(new int[] {1, 3, 2, 2}, 0, 4) ? \"yes\" : \"no\""}),
+            Map.entry("count-subsets", new String[] {"3", "f(new int[] {1, 2, 3, 3}, 0, 3)"}),
+            Map.entry("take-again", new String[] {"60", "f(new int[] {1, 3, 4}, new int[] {15, 20, 30}, 0, 4)"}),
+            Map.entry("fewest-coins", new String[] {"2", "f(new int[] {1, 3, 4}, 0, 6)"}),
+            Map.entry("coin-combinations", new String[] {"4", "f(new int[] {1, 2, 3}, 0, 4)"}),
+            Map.entry("stocks", new String[] {"4", "f(new int[] {1, 2, 3, 0, 2}, 0, false)"}),
+            Map.entry("cooldown", new String[] {"3", "f(new int[] {1, 2, 3, 0, 2}, 0, false)"}),
+            Map.entry("k-trades", new String[] {"2", "f(new int[] {1, 2, 3, 0, 2}, 0, 1, false)"}),
+            Map.entry("increasing", new String[] {"3", "java.util.stream.IntStream.range(0, 5).map(i -> f(new int[] {3, 1, 4, 2, 5}, i)).max().getAsInt()"}),
+            Map.entry("which-are-used", new String[] {"12", "f(new int[][] {{4, 2, 8}, {4, 3, 7}, {3, 1, 6}}, 0)"}),
+            Map.entry("common-subsequence", new String[] {"3", "f(\"abcde\", \"bcxd\", 0, 0)"}),
+            Map.entry("edit-distance", new String[] {"3", "f(\"horse\", \"ros\", 0, 0)"}),
+            Map.entry("common-run", new String[] {"2", "java.util.stream.IntStream.range(0, 20).map(c -> f(\"abcde\", \"bcxd\", c / 4, c % 4)).max().getAsInt()"}),
+            Map.entry("distinct", new String[] {"2", "f(\"bbag\", \"bag\", 0, 0)"}),
+            Map.entry("palindrome", new String[] {"4", "f(\"bbbab\", 0, 4)"}),
+            Map.entry("two-players", new String[] {"1", "f(new int[] {5, 3, 4, 5}, 0, 3)"}),
+            Map.entry("cut-in-the-middle", new String[] {"167", "f(new int[] {1, 3, 1, 5, 8, 1}, 0, 5)"}),
+            Map.entry("tree", new String[] {"17", "f(tree())"}),
+            Map.entry("house-robber-tree", new String[] {"9", "f(tree())"}),
+            Map.entry("one-arm", new String[] {"16", "(f(tree()) & 0) + best"}));
+
+    private static final String TREE = """
+            static class TreeNode { int val; TreeNode left, right; TreeNode(int v, TreeNode l, TreeNode r) { val = v; left = l; right = r; } }
+            static TreeNode tree() {
+                return new TreeNode(3, new TreeNode(4, new TreeNode(1, null, null), new TreeNode(3, null, null)), new TreeNode(5, null, new TreeNode(1, null, null)));
+            }
+            """;
+
+    @Test
+    void everyExampleHasTheRightAnswer() {
+        assertEquals(ANSWERS.size(), Formulas.all().size());
+        for (Formula f : Formulas.all()) {
+            Model m = f.model().solve();
+            assertEquals(ANSWERS.get(f.id())[0], m.text(m.answer), f.id());
+        }
+    }
+
+    @Test
+    void theJavaOnThePageCompilesAndGivesTheSameAnswer(@TempDir Path folder) throws Exception {
+        List<String> files = new ArrayList<>();
+        for (Formula f : Formulas.all()) {
+            String name = "C_" + f.id().replace('-', '_');
+            Path file = folder.resolve(name + ".java");
+            Files.writeString(file, "public class " + name + " {\n" + TREE + f.code() + "\npublic String run() { return \"\" + (" + ANSWERS.get(f.id())[1] + "); }\n}\n");
+            files.add(file.toString());
+        }
+        assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, files.toArray(new String[0])));
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {folder.toUri().toURL()})) {
+            for (Formula f : Formulas.all()) {
+                Class<?> c = loader.loadClass("C_" + f.id().replace('-', '_'));
+                Method run = c.getMethod("run");
+                assertEquals(ANSWERS.get(f.id())[0], run.invoke(c.getConstructor().newInstance()), f.id());
+            }
+        }
+    }
+
+    @Test
+    void theMapIsOneTree() {
+        Set<String> seen = new HashSet<>();
+        for (Formula f : Formulas.all()) {
+            assertTrue(f.parent().isEmpty() ? f.id().equals(Formulas.START) : seen.contains(f.parent()), f.id());
+            assertTrue(seen.add(f.id()), f.id());
+            assertFalse(f.problems().isEmpty(), f.id());
+        }
+        for (Formulas.Twin t : Formulas.TWINS) {
+            assertNotNull(Formulas.get(t.a()), t.a());
+            assertNotNull(Formulas.get(t.b()), t.b());
+        }
+    }
+
+    @Test
+    void onlyTheChangedPartIsMarked() {
+        assertEquals("[f(i,room−weight[i])]", changed("take-again"));
+        assertEquals("[f(i+2,free)]", changed("cooldown"));
+        assertEquals("[+]", changed("count-subsets"));
+    }
+
+    private static String changed(String id) {
+        Formula f = Formulas.get(id);
+        List<String> all = new ArrayList<>();
+        for (List<Formula.Part> line : Formula.parts(f, Formulas.get(f.parent())))
+            for (Formula.Part p : line) if (p.changed()) all.add(p.text());
+        return all.toString();
+    }
+}

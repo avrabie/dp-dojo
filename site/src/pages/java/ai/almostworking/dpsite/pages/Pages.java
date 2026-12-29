@@ -94,6 +94,8 @@ public final class Pages {
         p.problemsPage();
         p.write("practice.html", "practice.html", "practice", Map.of("title", "Practice Java in the browser",
                 "description", "Write any Java program, run it in the browser, and see what it prints."));
+        p.write("formulas.html", "formulas.html", "formulas", Map.of("title", "One formula, many problems",
+                "description", "Change one part of a recurrence formula at a time, and see which problems it solves then."));
         for (Level level : p.levels) p.levelPage(level);
         for (Lesson lesson : p.lessons) p.lessonPage(lesson);
     }
@@ -315,7 +317,7 @@ public final class Pages {
     private void write(String template, String file, String place, Map<String, String> values) throws IOException {
         Map<String, String> all = new HashMap<>(values);
         all.put("root", file.contains("/") ? "../" : "");
-        for (String entry : List.of("levels", "problems", "practice", "idea")) all.put("at-" + entry, entry.equals(place) ? " aria-current=\"true\"" : "");
+        for (String entry : List.of("levels", "problems", "formulas", "practice", "idea")) all.put("at-" + entry, entry.equals(place) ? " aria-current=\"true\"" : "");
         for (String part : List.of("head", "menu", "end")) all.put(part, fill("_" + part + ".html", all));
         Files.writeString(out.resolve(file), fill(template, all));
     }

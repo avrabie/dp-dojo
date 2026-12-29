@@ -1,5 +1,6 @@
 package ai.almostworking.dpsite;
 
+import ai.almostworking.dpsite.formulas.FormulaMap;
 import ai.almostworking.dpsite.home.CallsView;
 import ai.almostworking.dpsite.home.MountainView;
 import ai.almostworking.dpsite.home.StreetView;
@@ -49,6 +50,7 @@ public final class Main {
                 case "reel-controls" -> new ReelView(host, Reels.of(level(host)), true);
                 case "reel-pause" -> ReelView.pauseButton(host);
                 case "problem-filter" -> new ProblemFilter(host);
+                case "formulas" -> new FormulaMap(host);
                 case "playground" -> new Playground(host);
                 case "lds-pick" -> new PickGroup(host, LESSON, PickGroup.dividing());
                 case "lds-follow" -> new FollowParents(host, LESSON);

@@ -32,6 +32,7 @@ Then open http://localhost:8000. You can also open `dist/index.html` as a file. 
 | `.../code/` | The Java side of the runner, the colours in the editor, and plain words for compiler errors |
 | `.../home/` | The mountain and the tree of calls on the start page |
 | `.../reels/` | The ten small animations. `Reels.java` runs the algorithm of each level and records what to show |
+| `.../formulas/` | The map of formulas. `Formulas.java` holds every formula with its example, its Java code and its problems |
 | `.../levels/` | One class per lesson: the solution, recording a picture at every step |
 | `.../player/` | Back, Next, Play, the timeline, and reading the student's numbers |
 | `.../draw/` | The arrays and the arrows |
@@ -47,6 +48,7 @@ Then open http://localhost:8000. You can also open `dist/index.html` as a file. 
 | `levels/level-5.html` | A level: the animation, the text of the guide, and its problems |
 | `problems/largest-divisible-subset.html` | The lesson for one problem |
 | `practice.html` | An editor for any Java program, with its output next to it |
+| `formulas.html` | One formula in the middle, and the changes that lead to the others. `formulas.html#knapsack` opens one. |
 | `how-it-works.html` | The five questions, and memo or table |
 
 `level05-largest-divisible-subset.html` was the first address of the first lesson. It sends visitors to the new one.

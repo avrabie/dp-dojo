@@ -1,0 +1,114 @@
+/* The page with one formula in the middle, and the formulas that are one change away around it */
+.alt-0 { --field: var(--sky); }
+.formulas-page main { padding: 0; }
+.formulas-page main > * { max-width: none; }
+.formulas-page .menu-row { transition: background .4s; }
+.formulas-top { background: var(--sky); color: var(--reel-ink); padding: 6px max(20px, calc((100vw - 1240px) / 2)) 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 48px; align-items: center; }
+.formulas-top h1 { font-size: clamp(2.4rem, 3.4vw, 2.9rem); margin: 0; }
+.formulas-top p { margin: 0; }
+.formulas-top code { background: var(--reel-paper); white-space: nowrap; }
+.formulas-top b { background: var(--reel-paper); border-radius: 4px; padding: .05em .35em; }
+.smaller { color: var(--blue); }
+.gain { color: var(--amber); }
+.combine { color: var(--red); }
+.when { color: var(--soft); }
+.formula .combine, .formula .whole { font-weight: 700; }
+.formulas-page .changed, .formulas-page .going { background: var(--yellow); color: #10273a; border-radius: 4px; }
+.formulas-page .going { outline: 2px dashed #10273a; outline-offset: -2px; }
+
+.formulas { background: var(--field); color: var(--reel-ink); transition: background .5s; scroll-margin-top: 0; }
+.map-bar { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: center; padding: 14px max(20px, calc((100vw - 1240px) / 2)); }
+.map-bar button { background: none; border: 2px solid var(--reel-ink); color: var(--reel-ink); font-weight: 700; }
+.map-bar button:hover:not([disabled]) { background: var(--reel-ink); color: var(--reel-paper); border-color: var(--reel-ink); }
+.trail { display: flex; flex-wrap: wrap; align-items: center; }
+.trail > * { color: inherit; padding: 8px 0; }
+.trail > * + *::before { content: ""; display: inline-block; width: 8px; height: 8px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); margin: 0 14px 2px 10px; }
+
+.sky { position: relative; height: 680px; transition: height .4s; max-width: 1240px; width: calc(100% - 40px); margin: 0 auto; }
+.lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lines path { fill: none; stroke: var(--reel-ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; animation: draw-line .55s .1s ease-out backwards; }
+.whole .lines path { stroke-width: 2; }
+@keyframes draw-line { from { stroke-dashoffset: 1; } }
+
+.sky > .card { position: absolute; left: 50%; top: 50%; display: block; padding: 12px 14px; background: var(--reel-paper); color: var(--reel-ink); border: 2px solid var(--reel-ink); border-radius: 10px; text-decoration: none; line-height: 1.25; font-size: 1rem; transition: transform .5s cubic-bezier(.3, .8, .3, 1), opacity .3s, visibility 0s; }
+.card > b, .card > span { display: block; }
+.card .name { font-size: .95rem; margin: 3px 0 6px; }
+.card .formula { font-size: .8125rem; line-height: 1.5; }
+.card:hover { z-index: 2; box-shadow: 0 0 0 3px var(--reel-ink); }
+.card.away { opacity: 0; visibility: hidden; pointer-events: none; transition: transform .5s, opacity .25s, visibility 0s .3s; }
+.card.back { background: var(--field); }
+.card.small { background: var(--field); padding: 7px 9px; font-size: .9rem; line-height: 1.2; text-align: center; border-width: 1.5px; }
+.card.small.here { box-shadow: 0 0 0 4px var(--coral); }
+.card.small .formula { margin-top: 5px; }
+
+.formula { font-family: var(--mono); font-variant-ligatures: none; overflow-wrap: normal; }
+.formula > div { padding-left: 1.4em; text-indent: -1.4em; }
+.formula .when { font-family: Atkinson, system-ui, sans-serif; }
+.focus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--reel-paper); color: var(--ink); border: 3px solid var(--reel-ink); border-radius: 14px; padding: 18px 26px 16px; animation: arrive .5s cubic-bezier(.3, .8, .3, 1); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; }
+.focus > * { grid-column: 1 / -1; margin: 0; }
+.focus h2 { grid-column: 1; font: 800 2.1rem/1.05 var(--poster); }
+.focus .to-level { grid-column: 2; grid-row: 1; font-weight: 700; }
+.focus .formula { font-size: clamp(1.05rem, 1.75vw, 1.4rem); line-height: 1.75; padding: 8px 0; }
+.focus .formula .changed, .focus .formula .going { padding: 0 .2em; margin: 0 -.1em; line-height: 1.45; }
+.focus .stop { font-size: 1rem; line-height: 1.45; }
+.focus .solves { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 9px; font-size: 1rem; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.solves span { color: var(--soft); }
+.whole .focus { display: none; }
+@keyframes arrive { from { transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) scale(.4); opacity: .3; } }
+
+.map-note { display: none; }
+.whole .map-note { display: grid; place-items: center; align-content: center; gap: 4px; margin: 18px 0 0; min-height: 112px; padding: 12px 20px; background: var(--reel-paper); text-align: center; }
+.map-note .formula { font-size: 1.1rem; line-height: 1.6; }
+
+.details { background: var(--page); color: var(--ink); margin-top: 24px; padding: 40px max(20px, calc((100vw - 1240px) / 2)) 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; }
+.details:empty { display: none; }
+.details h2 { font: 800 2.1rem/1.05 var(--poster); margin: 0 0 12px; }
+.details h3 { margin: 28px 0 8px; }
+.details .why { font-size: 1.2rem; }
+.details .problems { margin: 0; }
+.details .problems li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 18px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.details .problems p { margin: 0; font-size: 1rem; grid-column: 1; }
+.details .problems .go { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; gap: 16px; }
+.details .go a { padding: 10px 0; }
+.twin a { font-weight: 700; }
+.work .stage { margin: 0; }
+.work .example { margin-bottom: 10px; }
+.work pre { font-size: .82rem; }
+.work .message { min-height: 3.2em; }
+.work .controls { gap: 8px 20px; }
+.work .answer { font-weight: 700; font-size: 1.2rem; }
+.state { cursor: pointer; outline: none; }
+.state rect { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+.state.known rect { stroke: var(--soft); }
+.state.never rect { stroke-dasharray: 3 4; }
+.state.read rect { fill: var(--green-wash); stroke: var(--green); stroke-width: 2.5; }
+.state.chosen rect { fill: var(--yellow); stroke: var(--ink); stroke-width: 2.5; }
+.state.chosen text { fill: #10273a; }
+.state:focus-visible rect { stroke: var(--blue); stroke-width: 4; }
+.work .head, .work .value { font-size: 13px; font-weight: 400; fill: var(--soft); }
+.state.chosen .value { fill: #10273a; }
+.work .note { font-size: 15px; fill: var(--amber); }
+.work .row-name { font-size: 14px; }
+.work .edge { stroke: var(--soft); stroke-width: 2; }
+.reads { pointer-events: none; }
+.reads path { fill: none; stroke: var(--green); stroke-width: 2.5; }
+.reads .tip { fill: var(--green); stroke: none; }
+.java-keyword { color: var(--blue); } .java-comment { color: var(--soft); } .java-number { color: var(--amber); }
+
+/* Narrow: the formula first, then the way back, then the changes */
+.sky.narrow { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.narrow .lines, .narrow .card.away { display: none; }
+.narrow > .card, .narrow > .focus { position: static; transform: none; }
+.narrow > .focus { order: 0; grid-column: 1 / -1; padding: 16px 18px; animation: none; }
+.whole .narrow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.whole .narrow .card { text-align: left; }
+.formulas .narrow .focus .formula { font-size: 1.05rem; }
+@media (max-width: 860px) {
+  .formulas-top h1 br { display: none; }
+  .formulas-top, .details { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .details .problems li { grid-template-columns: minmax(0, 1fr); }
+  .details .problems .go { grid-column: 1; grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .focus, .lines path { animation: none; } }
