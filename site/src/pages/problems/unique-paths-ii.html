@@ -1,0 +1,82 @@
+---
+title: Unique Paths II
+level: 2
+order: 101
+leetcode: 63
+summary: The robot crosses the grid again, but now there are rocks in the way.
+picture: 4* 3 3 1
+---
+<p class="lead">A robot stands in the top left corner of a grid. It can only move right or down, and some cells are blocked by a rock. In how many different ways can it reach the bottom right corner?</p>
+<main>
+<section id="idea">
+<h2>Count the walks around the rock</h2>
+<div class="prices" role="img" aria-label="A grid of 3 rows and 4 columns. There is a rock on row 1, column 1. One walk is marked: right, right, down, right, down.">
+<p class="row"><b>→</b><b>→</b><b>↓</b><i>·</i></p>
+<p class="row"><i>·</i><i>✕</i><b>→</b><b>↓</b></p>
+<p class="row"><i>·</i><i>·</i><i>·</i><b>★</b></p>
+</div>
+<p>The grid comes as numbers: <code>0</code> is a free cell and <code>1</code> is a rock. Rows and columns count from 0, so this rock ✕ is on row 1, column 1. The red walk is one of 4. The robot asked for a map with the rocks on it. It got the rocks.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about whole walks. Think about one move, and trust <code>f</code> with the rest. Did you do <a href="unique-paths.html">Unique Paths</a>? Then look for the one thing that changes.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="unique-paths-ii"></div>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>This animation has the same size, 3 by 4, and asks in the same order, but it has no rock. So the start says 10, not 4. Look at row 1, column 1. Which questions would nobody ask if a rock was there?</p>
+<div class="widget wide work" data-widget="formula" data-formula="unique-paths"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the formula. Now turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="unique-paths-ii">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with the formula that you made. It can’t run to the end yet, because it has no stops. So Run answers the two smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>What are the possibilities from row <code>i</code>, column <code>j</code>? Each one is a call of <code>f</code>, with the new place. The <code>grid</code> stays the same. Do you need to look for a rock here, or does the next call do that?</p></div>
+<div class="hint"><pre><code>return f(grid, i + 1, j) + f(grid, i, j + 1);</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write the three stops at the top of <code>f</code>, before the formula: outside the grid, on a rock, on the goal. Then the program prints <code>Unique Paths II: 4</code>.</p>
+<p>Be careful with the order. Can you look for a rock in a cell that doesn’t exist? And what if somebody put a rock on the goal?</p>
+<div class="hint"><p><code>grid.length</code> is the number of rows, and <code>grid[0].length</code> is the number of columns. Both count from 0, so the last row is one less.</p></div>
+<div class="hint"><p>First make sure that the cell exists. Then look at what lies in it. Only a free cell can be a goal that the robot reaches.</p></div>
+<div class="hint"><pre><code>if (i &gt;= grid.length || j &gt;= grid[0].length) return 0;
+if (grid[i][j] == 1) return 0;
+if (i == grid.length - 1 &amp;&amp; j == grid[0].length - 1) return 1;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: remember the answers</h3>
+<p>Many walks meet on the same cell, and <code>f</code> counts from there again every time. A grid of 17 by 18 has only 306 cells, but without rocks your program makes more than 6 billion calls for it. Keep the answer of every cell in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which numbers does an answer depend on? The <code>grid</code> never changes. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>A new array is full of 0. Can 0 mean “not solved yet”? Not here: a cell behind the rocks really has 0 walks. No cell can have -1 walks, so fill every row with -1. Give the memo to every call, read it after the stops, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int uniquePathsWithObstacles(int[][] obstacleGrid) {
+    int[][] dp = new int[obstacleGrid.length][obstacleGrid[0].length];
+    for (int[] row : dp) Arrays.fill(row, -1);
+    return f(obstacleGrid, 0, 0, dp);
+}
+
+public int f(int[][] grid, int i, int j, int[][] dp) {
+    if (i &gt;= grid.length || j &gt;= grid[0].length) return 0;
+    if (grid[i][j] == 1) return 0;
+    if (i == grid.length - 1 &amp;&amp; j == grid[0].length - 1) return 1;
+    if (dp[i][j] != -1) return dp[i][j];
+    return dp[i][j] = f(grid, i + 1, j, dp) + f(grid, i, j + 1, dp);
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Give the robot one stick of dynamite. It can walk through one rock, but only once. Now two robots can stand on the same cell and have different answers. What else must <code>f</code> know, besides <code>i</code> and <code>j</code>?</p>
+</section>
+</main>

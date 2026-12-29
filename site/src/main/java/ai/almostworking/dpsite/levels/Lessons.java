@@ -5,7 +5,8 @@ import java.util.List;
 /** The lessons that are written as a Recipe. A page shows one with data-widget="lesson-code" data-lesson="its key". */
 public final class Lessons {
     public static final List<Recipe> ALL = List.of(
-            UniquePathsRecipe.LESSON
+            UniquePathsRecipe.LESSON,
+            UniquePathsIIRecipe.LESSON
     );
 
     private Lessons() { }

@@ -152,7 +152,7 @@ public final class Formulas {
                 }
                 """,
                 lesson("62", "Unique Paths", "unique-paths", "Exactly this formula", "unique-paths"),
-                p(63, "Unique Paths II", "unique-paths-ii", "A blocked cell is one more stop: 0"));
+                lesson("63", "Unique Paths II", "unique-paths-ii", "A blocked cell is one more stop: 0", "unique-paths-ii"));
 
         int[] coins = {1, 2, 3};
         add("orderings", "climbing-stairs", 4, "Combination Sum IV", "The steps come from a list",
