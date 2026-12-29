@@ -2,10 +2,7 @@ package ai.almostworking.dpsite.formulas;
 
 import ai.almostworking.dpsite.code.Highlighter;
 import ai.almostworking.dpsite.draw.Dom;
-import ai.almostworking.dpsite.draw.Motion;
-import org.teavm.jso.browser.Window;
 import org.teavm.jso.dom.html.HTMLElement;
-import org.teavm.jso.dom.html.HTMLInputElement;
 import org.teavm.jso.dom.xml.Element;
 
 /**
@@ -20,11 +17,6 @@ final class ChoiceView {
     private final HTMLElement stage;
     private final Element picture;
     private final HTMLElement message;
-    private final HTMLElement playButton;
-    private final HTMLInputElement timeline;
-    private int position;
-    private boolean playing;
-    private int timer;
 
     ChoiceView(HTMLElement host, Formula formula, Choice choice) {
         run = new ChoiceRun(choice);
@@ -47,76 +39,21 @@ final class ChoiceView {
         message = Dom.add(host, "p", "message");
         message.setAttribute("aria-live", "polite");
 
-        HTMLElement bar = Dom.add(host, "div", "controls");
-        Dom.button(bar, "Back", "", () -> step(-1));
-        playButton = Dom.button(bar, "Play", "primary", this::toggle);
-        Dom.button(bar, "Next", "", () -> step(1));
-        Dom.text(Dom.add(bar, "span", "answer"), "Answer: " + run.answer());
-        HTMLElement track = Dom.add(host, "div", "track");
-        timeline = (HTMLInputElement) Dom.add(track, "input", "");
-        timeline.setType("range");
-        timeline.setAttribute("aria-label", "Step");
-        timeline.setAttribute("min", "0");
-        timeline.setAttribute("max", "" + (run.moments.size() - 1));
-        timeline.onEvent("input", e -> {
-            pause();
-            show(Integer.parseInt(timeline.getValue()));
-        });
+        new StepPlayer(host, stage, run.moments.size(), "Answer: " + run.answer(), this::show, this::millis);
         long plain = formula.model().solve().plainCalls();
         Dom.text(Dom.add(host, "p", "soft"), plain > run.answers()
                 ? "The picture looks up an answer that it found before. The code above has no memo, so it works it out again: " + plain + " calls, where "
                 + run.answers() + " answers are enough."
                 : "This example is too small to ask the same thing twice. Larger ones do, and then a memo helps.");
-
-        show(0);
-        if (Motion.isReduced()) return;
-        boolean[] started = {false};
-        Motion.whenSeen(stage, seen -> {
-            if (!seen || started[0]) return;
-            started[0] = true;
-            if (position == 0 && !playing) toggle();
-        });
     }
 
-    private void step(int by) {
-        pause();
-        show(position + by);
+    /** The way out says the same for each house. The way back is where the reader has to think. */
+    private int millis(int position) {
+        return run.moments.get(position).line() == Choice.Line.FIRST && position > 0 ? 1500 : 2800;
     }
 
-    private void toggle() {
-        if (playing) {
-            pause();
-            return;
-        }
-        if (position == run.moments.size() - 1) show(0);
-        playing = true;
-        Dom.text(playButton, "Pause");
-        schedule();
-    }
-
-    private void schedule() {
+    private void show(int position) {
         ChoiceRun.Moment m = run.moments.get(position);
-        // The way out says the same for each house. The way back is where the reader has to think
-        int pause = m.line() == Choice.Line.FIRST && position > 0 ? 1500 : 2800;
-        timer = Window.setTimeout(() -> {
-            // The reader went on to another formula
-            if (playButton.getClientHeight() == 0) return;
-            show(position + 1);
-            if (position == run.moments.size() - 1) pause();
-            else schedule();
-        }, pause);
-    }
-
-    private void pause() {
-        if (playing) Window.clearTimeout(timer);
-        playing = false;
-        Dom.text(playButton, "Play");
-    }
-
-    private void show(int target) {
-        position = Math.max(0, Math.min(run.moments.size() - 1, target));
-        ChoiceRun.Moment m = run.moments.get(position);
-        timeline.setValue("" + position);
         Dom.rich(message, m.message());
         code(m);
         drawing.draw(picture, m);

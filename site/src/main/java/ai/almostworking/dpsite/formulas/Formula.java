@@ -53,7 +53,7 @@ public record Formula(String id, String parent, int level, String name, String c
     private static String kind(String word, boolean first) {
         if (word.startsWith("!")) return "combine";
         if (word.endsWith(":")) return "when";
-        if (word.startsWith("f(") || word.startsWith("−f(")) return first ? "whole" : "smaller";
+        if (word.startsWith("f(") || word.startsWith("−f(") || word.startsWith("solve(")) return first ? "whole" : "smaller";
         if (word.equals("=") || word.equals("+") || word.equals(",") || word.equals(")")) return "plain";
         return "gain";
     }

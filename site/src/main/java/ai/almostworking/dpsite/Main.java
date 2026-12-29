@@ -2,6 +2,7 @@ package ai.almostworking.dpsite;
 
 import ai.almostworking.dpsite.formulas.FormulaMap;
 import ai.almostworking.dpsite.formulas.Formulas;
+import ai.almostworking.dpsite.formulas.MaxSubarrayView;
 import ai.almostworking.dpsite.formulas.ModelView;
 import ai.almostworking.dpsite.home.CallsView;
 import ai.almostworking.dpsite.home.MountainView;
@@ -74,6 +75,7 @@ public final class Main {
                 case "path-code" -> new Workshop(host, PathCode.LESSON);
                 case "sum-code" -> new Workshop(host, SumCode.LESSON);
                 case "one-step" -> new ModelView(host, Formulas.get("one-step"));
+                case "max-subarray" -> new MaxSubarrayView(host, !host.hasAttribute("data-no-code"));
                 case "stairs-code" -> new Workshop(host, StairsCode.LESSON);
                 case "stairs-tree" -> new CallTree(host, CallShape.STAIRS);
                 default -> throw new IllegalStateException("Unknown widget " + host.getAttribute("data-widget"));

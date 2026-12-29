@@ -17,6 +17,7 @@ public final class Formulas {
     static final int[] WEIGHTS = {1, 3, 4};
     static final int[] VALUES = {15, 20, 30};
     static final int BAG = 4;
+    static final int[] GAINS = {2, -5, 4, -1, 3};
     private static final List<Formula> ALL = new ArrayList<>();
     public static final List<Twin> TWINS = List.of(
             new Twin("orderings", "coin-combinations", "The same coins and the same sum. Without the i, 1+3 and 3+1 are two ways. With it, they are one."),
@@ -25,6 +26,8 @@ public final class Formulas {
             new Twin("house-robber-tree", "house-robber", "The same choice. The children are i+1, and the grandchildren are i+2."),
             new Twin("common-subsequence", "minimum-path-sum", "The same moves through a table. There you get the grid, here two words build it."),
             new Twin("jump", "increasing", "Both try many next places. One looks a limited way ahead, the other to the very end."),
+            new Twin("maximum-subarray", "common-run", "Both look for a run without gaps. It can start anywhere, so one function fixes the start and the answer is the best start."),
+            new Twin("maximum-subarray", "stocks", "Where you are decides what you may do. With a share you may sell, and inside a run you may only go on or stop."),
             new Twin("palindrome", "cut-in-the-middle", "Both solve a range from i to j. One only works at the two ends, the other anywhere in between."));
 
     private Formulas() { }
@@ -419,6 +422,24 @@ public final class Formulas {
     }
 
     private static void modes() {
+        int[] gain = GAINS;
+        add("maximum-subarray", "house-robber", 7, "Maximum Subarray", "No gaps: what you take must be neighbours",
+                "The best run of neighbours that starts at i or later",
+                List.of("f(i) = !max( f(i+1) , solve(i) )",
+                        "solve(i) = !max( a[i] , a[i] + solve(i+1) )"),
+                "solve(last) = a[last]. f(n) is −∞, because no run is left",
+                "The robber may skip a house at any moment. Here you may skip only before the run starts: a skip inside it leaves a gap. One function can't know whether the run has started, so there are two. f looks for the start, and solve stands inside the run, where the only choice is to stop or to go on.",
+                "The numbers 2, −5, 4, −1, 3",
+                Model.table(0, s("f", "solve"), s("0", "1", "2", "3", "4", "end"), (c, m) -> {
+                    int i = c % 6;
+                    if (c < 6) return i == 5 ? -NEVER : Math.max(m.f(c + 6), m.f(c + 1));
+                    return i == 4 ? gain[i] : Math.max(gain[i], gain[i] + m.f(c + 1));
+                }),
+                MaxSubarrayRun.TWO_FUNCTIONS,
+                lesson("53", "Maximum Subarray", "maximum-subarray", "Exactly this formula", "maximum-subarray"),
+                p(918, "Maximum Sum Circular Subarray", "maximum-sum-circular-subarray", "The best run, or everything without the worst run"),
+                p(152, "Maximum Product Subarray", "maximum-product-subarray", "Keep the smallest product too: a minus can turn it into the largest"));
+
         int[] price = {1, 2, 3, 0, 2};
         String[] days = s("0", "1", "2", "3", "4", "end");
         String[] notes = s("1", "2", "3", "0", "2", "");

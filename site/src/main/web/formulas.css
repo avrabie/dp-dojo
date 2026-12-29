@@ -170,3 +170,24 @@
   .travels { animation: travel .8s ease-out; }
   @keyframes travel { from { transform: translate(var(--from), var(--down)); opacity: .3; } }
 }
+
+/* Maximum Subarray: f above, solve below, and the run in a band. Going on is green */
+.running .on.go-on { background: var(--green-wash); border-color: var(--green); }
+.subarray .call-name { text-anchor: start; }
+.subarray .call-value { text-anchor: end; font-size: 17px; }
+.slot.go-on { stroke: var(--green); }
+.slot.go-on.wins { fill: var(--green-wash); stroke-width: 3; }
+.slot.stop-here { stroke: var(--soft); }
+.slot.stop-here.wins { fill: var(--grid); stroke: var(--ink); stroke-width: 3; }
+.slot.go-on.empty, .slot.stop-here.empty, .slot.go-on.loses, .slot.stop-here.loses { stroke: var(--line); }
+.arc.go-on, .pill.go-on { stroke: var(--green); }
+.arc-tip.go-on { fill: var(--green); }
+.band { fill: var(--yellow); stroke: #10273a; stroke-width: 2; }
+.band.open { fill: none; stroke: var(--soft); stroke-dasharray: 5 4; }
+.subarray .number { font-size: 21px; }
+.subarray .band:not(.open) ~ .number.in { fill: #10273a; }
+.subarray .number.faint { opacity: .35; }
+.subarray .number.gap { fill: var(--red); }
+.subarray .row-name { font-size: 13px; }
+.subarray .closed { opacity: .55; }
+.subarray .number.gap { paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; }
