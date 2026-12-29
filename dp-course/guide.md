@@ -104,7 +104,7 @@ A memo needs a mark for “not solved yet”. We fill it with -1 when no answer 
 
 | Level | Pattern | State | The one new idea |
 | --- | --- | --- | --- |
-| 1 | Look forward | index | Each choice moves you 1 or 2 places ahead |
+| 1 | Look forward | index | Take one step, and leave the rest to the smaller problem |
 | 2 | Grid | row, column | Two coordinates |
 | 3 | 0/1 knapsack | item, budget left | A resource that runs out |
 | 4 | Unlimited knapsack | budget | Items can repeat, so loop order matters |
@@ -121,9 +121,11 @@ Whichever cells a level reads must be filled first. That is all “order” mean
 
 ## Level 1: look forward
 
-**Kernel.** The answer at i needs only a fixed number of other answers. In [House Robber](#to-rob-or-not-to-rob) there are two: `rob(i) = max(rob(i+1), nums[i] + rob(i+2))`.
+**The problem.** You get a list of numbers. Add them all up, without a loop. For 2, 7, 9, 3, 1 the answer is 22. This is Sum of an array, and it is only one step: take the first number, and suppose somebody already added up the rest.
 
-**Forward, or from the end?** Both work, so take the one that feels natural. The robber starts at the first house, so we look forward. Fibonacci is easier from the end: each number is the sum of the two before it, so start at n and go down to 0.
+**Kernel.** The answer at i needs only a fixed number of answers after it. In the sum it is one, because there is nothing to choose. When you can choose, there is one for each choice. In [House Robber](#to-rob-or-not-to-rob) there are two: `rob(i) = max(rob(i+1), nums[i] + rob(i+2))`.
+
+**Forward, or from the end?** Both work, so take the one that feels natural. A list starts at its first number, and the robber at the first house, so we look forward. Fibonacci is easier from the end: each number is the sum of the two before it, so start at n and go down to 0.
 
 ```java
 int fib(int n) {
@@ -138,8 +140,9 @@ It is the same idea: two smaller problems, a place to stop, and a memo to make i
 
 | Problem | What changes in the kernel |
 | --- | --- |
-| [70 Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) | Counting, so max becomes +: `f(i) = f(i+1) + f(i+2)` |
-| [746 Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/) | max becomes min, and the goal is one step past the end |
+| [198 House Robber](https://leetcode.com/problems/house-robber/) | The first choice: skip this one, or take it and jump over the next. Keep the better one, so + becomes max |
+| [70 Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) | Two ways to go on, and we count them: `f(i) = f(i+1) + f(i+2)` |
+| [746 Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/) | Pay at every step and keep the cheaper way, so max becomes min. The goal is one step past the end |
 | [213 House Robber II](https://leetcode.com/problems/house-robber-ii/) | Houses form a circle. Solve twice, once without the first house and once without the last |
 | [91 Decode Ways](https://leetcode.com/problems/decode-ways/) | Climbing Stairs where a step is legal only if the digits form 1 to 26 |
 | [53 Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) | dp\[i\] is the best run that ends at i. The answer is the best over all i |
@@ -640,7 +643,7 @@ Work through one level at a time, and do not open the Java until you have tried.
 4. Solve two variants and say aloud which part of the kernel changed.
 5. The next day, write the level’s main solution again from an empty file.
 
-The Java has one file per level, `Level01FixedLookback.java` to `Level10Bitmask.java`, with the main solution both ways (memo and table) and every variant above. `Check.java` compares each one with a slow brute-force search on random inputs. They are in the `java` folder. Run it there after you change something:
+The Java has one file per level, `Level01FixedLookback.java` to `Level10Bitmask.java`, with the main solution both ways (memo and table) and every variant above. The sum of level 1 needs no memo, so there House Robber shows both ways. `Check.java` compares each one with a slow brute-force search on random inputs. They are in the `java` folder. Run it there after you change something:
 
 ```bash
 javac *.java && java Check

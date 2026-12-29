@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Test;
 class ReelsTest {
     @Test
     void answers() {
-        assertEnd(1, "The best plan robs 2, 9 and 5. Together that is 16.");
+        assertEnd(1, "The sum of all numbers is 22.");
+        assertEquals("The best plan robs 2, 9 and 5. Together that is 16.", Reels.houseRobber().last().caption());
         assertEnd(3, "Take the items of 3 kg and 4 kg. Their value is 10.");
         assertEnd(4, "Pay 8 with 4 and 4. Taking the largest coin first would need more.");
         assertEnd(6, "They share ONE, which is 3 letters long.");
@@ -94,8 +95,8 @@ class ReelsTest {
 
     @Test
     void everyFrameIsComplete() {
-        for (int level = 1; level <= 10; level++) {
-            Reel r = Reels.of(level);
+        for (int level = 0; level <= 10; level++) {
+            Reel r = level == 0 ? Reels.houseRobber() : Reels.of(level);
             for (Reel.Frame f : r.frames) {
                 assertEquals(r.shapes.size(), f.css().length);
                 assertFalse(f.caption().isBlank());
