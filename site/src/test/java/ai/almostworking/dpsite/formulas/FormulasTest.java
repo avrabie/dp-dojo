@@ -36,6 +36,7 @@ class FormulasTest {
             Map.entry("take-again", new String[] {"60", "f(new int[] {1, 3, 4}, new int[] {15, 20, 30}, 0, 4)"}),
             Map.entry("fewest-coins", new String[] {"2", "f(new int[] {1, 3, 4}, 0, 6)"}),
             Map.entry("coin-combinations", new String[] {"4", "f(new int[] {1, 2, 3}, 0, 4)"}),
+            Map.entry("maximum-subarray", new String[] {"6", "f(new int[] {2, -5, 4, -1, 3}, 0)"}),
             Map.entry("stocks", new String[] {"4", "f(new int[] {1, 2, 3, 0, 2}, 0, false)"}),
             Map.entry("cooldown", new String[] {"3", "f(new int[] {1, 2, 3, 0, 2}, 0, false)"}),
             Map.entry("k-trades", new String[] {"2", "f(new int[] {1, 2, 3, 0, 2}, 0, 1, false)"}),

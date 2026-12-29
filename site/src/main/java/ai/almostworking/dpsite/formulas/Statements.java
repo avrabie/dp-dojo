@@ -133,6 +133,15 @@ public final class Statements {
     }
 
     private static void stocks() {
+        add("Maximum Subarray",
+                "You get a list of numbers, and some are negative. Choose one or more neighbours, without a gap, so that their sum is as large as possible.",
+                "2, −5, 4, −1, 3", "6", "4 − 1 + 3");
+        add("Maximum Sum Circular Subarray",
+                "The numbers stand in a circle, so the last one is a neighbour of the first. Choose a run of neighbours with the largest sum. No number may be used twice.",
+                "5, −3, 5", "10", "the last 5 and the first 5");
+        add("Maximum Product Subarray",
+                "You get a list of whole numbers. Choose one or more neighbours, without a gap, so that their product is as large as possible.",
+                "2, 3, −2, 4", "6", "2 · 3");
         add("Best Time to Buy and Sell Stock II",
                 "You know the price of a share on every day. Buy and sell as often as you like, but never own more than one. What is the most profit?",
                 "1, 2, 3, 0, 2", "4", "buy at 1, sell at 3, buy at 0, sell at 2");

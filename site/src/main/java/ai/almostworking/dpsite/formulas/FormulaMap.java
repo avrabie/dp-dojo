@@ -226,7 +226,7 @@ public final class FormulaMap {
         boolean narrow = w < NARROW;
         sky.setClassName(narrow ? "sky narrow" : "sky");
         int children = Formulas.children(now).size();
-        int h = wholeMap || children > 3 ? 680 : children > 1 ? 540 : 420;
+        int h = wholeMap || children > 2 ? 680 : children > 1 ? 540 : 420;
         sky.getStyle().setProperty("height", narrow ? "auto" : h + "px");
         spots = wholeMap ? mapSpots(w, h) : closeSpots(w, h);
         lines.setTextContent("");
@@ -386,6 +386,10 @@ public final class FormulaMap {
         }
         HTMLElement work = Dom.add(details, "div", "work");
         Dom.text(Dom.add(work, "h2", ""), "Watch it work");
+        if (now.id().equals("maximum-subarray")) {
+            new MaxSubarrayView(work, true);
+            return;
+        }
         Choice choice = Choice.of(now.id());
         if (choice != null) {
             // Its picture runs next to the code, so the code is part of it
