@@ -16,6 +16,7 @@ import ai.almostworking.dpsite.levels.OutputCheck;
 import ai.almostworking.dpsite.levels.PathCode;
 import ai.almostworking.dpsite.levels.BagCode;
 import ai.almostworking.dpsite.levels.StairsCode;
+import ai.almostworking.dpsite.levels.SubarrayCode;
 import ai.almostworking.dpsite.levels.SumCode;
 import ai.almostworking.dpsite.levels.WordsCode;
 import ai.almostworking.dpsite.player.Numbers;
@@ -73,6 +74,7 @@ public final class Main {
                 case "bag-code" -> new Workshop(host, BagCode.LESSON);
                 case "path-code" -> new Workshop(host, PathCode.LESSON);
                 case "sum-code" -> new Workshop(host, SumCode.LESSON);
+                case "subarray-code" -> new Workshop(host, SubarrayCode.LESSON);
                 case "one-step" -> new ModelView(host, Formulas.get("one-step"));
                 case "stairs-code" -> new Workshop(host, StairsCode.LESSON);
                 case "stairs-tree" -> new CallTree(host, CallShape.STAIRS);

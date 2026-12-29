@@ -76,7 +76,7 @@ class Check {
         int[] b = ints(n, -10, 10);
         int best = Integer.MIN_VALUE;
         for (int i = 0; i < n; i++) for (int j = i, t = 0; j < n; j++) best = Math.max(best, t += b[j]);
-        same("max subarray", best, Level01FixedLookback.maxSubArray(b), b);
+        same("max subarray", best, Level07StateMachine.maxSubArray(b), b);
     }
 
     // ---------------- 2

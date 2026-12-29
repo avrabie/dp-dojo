@@ -68,4 +68,14 @@ class Level07StateMachine {
             }
         return free[k];
     }
+
+    /** Maximum Subarray: two modes. run = the best run that starts exactly at i, best = the best that starts at i or later. */
+    static int maxSubArray(int[] a) {
+        int run = a[a.length - 1], best = run;
+        for (int i = a.length - 2; i >= 0; i--) {
+            run = Math.max(a[i], a[i] + run);     // inside the run: stop, or go on
+            best = Math.max(best, run);           // before the run: skip, or start here
+        }
+        return best;
+    }
 }

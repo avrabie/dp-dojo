@@ -145,7 +145,6 @@ It is the same idea: two smaller problems, a place to stop, and a memo to make i
 | [746 Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/) | Pay at every step and keep the cheaper way, so max becomes min. The goal is one step past the end |
 | [213 House Robber II](https://leetcode.com/problems/house-robber-ii/) | Houses form a circle. Solve twice, once without the first house and once without the last |
 | [91 Decode Ways](https://leetcode.com/problems/decode-ways/) | Climbing Stairs where a step is legal only if the digits form 1 to 26 |
-| [53 Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) | dp\[i\] is the best run that ends at i. The answer is the best over all i |
 
 ## Level 2: grid
 
@@ -427,6 +426,8 @@ return dp[0][0];
 
 **Kernel.** What you may do today depends on what you did before, so add a **mode** to the state. In [309 Stock with Cooldown](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/) you are in one of three modes each day. Draw the modes and the allowed moves between them, then write one line per mode.
 
+**Start with an easier one.** In [53 Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) there are only two modes. Before the run, you may skip a number or start there. Inside the run, you may stop or go on, but never skip. One function for both would let a skip hide inside the run.
+
 **Recursion with memo.** Here best(day, holding) is the most profit from this day **to the end**. Call it with `best(prices, 0, 0, new Integer[n][2])`.
 
 ```java
@@ -466,6 +467,7 @@ MIN\_VALUE / 2 means “impossible”. The full MIN\_VALUE would overflow as soo
 
 | Problem | What changes in the kernel |
 | --- | --- |
+| [53 Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) | Two modes, before the run and inside it. You may skip before the run, but not inside it, and nothing comes after the run |
 | [121 Stock I](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) | One trade, so buying always starts from 0: `hold = max(hold, -p)` |
 | [122 Stock II](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/) | Unlimited trades: two modes, hold and free |
 | [714 Stock with Fee](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/) | Subtract the fee when you sell |
@@ -629,6 +631,7 @@ Adding a city always makes the number larger, so counting mask upwards is a vali
 | Longest chain where each item must fit the one before | Level 5 |
 | Two strings, match or transform | Level 6 |
 | Buy, sell, wait, or “cannot do X right after Y” | Level 7 |
+| The best run of neighbours | Level 7 |
 | Merge, cut, burst or remove from the middle | Level 8 |
 | A binary tree, or a graph without cycles | Level 9 |
 | n ≤ 20 and every item must be used or visited | Level 10 |

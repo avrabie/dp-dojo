@@ -95,14 +95,4 @@ class Level01FixedLookback {
         }
         return prev1;
     }
-
-    /** Maximum Subarray (Kadane): dp[i] = best run ENDING at i; the answer is the best over all i. */
-    static int maxSubArray(int[] a) {
-        int endingHere = a[0], best = a[0];
-        for (int i = 1; i < a.length; i++) {
-            endingHere = Math.max(a[i], endingHere + a[i]);
-            best = Math.max(best, endingHere);
-        }
-        return best;
-    }
 }
