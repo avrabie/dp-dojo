@@ -151,6 +151,62 @@ class RecipeTest {
         }
     }
 
+    /** The right clicks give the answer of the page, and every wrong one is explained. */
+    @ParameterizedTest @MethodSource("lessons")
+    void theFormulaFitsTheLesson(Recipe lesson) throws Exception {
+        FormulaMaker f = lesson.formula();
+        if (f == null) return;
+        assertTrue(Files.readString(Path.of("src/pages/problems/" + lesson.key() + ".html")).contains("data-widget=\"make-formula\" data-lesson=\"" + lesson.key() + "\""), "The page doesn't show the formula");
+        f.restart();
+        for (int i = 0; i < f.rows; i++) {
+            for (int j = 0; j < f.columns; j++) {
+                int row = i;
+                int column = j;
+                if (f.possibilities.stream().noneMatch(p -> p.row() == row && p.column() == column)) explained(f.move(i, j), "place " + i + ", " + j);
+            }
+        }
+        for (int k = f.possibilities.size() - 1; k >= 0; k--) assertTrue(f.move(f.possibilities.get(k).row(), f.possibilities.get(k).column()).good());
+        assertEquals(FormulaMaker.Stage.JOIN, f.stage());
+        for (FormulaMaker.Join j : f.joins) if (j.pattern() == null) explained(f.join(j), j.label());
+        for (FormulaMaker.Join j : f.joins) {
+            if (j.pattern() == null) continue;
+            assertEquals(f.possibilities.size(), j.pattern().split("#", -1).length - 1, "one # for every possibility");
+            f.join(j);
+        }
+        assertEquals(FormulaMaker.Stage.STOPS, f.stage());
+        everyStop(f, 0, new int[f.stops.size()]);
+        f.restart();
+        while (f.stage() != FormulaMaker.Stage.DONE) f.showNext();
+        assertEquals(lesson.answer(), "" + f.fill()[0][0], "the first place of the board");
+        for (FormulaMaker.Possibility p : f.possibilities) assertEquals(p.known(), f.fill()[p.row()][p.column()], "known answer of " + p.term());
+        assertFalse(f.formula().contains("?") || f.question().isBlank());
+        f.restart();
+    }
+
+    private static void explained(FormulaMaker.Reply r, String about) {
+        assertFalse(r.good(), about);
+        assertFalse(r.text() == null || r.text().isBlank() || r.text().contains("null"), about);
+    }
+
+    private static void everyStop(FormulaMaker f, int k, int[] chosen) {
+        if (k < chosen.length) {
+            assertTrue(java.util.Arrays.stream(f.stops.get(k).choices()).anyMatch(c -> c == f.stops.get(k).answer()), "the right answer is a choice");
+            for (int c : f.stops.get(k).choices()) {
+                chosen[k] = c;
+                everyStop(f, k + 1, chosen);
+            }
+            return;
+        }
+        FormulaMaker.Reply r = null;
+        boolean right = true;
+        for (int s = 0; s < chosen.length; s++) {
+            r = f.stop(s, chosen[s]);
+            right &= chosen[s] == f.stops.get(s).answer();
+        }
+        if (right) assertTrue(r.good());
+        else explained(r, java.util.Arrays.toString(chosen));
+    }
+
     // ---- What Recipe says about every memo
 
     private static final String DONE = ROBBER.solvedUpTo(3);

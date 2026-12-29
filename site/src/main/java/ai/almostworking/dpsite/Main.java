@@ -79,7 +79,7 @@ public final class Main {
                 case "sum-code" -> new Workshop(host, SumCode.LESSON);
                 case "subarray-code" -> new Workshop(host, SubarrayCode.LESSON);
                 case "lesson-code" -> new Workshop(host, Lessons.get(host.getAttribute("data-lesson")));
-                case "make-grid-formula" -> new FormulaBuilder(host);
+                case "make-formula" -> new FormulaBuilder(host, Lessons.get(host.getAttribute("data-lesson")).formula());
                 case "formula" -> new ModelView(host, Formulas.get(host.getAttribute("data-formula")));
                 case "one-step" -> new ModelView(host, Formulas.get("one-step"));
                 case "max-subarray" -> new MaxSubarrayView(host, !host.hasAttribute("data-no-code"));

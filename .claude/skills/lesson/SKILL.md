@@ -20,10 +20,16 @@ First check that the solution is right, by hand or with a few brute-force cases.
 
 Copy the shape of `UniquePathsRecipe.java`:
 
+- **`formula(new FormulaMaker(rows, columns)...)` is the heart of the lesson.** The student makes the recurrence by clicking, before any code: What are the possibilities? How do their answers come together? When do we stop?
+  - `board` is what stands on the places from the start. `at` is where the student stands, near enough to the end that the known answers are small. `possibility(row, column, mark, known, term, reply)` is a place that `f` asks next. The term can include a price: `nums[i] + f(i + 2)`. For one index, use one row.
+  - `otherwise` explains every other place. `wrongJoin` explains every tempting way to combine, with the known numbers ("That gives 3. But then you forget ..."). `join` has a `#` for every term: `"#  +  #"`, `"max(#, #)"`.
+  - `stop(label, name, answer, choices...)`, two at most. `fills` works out the whole board with the student's stops, also wrong ones, and `wrongStops` asks about what looks odd there. Don't give the answer away.
+  - It fits when the possibilities are places on a row or a table. If they aren't (a different number of calls each time, two functions), leave it out, ask the three questions in the text, and say so in the report.
+- `trust(0, call, answer, hint, known call, known answer, ...)`: Run checks step 0 without any stop, by answering the smaller calls. Choose known answers for which max, min and plus differ.
 - `todo1|` lines show until step 1 is solved, `done1|` lines from then on, `done1 todo2|` in between. Marks start at the column of `class`.
 - Every step k needs a comment `TODO step k` in the starter, and none may be left at the end.
-- The steps are always: 0 the stops, then the choice, last the memo. The memo step must be the last one.
-- Every step before the choice needs a `probe`, with the shown example, so that Run finds the first wrong step. Probe every stop: `probe(step, call, answer, "On the goal", hint)`. Write the call without the memo, also when `f` has one later. The unsolved starter must fail the first probe, so its "for now" value must not be the right answer.
+- The steps are always: 0 the formula, 1 the stops, last the memo. The memo step must be the last one.
+- Every step before the memo needs a check of its own, with the shown example, so that Run finds the first wrong step: `trust` for the formula, and a `probe` for every stop: `probe(step, call, answer, "On the goal", hint)`. Write the call without the memo, also when `f` has one later. The unsolved starter must fail `trust`, so its "for now" value must not be the right answer.
 - `solves(call, answer)`: the example of the page first, then small and odd cases. `otherwise(hint)` is for wrong answers that no mistake explains. `before(k, praise)` is shown when step k is next.
 - `memo(fresh, call)`: an empty memo for the example of the page, and the first call of `f` without the memo.
 - `mistake(step, from, to, sign, why)`: three to six real mistakes, first any that Adrian mentioned, then likely ones. The test replaces every `from` by `to` in the solved program (without the memo for earlier steps), runs it and expects this `why`. `sign` is a regular expression on the code **without spaces and comments**. The first sign that matches wins, so put special ones first. Mistakes with the memo (no fill, read before the stops, never stored, never read) are already explained by Recipe.
@@ -33,9 +39,9 @@ Then add `<Name>Recipe.LESSON` to the list in `Lessons.java`.
 
 ## 3. Write `site/src/pages/problems/<key>.html`
 
-Copy the shape of `unique-paths.html`: the lines at the top (`level` is the guide's level), the lead, and the sections `idea`, `watch`, `write` and `next`. The widgets are `data-widget="formula" data-formula="<id in the map>"` and `data-widget="lesson-code" data-lesson="<key>"`.
+Copy the shape of `unique-paths.html`: the lines at the top (`level` is the guide's level), the lead, and the sections `idea` (the example and its answer, nothing more), `formula`, `watch`, `write` and `next`. The widgets are `data-widget="make-formula" data-lesson="<key>"`, `data-widget="formula" data-formula="<id in the map>"` and `data-widget="lesson-code" data-lesson="<key>"`.
 
-RecipeTest checks the page: one `data-step` per step, numbered from 0. The last hint of a step is its code, with lines exactly as in the program. No line of the solution stands outside the hints.
+RecipeTest checks every click of the formula part. It also checks the page: one `data-step` per step, numbered from 0. The last hint of a step is its code, with lines exactly as in the program. No line of the solution stands outside the hints.
 
 `title` and `leetcode` connect the page to the guide. If the guide doesn't list the problem, add a row to its level's table. `picture` is a row of numbers for the start page, a star marks a cell. For a row of numbers use `<div class="things row" role="img" aria-label="..."><i><span>2</span></i><b><span>4</span></b></div>`, and for a grid `.prices` as in the model (`b` is chosen). Leave the `watch` section out when the map has no such formula, and say so in the report. When the animation uses another example or order than the lesson, say so on the page. Don't change the animation.
 
@@ -43,7 +49,8 @@ If the formula map lists the problem as `p(198, "House Robber", ...)`, change th
 
 ## How Adrian wants a lesson
 
-- As short as possible. First state the problem, then the choice. A small funny story is welcome, in one or two sentences.
+- **Build the intuition in this order: the possibilities, how they come together (that is the recurrence formula), the stops, the memo.** The student finds each one. It is not a silver bullet for every DP problem, so don't promise that.
+- As short as possible. First state the problem. A small funny story is welcome, in one or two sentences.
 - Think recursively and **forward**: `f(i)` is the answer from `i` to the end. A bigger problem is solved with smaller ones until a stop. State every stop explicitly.
 - **No solution code outside the hints**, and no formula that gives it away. Ask questions instead.
 - Plain recursion first, without a word about the memo. The memo is only an optimization, in the last step.

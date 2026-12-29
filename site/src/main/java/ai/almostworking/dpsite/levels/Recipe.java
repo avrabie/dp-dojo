@@ -42,6 +42,7 @@ public final class Recipe implements CodeLesson {
     private final List<Call> larges = new ArrayList<>();
     private final List<Mistake> mistakes = new ArrayList<>();
     private final Map<Integer, String> before = new HashMap<>();
+    private FormulaMaker formula;
     private String memo;
     private String whole;
     private String elsewhere = "To check it, submit it on LeetCode.";
@@ -99,6 +100,17 @@ public final class Recipe implements CodeLesson {
         larges.add(new Call(steps - 1, call, "" + answer, about, why));
         return this;
     }
+
+    /** Where the student makes the formula, before writing any code. */
+    public Recipe formula(FormulaMaker maker) {
+        formula = maker;
+        return this;
+    }
+
+    public FormulaMaker formula() { return formula; }
+
+    /** The answer for the example of the page. */
+    String answer() { return cases.get(0).answer; }
 
     public Recipe mistake(int step, String from, String to, String sign, String why) {
         mistakes.add(new Mistake(step, from, to, Pattern.compile(sign), why));
