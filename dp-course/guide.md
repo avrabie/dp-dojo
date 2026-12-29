@@ -1,6 +1,6 @@
 # Dynamic programming in Java: 10 levels
 
-Dynamic programming is recursion that never solves the same smaller problem twice. Every level below is that one idea; what changes is what you must remember to describe a smaller problem.
+We solve a bigger problem, `f(x)`, using smaller problems, like `f(x-1)`, until we hit a stop condition. This is thinking by induction, and it usually makes a problem easier to solve. Every level below is that one idea.
 
 ## The kernel
 
