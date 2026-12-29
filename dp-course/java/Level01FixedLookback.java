@@ -3,6 +3,14 @@ import java.util.Arrays;
 /** Level 1. State: one index. Each answer reads a FIXED number of earlier answers. */
 class Level01FixedLookback {
 
+    // ---- Sum of an array: one step, no choice, and nothing is asked twice. ----
+
+    /** The sum of the numbers from i to the end. */
+    static int sum(int[] a, int i) {
+        if (i == a.length) return 0;
+        return a[i] + sum(a, i + 1);
+    }
+
     // ---- House Robber, four ways. This is the path you walk for every DP. ----
 
     /** Step 1: plain recursion. best(i) = most money from houses 0..i. Exponential. */

@@ -111,7 +111,7 @@ public final class Pages {
     private void findProblems(Level l) {
         String text = levelText(l);
         String[] main = switch (l.number) {
-            case 1 -> new String[] {"198", "House Robber", "https://leetcode.com/problems/house-robber/"};
+            case 1 -> new String[] {"", "Sum of an array", ""};
             case 3 -> new String[] {"", "0/1 Knapsack (classic)", ""};
             case 10 -> new String[] {"", "Travelling Salesman (classic)", ""};
             default -> {
@@ -280,10 +280,10 @@ public final class Pages {
         String text = levelText(l);
         int variants = text.indexOf(VARIANTS);
         String afterTable = text.substring(text.lastIndexOf("|\n") + 2);
-        // Level 1 refers to the House Robber text, which stands before the levels in the guide.
+        // Level 1 goes on with the House Robber text, which stands before the levels in the guide.
         String story = "To rob, or not to rob";
-        String body = (l.number == 1 ? "<h2 id=\"" + id(story) + "\">" + story + "</h2>\n" + titled(html(section(kernel, story)), "h3") : "")
-                + titled(html(text.substring(0, variants)), "h2");
+        String body = titled(html(text.substring(0, variants)), "h2") + (l.number == 1 ? "<h2 id=\"" + id(story) + "\">" + story + "</h2>\n"
+                + "<div class=\"film boxed\" data-widget=\"house-robber-reel\"></div>\n" + titled(html(section(kernel, story)), "h3") : "");
         String list = "<h3>The main example</h3>\n" + list(problemsOf(l).stream().filter(Problem::main).toList(), "../", "h4")
                 + "<h3>Variants usually asked</h3>\n" + list(problemsOf(l).stream().filter(p -> !p.main).toList(), "../", "h4") + html(afterTable);
 

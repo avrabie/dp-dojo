@@ -62,6 +62,7 @@ class Check {
             line = Math.max(line, sum(a, m));
             if (n == 1 || !(in(m, 0) && in(m, n - 1))) circle = Math.max(circle, sum(a, m));
         }
+        same("sum", Arrays.stream(a).sum(), Level01FixedLookback.sum(a, 0), a);
         same("rob recursive", line, Level01FixedLookback.robRecursive(a, n - 1), a);
         same("rob memo", line, Level01FixedLookback.robMemo(a), a);
         same("rob table", line, Level01FixedLookback.robTable(a), a);

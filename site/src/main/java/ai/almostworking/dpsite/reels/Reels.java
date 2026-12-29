@@ -18,7 +18,7 @@ public final class Reels {
 
     public static Reel of(int level) {
         return switch (level) {
-            case 1 -> houses(new int[] {2, 7, 9, 3, 1, 5});
+            case 1 -> sum(new int[] {2, 7, 9, 3, 1});
             case 2 -> grid(new int[][] {{1, 3, 1, 5, 2}, {2, 1, 4, 1, 3}, {5, 2, 1, 6, 1}, {1, 4, 2, 1, 2}});
             case 3 -> knapsack(new int[] {3, 2, 4}, new int[] {4, 3, 6}, 7);
             case 4 -> coins(new int[] {1, 4, 5}, 8);
@@ -32,7 +32,56 @@ public final class Reels {
         };
     }
 
-    /** Level 1. best[i] is the most money from house i to the end of the street. */
+    /** Level 1, the first variant with a choice. */
+    public static Reel houseRobber() {
+        return houses(new int[] {2, 7, 9, 3, 1, 5});
+    }
+
+    /** Level 1. rest[i] is the sum of the numbers from i to the end. The questions go out first, then the answers come back. */
+    static Reel sum(int[] nums) {
+        int n = nums.length;
+        Reel r = new Reel(440, 210, "A row of numbers. Each cell waits for the sum of the rest, and then adds its own number.");
+        int[] number = new int[n];
+        int[] cell = new int[n + 1];
+        int[] arrow = new int[n];
+        for (int i = 0; i <= n; i++) {
+            double x = 26 + i * 66;
+            if (i < n) number[i] = r.box(x, 20, 58, 46, "cell", nums[i]);
+            else r.text(x + 29, 48, "small", "the end");
+            cell[i] = r.box(x, 134, 58, 46, "cell", "");
+        }
+        for (int i = 0; i < n; i++) arrow[i] = r.path("arrow off", "");
+        r.frame(1200, "Add up all numbers. Each cell takes one, and asks the next cell for the rest.");
+        for (int i = 0; i < n; i++) {
+            r.only("now", number[i], cell[i]);
+            r.write(cell[i], nums[i] + "+?");
+            double x = 55 + i * 66;
+            showArrow(r, arrow[i], true, x, 134, x + 62, 134, 16);
+            r.frame(800, "Take " + nums[i] + ". What is the sum of the rest?");
+        }
+        int[] rest = new int[n + 1];
+        r.only("now", cell[n]);
+        r.write(cell[n], 0);
+        r.add(cell[n], "done");
+        r.frame(1500, "No numbers are left, so the answer is 0. Now the answers come back.");
+        for (int i = n - 1; i >= 0; i--) {
+            rest[i] = nums[i] + rest[i + 1];
+            r.only("now", number[i], cell[i]);
+            r.only("read", cell[i + 1]);
+            double x = 55 + i * 66;
+            showArrow(r, arrow[i], true, x + 66, 134, x + 4, 134, -16);
+            r.write(cell[i], rest[i]);
+            r.add(cell[i], "done");
+            r.frame(1300, "This number and the rest: " + nums[i] + " + " + rest[i + 1] + " = " + rest[i] + ".");
+            r.add(arrow[i], "off");
+        }
+        clear(r, arrow);
+        r.add(cell[0], "best");
+        r.frame(END, "The sum of all numbers is " + rest[0] + ".");
+        return r;
+    }
+
+    /** best[i] is the most money from house i to the end of the street. */
     static Reel houses(int[] money) {
         int n = money.length;
         Reel r = new Reel(440, 250, "A row of houses. The best total from each house on uses only the two totals after it.");

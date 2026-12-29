@@ -273,6 +273,7 @@
 .text > pre, .text > .scroll { max-width: none; }
 .text h2 { margin: 52px 0 12px; }
 .text pre { font-size: .9rem; }
+.film.boxed { background: var(--field); color: var(--reel-ink); border-radius: 14px; padding: 20px 24px; margin: 20px 0 24px; }
 .neighbours { display: grid; grid-template-columns: 1fr 1fr; }
 .neighbours a { display: block; padding: 32px max(20px, calc((100vw - 1140px) / 2)); background: var(--grid); color: var(--ink); text-decoration: none; }
 .neighbours a:last-child { text-align: right; }
