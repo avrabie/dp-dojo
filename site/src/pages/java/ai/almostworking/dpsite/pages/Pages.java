@@ -254,11 +254,12 @@ public final class Pages {
     }
 
     private void ideaPage() throws IOException {
-        String body = "<h2>Five questions</h2>\n" + html(kernel.get(""))
+        String body = "<h2>One step at a time</h2>\n" + html(section(kernel, "One step at a time"))
+                + "<h2>Five questions</h2>\n" + html(kernel.get(""))
                 + "<h2>Memo or table?</h2>\n" + html(section(kernel, "Memo or table?"))
                 + "<h2>How to practise</h2>\n" + html(section(guide, "How to practise"));
         write("idea.html", "how-it-works.html", "idea", Map.of("title", "How dynamic programming works",
-                "description", "Five questions that lead to every dynamic programming solution, and when to use a memo or a table.", "body", body, "java", REPOSITORY + "java"));
+                "description", "Solve a bigger problem with the answer to a smaller one, until you can stop. Five questions that lead to every solution.", "body", body, "java", REPOSITORY + "java"));
     }
 
     private String levelText(Level l) {

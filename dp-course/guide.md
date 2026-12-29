@@ -1,13 +1,13 @@
 # Dynamic programming in Java: 10 levels
 
-We solve a bigger problem, `f(x)`, using smaller problems, like `f(x-1)`, until we hit a stop condition. This is thinking by induction, and it usually makes a problem easier to solve. Every level below is that one idea.
+We solve a bigger problem `f(x)` with the answer to a smaller one, such as `f(x - 1)`, until we reach a problem so small that we can stop. This is thinking by induction, and it usually makes a problem easier. Every level below is that one idea. Making it fast comes after.
 
 ## The kernel
 
 Answer five questions, in this order, and the code writes itself:
 
 1. **State.** What is the least I must know to describe a smaller problem? Say it as a full sentence: “rob(i) is the most money I can take from house i to the end of the street.”
-2. **Choice.** What can the last step be?
+2. **Choice.** What can I do now, if the smaller problems are already solved?
 3. **Recurrence.** For each choice, which smaller answer do I need, and how do I combine them (max, min, +, OR)?
 4. **Base case.** Which problems are so small that the answer is known?
 5. **Order.** In what order do I fill the table so that every value I read is already there?
@@ -15,6 +15,21 @@ Answer five questions, in this order, and the code writes itself:
 Most failed attempts fail at question 1. If you cannot write the recurrence, the state is usually missing something.
 
 DP works when two things hold. The best answer is built from best answers to smaller problems, and those smaller problems repeat. If they do not repeat, plain recursion is enough.
+
+### One step at a time
+
+Add the numbers from 1 to `x`. Don't think about all of them. Suppose somebody already knows the sum up to `x - 1`. Then one step is left: add `x`.
+
+```java
+int f(int x) {
+    if (x == 0) return 0;       // stop: nothing left to add
+    return f(x - 1) + x;        // the smaller problem, and one step
+}
+```
+
+So `f(4)` asks `f(3)`, which asks `f(2)`, then `f(1)`, then `f(0)`. There we stop, and the answers come back: 0, 1, 3, 6, 10.
+
+The smaller problem doesn't have to be `x - 1`. When we walk down a street, it is the rest of the street, `f(i + 1)`. What matters is that it is smaller, and that we stop somewhere.
 
 ### To rob, or not to rob
 
@@ -83,7 +98,7 @@ Both use the same state, choice and base case. Only the order is handled differe
 
 For the stack risk: with default Java settings, a simple one-index recursion ran at depth 5,000 but overflowed at 10,000. The exact limit depends on your machine.
 
-The memos below use `Integer` arrays, where `null` means “not solved yet”. That is safer than -1, which could be a real answer.
+A memo needs a mark for “not solved yet”. We fill it with -1 when no answer can be negative. Otherwise an `Integer` array is safer, where `null` is the mark.
 
 ## The ladder
 
@@ -94,7 +109,7 @@ The memos below use `Integer` arrays, where `null` means “not solved yet”. T
 | 3 | 0/1 knapsack | item, budget left | A resource that runs out |
 | 4 | Unlimited knapsack | budget | Items can repeat, so loop order matters |
 | 5 | Longest increasing subsequence | chain ending at i | Look back at every earlier index |
-| 6 | Two sequences | prefix of a, prefix of b | Two inputs move at different speeds |
+| 6 | Two sequences | position in a, position in b | Two inputs move at different speeds |
 | 7 | State machine | day, mode | Past decisions limit the next one |
 | 8 | Interval | range i to j | The split point is in the middle |
 | 9 | Tree | node, mode | The table becomes a tree |
@@ -351,48 +366,59 @@ for (int i = 0; i < n; i++) {
 
 ## Level 6: two sequences
 
-**Kernel.** The state is one prefix of each string, and you compare their last characters. For [1143 Longest Common Subsequence](https://leetcode.com/problems/longest-common-subsequence/), if they match, use both. If not, drop one of them and take the better result.
+**The problem.** Cross out letters in two words until both show the same word. The letters keep their order. How long can that word be? From `longest` and `stone` you can keep `one`, so the answer is 3. This is [1143 Longest Common Subsequence](https://leetcode.com/problems/longest-common-subsequence/).
 
-**Recursion with memo.** Call it with `lcs(a, b, m, n, new Integer[m + 1][n + 1])`.
+**The question.** Put one finger on the first letter of each word, `i` and `j`, and suppose the rest is already solved. Are the two letters the same?
+
+- **The same:** count 1, and move both fingers.
+- **Different:** they can't be a pair, so skip one of them. We don't know which, so we try both and keep the larger answer.
+- **One word is at its end:** no pairs are left, so return 0.
+
+**First, make it right.** Start with `f(text1, text2, 0, 0)`.
 
 ```java
-int lcs(String a, String b, int i, int j, Integer[][] memo) {
-    if (i == 0 || j == 0) return 0;                         // one prefix is empty
-    if (memo[i][j] != null) return memo[i][j];
-    if (a.charAt(i - 1) == b.charAt(j - 1))
-        return memo[i][j] = lcs(a, b, i - 1, j - 1, memo) + 1;
-    return memo[i][j] = Math.max(lcs(a, b, i - 1, j, memo),
-                                 lcs(a, b, i, j - 1, memo));
+int f(String text1, String text2, int i, int j) {
+    if (i == text1.length() || j == text2.length()) return 0;     // one word is at its end
+    if (text1.charAt(i) == text2.charAt(j)) return 1 + f(text1, text2, i + 1, j + 1);
+    int skip1 = f(text1, text2, i + 1, j);
+    int skip2 = f(text1, text2, i, j + 1);
+    return Math.max(skip1, skip2);
 }
 ```
 
-Pass the two lengths, not shorter copies of the strings. Copies are slow, and two ints are easy to use as a memo key.
+Move the fingers, and don't cut the words: `substring` makes a copy every time, and two numbers are an easy key for a memo.
 
-**Table.**
+**Then, make it fast.** Two numbers change, `i` and `j`, so the memo has a row for every letter of `text1` and a column for every letter of `text2`, filled with -1.
 
 ```java
-for (int i = 1; i <= m; i++) {
-    for (int j = 1; j <= n; j++) {
-        if (a.charAt(i - 1) == b.charAt(j - 1))
-            dp[i][j] = dp[i - 1][j - 1] + 1;
-        else
-            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+if (memo[i][j] != -1) return memo[i][j];
+// the same letter, or skip1 and skip2, as before
+return memo[i][j] = Math.max(skip1, skip2);
+```
+
+**Last, drop the recursion.** Fill the table from the ends of the words back to the start. The extra row and column stay 0: there, one word is at its end.
+
+```java
+int[][] dp = new int[m + 1][n + 1];
+for (int i = m - 1; i >= 0; i--) {
+    for (int j = n - 1; j >= 0; j--) {
+        if (text1.charAt(i) == text2.charAt(j)) dp[i][j] = 1 + dp[i + 1][j + 1];
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
 }
+return dp[0][0];
 ```
 
-Row 0 and column 0 stand for the empty prefix. That is why dp has size m+1 by n+1, and why the characters use i-1 and j-1.
-
-**What got harder than level 5.** Two positions move independently. The table looks like the grid of level 2, but no one gives you the grid: you build it from two strings. The case you are in (match or mismatch) decides which neighbours you read. Time is O(m × n).
+**What got harder than level 5.** Two positions move, and not always together. The table looks like the grid of level 2, but no one gives you the grid: you build it from two words. The letters decide which neighbours you read. Time is O(m × n).
 
 **Variants usually asked**
 
 | Problem | What changes in the kernel |
 | --- | --- |
-| [72 Edit Distance](https://leetcode.com/problems/edit-distance/) | On a mismatch, 1 + min of replace (diagonal), delete (up) and insert (left). The edges are 0, 1, 2, 3 and so on |
+| [72 Edit Distance](https://leetcode.com/problems/edit-distance/) | On different letters, 1 + min of replace (move both), delete (move i) and insert (move j). When one word ends, count the letters left in the other |
 | [718 Maximum Length of Repeated Subarray](https://leetcode.com/problems/maximum-length-of-repeated-subarray/) | The run must be contiguous, so a mismatch resets to 0 and the answer is the best cell anywhere. The Java file does this on strings |
-| [115 Distinct Subsequences](https://leetcode.com/problems/distinct-subsequences/) | Counting: always add “ignore this character of s”, and on a match also add the diagonal |
-| [10 Regular Expression Matching](https://leetcode.com/problems/regular-expression-matching/) | Booleans. A `*` either disappears with its letter (two cells left) or consumes one more character (up) |
+| [115 Distinct Subsequences](https://leetcode.com/problems/distinct-subsequences/) | Counting: always add “skip this letter of s”, and on the same letter also add “move both” |
+| [10 Regular Expression Matching](https://leetcode.com/problems/regular-expression-matching/) | Booleans. A `*` either disappears with its letter (j + 2) or takes one more character (i + 1) |
 
 ## Level 7: state machine
 

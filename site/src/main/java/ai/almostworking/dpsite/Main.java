@@ -13,6 +13,7 @@ import ai.almostworking.dpsite.levels.OutputCheck;
 import ai.almostworking.dpsite.levels.PathCode;
 import ai.almostworking.dpsite.levels.BagCode;
 import ai.almostworking.dpsite.levels.StairsCode;
+import ai.almostworking.dpsite.levels.WordsCode;
 import ai.almostworking.dpsite.player.Numbers;
 import ai.almostworking.dpsite.player.Player;
 import ai.almostworking.dpsite.reels.ReelView;
@@ -62,6 +63,7 @@ public final class Main {
                 case "hr-code" -> new Workshop(host, HrCode.LESSON);
                 case "hr-check" -> new OutputChecker(host, "nums: [2, 7, 9, 3, 1]\ndp: [...]\nanswer: ...", HrCheck::pasted);
                 case "hr-tree" -> new CallTree(host, CallShape.HOUSES);
+                case "words-code" -> new Workshop(host, WordsCode.LESSON);
                 case "bag-code" -> new Workshop(host, BagCode.LESSON);
                 case "path-code" -> new Workshop(host, PathCode.LESSON);
                 case "stairs-code" -> new Workshop(host, StairsCode.LESSON);

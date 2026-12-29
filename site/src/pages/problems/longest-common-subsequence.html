@@ -1,0 +1,118 @@
+---
+title: Longest Common Subsequence
+level: 6
+leetcode: 1143
+summary: Find the longest word that hides in two words. The same letter, or not? First plain recursion, then the memo, then write it in Java.
+picture: l o* n* g e* s t
+---
+<p class="lead">Cross out letters in two words until both show the same word. The letters keep their order. How long can that word be?</p>
+<main>
+<section id="idea">
+<h2>The same letter, or not?</h2>
+<div class="prices" role="img" aria-label="The words longest and stone. The letters o, n and e are marked in both.">
+<p class="row"><i>l</i><b>o</b><b>n</b><i>g</i><b>e</b><i>s</i><i>t</i></p>
+<p class="row"><i>s</i><i>t</i><b>o</b><b>n</b><b>e</b></p>
+</div>
+<p>Both words hide <b>one</b>, so the answer is 3. They also share <b>st</b>, but that is shorter.</p>
+<p>Put one finger on the first letter of each word: <code>i</code> in <code>text1</code>, and <code>j</code> in <code>text2</code>. Suppose the rest of both words is already solved. Now compare only these two letters:</p>
+<ul>
+<li><b>The same:</b> count 1, and move both fingers.</li>
+<li><b>Different:</b> they can't be a pair, so skip one of them. Which one? We don't know, so we try both: move only <code>i</code>, or move only <code>j</code>. Keep the <b>larger</b> answer.</li>
+</ul>
+<p>When do we stop?</p>
+<ul>
+<li><b>One word is at its end:</b> return 0, because no pair is left.</li>
+</ul>
+<pre><code>class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        return f(text1, text2, 0, 0);
+    }
+
+    // The longest word that both share, from letter i and letter j on
+    public int f(String text1, String text2, int i, int j) {
+        if (i == text1.length() || j == text2.length()) return 0;
+        if (text1.charAt(i) == text2.charAt(j)) {
+            return 1 + f(text1, text2, i + 1, j + 1);
+        }
+        int skip1 = f(text1, text2, i + 1, j);
+        int skip2 = f(text1, text2, i, j + 1);
+        return Math.max(skip1, skip2);
+    }
+}</code></pre>
+<p>That is the whole solution.</p>
+</section>
+
+<section id="memo">
+<h2>The same, with a memo</h2>
+<p>The code above asks the same question many times. Now we write the answers down, and never try both ways twice.</p>
+<pre><code>class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        int[][] memo = new int[text1.length()][text2.length()];   // new
+        for (int[] row : memo) Arrays.fill(row, -1);              // new
+        return f(text1, text2, 0, 0, memo);
+    }
+
+    public int f(String text1, String text2, int i, int j, int[][] memo) {
+        if (i == text1.length() || j == text2.length()) return 0;
+        if (memo[i][j] != -1) return memo[i][j];                  // new
+        if (text1.charAt(i) == text2.charAt(j)) {
+            return 1 + f(text1, text2, i + 1, j + 1, memo);
+        }
+        int skip1 = f(text1, text2, i + 1, j, memo);
+        int skip2 = f(text1, text2, i, j + 1, memo);
+        return memo[i][j] = Math.max(skip1, skip2);               // new
+    }
+}</code></pre>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Open the code next to this page and write it without looking up: first the plain recursion, then the memo. Press Run after every change. You can submit the finished class on LeetCode.</p>
+<div class="widget" data-widget="words-code">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: when do we stop?</h3>
+<p>What does <code>f</code> return when one of the words is at its end?</p>
+<div class="hint"><p>Then <code>i</code> is equal to <code>text1.length()</code>, or <code>j</code> is equal to <code>text2.length()</code>, and no pair is left.</p></div>
+<div class="hint"><pre><code>if (i == text1.length() || j == text2.length()) return 0;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: the same letter</h3>
+<p>Compare the two letters under your fingers with <code>charAt</code>. When they are the same, count 1 and move both fingers.</p>
+<div class="hint"><p>The rest of both words is <code>f(text1, text2, i + 1, j + 1)</code>.</p></div>
+<div class="hint"><pre><code>if (text1.charAt(i) == text2.charAt(j)) {
+    return 1 + f(text1, text2, i + 1, j + 1);
+}</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: different letters</h3>
+<p>Skip the letter in <code>text1</code>, or the one in <code>text2</code>. Try both, and return the larger answer. For <code>longest</code> and <code>stone</code>, the answer is 3.</p>
+<div class="hint"><p>Move only one finger in each call: <code>i + 1, j</code> or <code>i, j + 1</code>.</p></div>
+<div class="hint"><pre><code>int skip1 = f(text1, text2, i + 1, j);
+int skip2 = f(text1, text2, i, j + 1);
+return Math.max(skip1, skip2);</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: the memo</h3>
+<p>Remember the answer for every <code>i</code> and <code>j</code>, where -1 means “not solved yet”. Then Run also tries two words of 40 letters.</p>
+<div class="hint"><p>In <code>longestCommonSubsequence</code>, create <code>memo</code> with a row for every letter of <code>text1</code> and a column for every letter of <code>text2</code>, fill every row with -1, and give it to <code>f</code> as a fifth parameter.</p></div>
+<div class="hint"><p>In <code>f</code>, read <code>memo[i][j]</code> right after the stop. Store the larger answer before you return it.</p></div>
+<div class="hint"><pre><code>// in longestCommonSubsequence
+int[][] memo = new int[text1.length()][text2.length()];
+for (int[] row : memo) Arrays.fill(row, -1);
+return f(text1, text2, 0, 0, memo);
+
+// in f(String text1, String text2, int i, int j, int[][] memo), after the stop
+if (memo[i][j] != -1) return memo[i][j];
+if (text1.charAt(i) == text2.charAt(j)) {
+    return 1 + f(text1, text2, i + 1, j + 1, memo);
+}
+int skip1 = f(text1, text2, i + 1, j, memo);
+int skip2 = f(text1, text2, i, j + 1, memo);
+return memo[i][j] = Math.max(skip1, skip2);</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+</main>

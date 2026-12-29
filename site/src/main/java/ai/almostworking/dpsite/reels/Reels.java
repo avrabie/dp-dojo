@@ -271,11 +271,11 @@ public final class Reels {
         return r;
     }
 
-    /** Level 6. best[i][j] is the longest text that the first i and the first j letters share, in order. */
+    /** Level 6. best[i][j] is the longest text that a from letter i on and b from letter j on share, in order. */
     static Reel common(String a, String b) {
         int m = a.length();
         int n = b.length();
-        Reel r = new Reel(440, 270, "Two words, one along each side of a table. Equal letters extend the answer on the diagonal.");
+        Reel r = new Reel(440, 270, "Two words, one along each side of a table. Equal letters add 1 to the answer for the rest of both words.");
         int[] left = new int[m];
         int[] top = new int[n];
         int[][] cell = new int[m][n];
@@ -287,39 +287,39 @@ public final class Reels {
         r.frame(1200, "Which letters do " + a + " and " + b + " share, in the same order?");
 
         int[][] best = new int[m + 1][n + 1];
-        for (int i = 1; i <= m; i++) {
-            for (int j = 1; j <= n; j++) {
-                boolean same = a.charAt(i - 1) == b.charAt(j - 1);
-                best[i][j] = same ? best[i - 1][j - 1] + 1 : Math.max(best[i - 1][j], best[i][j - 1]);
+        for (int i = m - 1; i >= 0; i--) {
+            for (int j = n - 1; j >= 0; j--) {
+                boolean same = a.charAt(i) == b.charAt(j);
+                best[i][j] = same ? 1 + best[i + 1][j + 1] : Math.max(best[i + 1][j], best[i][j + 1]);
                 List<Integer> read = new ArrayList<>();
-                if (same && i > 1 && j > 1) read.add(cell[i - 2][j - 2]);
-                if (!same && i > 1) read.add(cell[i - 2][j - 1]);
-                if (!same && j > 1) read.add(cell[i - 1][j - 2]);
-                r.only("now", cell[i - 1][j - 1], left[i - 1], top[j - 1]);
+                if (same && i + 1 < m && j + 1 < n) read.add(cell[i + 1][j + 1]);
+                if (!same && i + 1 < m) read.add(cell[i + 1][j]);
+                if (!same && j + 1 < n) read.add(cell[i][j + 1]);
+                r.only("now", cell[i][j], left[i], top[j]);
                 r.only("read", read.stream().mapToInt(x -> x).toArray());
-                r.write(cell[i - 1][j - 1], best[i][j]);
-                r.add(cell[i - 1][j - 1], same ? "same" : "done");
-                r.frame(same ? 1000 : 270, same ? "Both words have " + a.charAt(i - 1) + ": take the diagonal and add 1."
-                        : a.charAt(i - 1) + " and " + b.charAt(j - 1) + " are different: keep the better neighbour, " + best[i][j] + ".");
+                r.write(cell[i][j], best[i][j]);
+                r.add(cell[i][j], same ? "same" : "done");
+                r.frame(same ? 1000 : 270, same ? "Both have " + a.charAt(i) + ": 1 + " + best[i + 1][j + 1] + " for the rest of both words."
+                        : a.charAt(i) + " and " + b.charAt(j) + " are different: skip one of them, and keep the better answer, " + best[i][j] + ".");
             }
         }
         clear(r);
         StringBuilder shared = new StringBuilder();
-        int i = m;
-        int j = n;
-        while (i > 0 && j > 0) {
-            if (a.charAt(i - 1) == b.charAt(j - 1)) {
-                for (int s : new int[] {cell[i - 1][j - 1], left[i - 1], top[j - 1]}) r.add(s, "best");
-                shared.insert(0, a.charAt(i - 1));
-                i--;
-                j--;
-            } else if (best[i - 1][j] >= best[i][j - 1]) {
-                i--;
+        int i = 0;
+        int j = 0;
+        while (i < m && j < n) {
+            if (a.charAt(i) == b.charAt(j)) {
+                for (int s : new int[] {cell[i][j], left[i], top[j]}) r.add(s, "best");
+                shared.append(a.charAt(i));
+                i++;
+                j++;
+            } else if (best[i + 1][j] >= best[i][j + 1]) {
+                i++;
             } else {
-                j--;
+                j++;
             }
         }
-        r.frame(END, "They share " + shared + ", which is " + best[m][n] + " letters long.");
+        r.frame(END, "They share " + shared + ", which is " + best[0][0] + " letters long.");
         return r;
     }
 
