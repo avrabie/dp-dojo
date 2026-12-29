@@ -80,6 +80,8 @@
 .state { cursor: pointer; outline: none; }
 .state rect { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
 .state.known rect { stroke: var(--soft); }
+.state.waits rect { stroke: var(--blue); stroke-width: 2.5; }
+.state.waits text { word-spacing: -4px; }
 .state.never rect { stroke-dasharray: 3 4; }
 .state.read rect { fill: var(--green-wash); stroke: var(--green); stroke-width: 2.5; }
 .state.chosen rect { fill: var(--yellow); stroke: var(--ink); stroke-width: 2.5; }
@@ -93,6 +95,8 @@
 .reads { pointer-events: none; }
 .reads path { fill: none; stroke: var(--green); stroke-width: 2.5; }
 .reads .tip { fill: var(--green); stroke: none; }
+.reads .asks { stroke: var(--blue); }
+.reads .tip.asks { fill: var(--blue); stroke: none; }
 .java-keyword { color: var(--blue); } .java-comment { color: var(--soft); } .java-number { color: var(--amber); }
 
 /* Narrow: the formula first, then the way back, then the changes */
