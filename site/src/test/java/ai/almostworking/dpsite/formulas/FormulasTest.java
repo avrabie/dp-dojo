@@ -102,6 +102,23 @@ class FormulasTest {
     }
 
     @Test
+    void everyProblemCanBeRead() {
+        Set<String> titles = new HashSet<>();
+        for (Formula f : Formulas.all()) {
+            for (Formula.Problem p : f.problems()) {
+                titles.add(p.title());
+                Statements.Statement s = Statements.get(p.title());
+                assertNotNull(s, p.title());
+                assertTrue(s.text().length() <= 230, p.title() + " is too long: " + s.text().length());
+                // These examples are the ones that the reader can watch below the map.
+                if (!p.note().startsWith("Exactly this formula") || p.title().equals("Subset Sum")) continue;
+                assertEquals(ANSWERS.get(f.id())[0], s.answer(), p.title());
+            }
+        }
+        assertEquals(titles.size(), Statements.size(), "A statement has no problem");
+    }
+
+    @Test
     void onlyTheChangedPartIsMarked() {
         assertEquals("[f(i,room−weight[i])]", changed("take-again"));
         assertEquals("[f(i+2,free)]", changed("cooldown"));

@@ -51,8 +51,31 @@
 .focus .formula { font-size: clamp(1.05rem, 1.75vw, 1.4rem); line-height: 1.75; padding: 8px 0; }
 .focus .formula .changed, .focus .formula .going { padding: 0 .2em; margin: 0 -.1em; line-height: 1.45; }
 .focus .stop { font-size: 1rem; line-height: 1.45; }
-.focus .solves { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 9px; font-size: 1rem; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 2px 16px; }
-.solves span { color: var(--soft); }
+.focus .solves { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 9px; font-size: 1rem; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.solves > span { color: var(--soft); }
+/* A problem name turns the card over. The problem is on the back */
+.solves .read { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ink); font: inherit; font-weight: 700; text-align: left; }
+.solves .read span { color: inherit; text-decoration: underline dotted 2px; text-decoration-color: var(--blue); text-underline-offset: 4px; }
+.solves .read svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.solves .read:hover:not([disabled]) { background: none; color: var(--blue); }
+.solves .read:hover span { text-decoration-style: solid; }
+.focus { --flat: translate(-50%, -50%); }
+.narrow > .focus { --flat: translate(0, 0); }
+.focus.turned > :not(.back-side) { display: none; }
+.focus > .back-side { align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+.back-side > * { margin: 0; }
+.back-side .statement { font-size: 1.1rem; line-height: 1.5; }
+.sample { font-size: 1rem; line-height: 1.5; border-left: 4px solid var(--yellow); padding-left: 12px; }
+.sample .because { display: block; color: var(--soft); }
+.back-side .hint { font-size: 1rem; line-height: 1.45; color: var(--soft); }
+.back-side .go { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.back-side .go a { padding: 10px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sky .focus.turned { animation: turn .32s cubic-bezier(.2, .7, .3, 1); }
+  .sky .focus.returned { animation: turn-back .32s cubic-bezier(.2, .7, .3, 1); }
+}
+@keyframes turn { from { transform: perspective(1400px) var(--flat) rotateY(85deg); } to { transform: perspective(1400px) var(--flat) rotateY(0); } }
+@keyframes turn-back { from { transform: perspective(1400px) var(--flat) rotateY(-85deg); } to { transform: perspective(1400px) var(--flat) rotateY(0); } }
 .whole .focus { display: none; }
 @keyframes arrive { from { transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) scale(.4); opacity: .3; } }
 
@@ -68,8 +91,14 @@
 .details .problems { margin: 0; }
 .details .problems li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 18px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .details .problems p { margin: 0; font-size: 1rem; grid-column: 1; }
-.details .problems .go { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; gap: 16px; }
-.details .go a { padding: 10px 0; }
+.details .problems .go { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: flex; gap: 16px; }
+.details .go a { padding: 0 0 10px; }
+.details .problems details { background: none; border: 0; padding: 0; margin: 0; }
+.details .problems summary { cursor: pointer; font-weight: 700; width: fit-content; padding: 0; margin: 0; border: 0; min-height: 0; }
+.details .problems summary::marker { color: var(--blue); }
+.details .problems summary:hover { color: var(--blue); }
+.details .problems .statement { margin: 6px 0 8px; }
+.details .problems .sample { margin: 0 0 10px; }
 .twin a { font-weight: 700; }
 .work .stage { margin: 0; }
 .work .example { margin-bottom: 10px; }

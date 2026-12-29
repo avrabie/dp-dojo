@@ -539,6 +539,7 @@ public final class Formulas {
                     return best;
                 }
                 """,
+                classic("Assign the Jobs", "Exactly this formula. Also called the assignment problem"),
                 p(1879, "Minimum XOR Sum of Two Arrays", "minimum-xor-sum-of-two-arrays", "The cost of a pair is a[i] ^ b[j]"),
                 p(526, "Beautiful Arrangement", "beautiful-arrangement", "Count the ways: min becomes +"),
                 classic("Travelling Salesman", "Also remember the city where you are now"));

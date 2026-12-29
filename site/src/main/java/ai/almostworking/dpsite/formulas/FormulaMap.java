@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.teavm.jso.browser.Window;
+import org.teavm.jso.dom.events.KeyboardEvent;
 import org.teavm.jso.dom.html.HTMLElement;
 import org.teavm.jso.dom.xml.Element;
 
@@ -136,8 +137,58 @@ public final class FormulaMap {
         Dom.text(Dom.add(card, "p", "stop"), "Stop: " + now.stop() + ".");
         HTMLElement solves = Dom.add(card, "p", "solves");
         Dom.text(Dom.add(solves, "span", ""), "Solves");
-        for (Formula.Problem p : now.problems()) Dom.text(Dom.add(solves, "b", ""), p.title().replace(" (classic)", ""));
+        for (Formula.Problem p : now.problems()) {
+            HTMLElement name = Dom.button(solves, "", "read", () -> { });
+            Dom.text(Dom.add(name, "span", ""), name(p));
+            Element page = Dom.svg(name, "svg", "viewBox", "0 0 24 24", "aria-hidden", "true");
+            Dom.svg(page, "path", "d", "M6 3h12v18H6zM9.5 8h5M9.5 12h5M9.5 16h3");
+            name.setAttribute("aria-label", "Read the problem: " + name(p));
+            name.setAttribute("title", "Read the problem");
+            name.onEvent("click", e -> turn(card, p, name));
+        }
         return card;
+    }
+
+    private static String name(Formula.Problem p) {
+        return p.title().replace(" (classic)", "");
+    }
+
+    /** Turns the card over. The problem is on its back, so reading it takes no extra space. */
+    private void turn(HTMLElement card, Formula.Problem p, HTMLElement opener) {
+        card.getStyle().setProperty("min-height", card.getOffsetHeight() + "px");
+        HTMLElement back = Dom.add(card, "div", "back-side");
+        Runnable close = () -> {
+            card.removeChild(back);
+            card.getStyle().removeProperty("min-height");
+            card.setClassName("focus returned");
+            opener.focus();
+        };
+        Dom.text(Dom.add(back, "h2", ""), name(p));
+        statement(back, p);
+        Dom.text(Dom.add(back, "p", "hint"), p.note() + ".");
+        HTMLElement go = Dom.add(back, "div", "go");
+        HTMLElement button = Dom.button(go, "Back to the formula", "", close);
+        links(go, p, true);
+        back.onEvent("keydown", e -> {
+            if (((KeyboardEvent) e).getKey().equals("Escape")) close.run();
+        });
+        card.setClassName("focus turned");
+        button.focus();
+    }
+
+    private static void statement(HTMLElement parent, Formula.Problem p) {
+        Statements.Statement s = Statements.get(p.title());
+        Dom.text(Dom.add(parent, "p", "statement"), s.text());
+        HTMLElement example = Dom.add(parent, "p", "sample");
+        Dom.text(Dom.add(example, "span", "given"), s.given());
+        example.appendChild(Window.current().getDocument().createTextNode(" → "));
+        Dom.text(Dom.add(example, "b", ""), s.answer());
+        if (!s.because().isEmpty()) Dom.text(Dom.add(example, "span", "because"), s.because());
+    }
+
+    private static void links(HTMLElement parent, Formula.Problem p, boolean onCard) {
+        if (!p.page().isEmpty()) link(parent, p.page(), "Open the lesson", p.title());
+        if (!p.url().isEmpty()) link(parent, p.url(), "LeetCode" + (onCard ? " " + p.number() : ""), p.title());
     }
 
     private static void formula(HTMLElement parent, Formula f, Formula other, String mark) {
@@ -315,12 +366,11 @@ public final class FormulaMap {
         HTMLElement list = Dom.add(words, "ul", "problems");
         for (Formula.Problem p : now.problems()) {
             HTMLElement item = Dom.add(list, "li", "");
-            HTMLElement title = Dom.add(item, "b", "");
-            Dom.text(title, (p.number().isEmpty() ? "" : p.number() + " ") + p.title());
+            HTMLElement read = Dom.add(item, "details", "");
+            Dom.text(Dom.add(read, "summary", ""), (p.number().isEmpty() ? "" : p.number() + " ") + p.title());
+            statement(read, p);
             Dom.text(Dom.add(item, "p", ""), p.note() + ".");
-            HTMLElement go = Dom.add(item, "p", "go");
-            if (!p.page().isEmpty()) link(go, p.page(), "Open the lesson", p.title());
-            if (!p.url().isEmpty()) link(go, p.url(), "LeetCode", p.title());
+            links(Dom.add(item, "p", "go"), p, false);
         }
         boolean any = false;
         for (Formulas.Twin t : Formulas.TWINS) {
