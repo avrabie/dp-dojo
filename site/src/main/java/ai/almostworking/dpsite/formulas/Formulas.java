@@ -82,13 +82,21 @@ public final class Formulas {
     private static void oneIndex() {
         int[] a = {2, 7, 9, 3, 1};
         String[] houses = s("0", "1", "2", "3", "4", "end");
+        Model.Words[] sum = new Model.Words[6];
+        sum[5] = new Model.Words("?", "f(5): no numbers are left, so this is the stop.", "f(5) = 0. Now the answers go back.");
+        for (int i = 4, rest = 0; i >= 0; i--) {
+            String next = "f(" + (i + 1) + ")";
+            sum[i] = new Model.Words(a[i] + " + ?", "f(" + i + ") = " + a[i] + " + " + next + ". It has to wait for " + next + ".",
+                    "f(" + i + ") = " + a[i] + " + " + rest + " = " + (a[i] + rest) + (i == 0 ? ". That is the whole sum." : ". It goes back to f(" + (i - 1) + ")."));
+            rest += a[i];
+        }
         add(START, "", 0, "One step", "",
                 "The sum of the numbers from i to the end",
                 List.of("f(i) = a[i] + f(i+1)"),
                 "f(n) = 0, because no numbers are left",
                 "There is no choice yet. Suppose somebody already added up the rest. Then one step is left: add a[i]. Every other formula on this page is this one with something changed.",
                 "The numbers 2, 7, 9, 3, 1",
-                Model.row(0, houses, (i, m) -> i == 5 ? 0 : a[i] + m.f(i + 1)).notes("2", "7", "9", "3", "1", ""),
+                Model.row(0, houses, (i, m) -> i == 5 ? 0 : a[i] + m.f(i + 1)).notes("2", "7", "9", "3", "1", "").words(sum),
                 """
                 int f(int[] a, int i) {
                     if (i == a.length) return 0;

@@ -24,6 +24,21 @@ public final class Model {
     /** One state: its name, and where it stands in the picture, in cells. */
     public record Place(String name, double x, double y) { }
 
+    public enum Kind {
+        /** A state is asked for the first time. */
+        CALL,
+        /** A state is asked for again, and its answer is already in the memo. */
+        READ,
+        /** The answer of a state is known, and goes back to the state that asked. */
+        RETURN
+    }
+
+    /** One moment of the recursion. from is the state that asked, or -1 when the question came from outside. */
+    public record Event(Kind kind, int state, int from) { }
+
+    /** What the reader sees for one state: the open sum while it waits, a sentence when it asks, and one when it is done. */
+    public record Words(String open, String asks, String done) { }
+
     public final List<Place> places = new ArrayList<>();
     /** The names of the columns and rows of a table. They are empty when each state shows its own name. */
     public String[] columns = {};
@@ -41,6 +56,11 @@ public final class Model {
     public int[][] reads;
     /** The states in the order in which their answers were found. */
     public final List<Integer> order = new ArrayList<>();
+    /** Everything that happens, in the order in which Java does it. */
+    public final List<Event> events = new ArrayList<>();
+    /** One for each state, or empty when the picture has to be enough. */
+    public Words[] words = {};
+    private final List<Integer> open = new ArrayList<>();
     public int answer;
 
     private Model(int start, Step step) {
@@ -82,6 +102,11 @@ public final class Model {
         return this;
     }
 
+    public Model words(Words... words) {
+        this.words = words;
+        return this;
+    }
+
     public Model yesNo() {
         yesNo = true;
         return this;
@@ -113,7 +138,13 @@ public final class Model {
     }
 
     private int ask(int state) {
-        if (memo[state] != null) return memo[state];
+        int from = open.isEmpty() ? -1 : open.get(open.size() - 1);
+        if (memo[state] != null) {
+            if (from >= 0) events.add(new Event(Kind.READ, state, from));
+            return memo[state];
+        }
+        events.add(new Event(Kind.CALL, state, from));
+        open.add(state);
         List<Integer> asked = new ArrayList<>();
         int value = step.solve(state, s -> {
             asked.add(s);
@@ -121,6 +152,8 @@ public final class Model {
         });
         reads[state] = asked.stream().mapToInt(s -> s).toArray();
         order.add(state);
+        open.remove(open.size() - 1);
+        events.add(new Event(Kind.RETURN, state, from));
         return memo[state] = value;
     }
 

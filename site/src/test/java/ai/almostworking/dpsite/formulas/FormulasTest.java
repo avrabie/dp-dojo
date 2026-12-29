@@ -69,6 +69,36 @@ class FormulasTest {
     }
 
     @Test
+    void theFirstFormulaGoesToTheStopAndBack() {
+        Model m = Formulas.get("one-step").model().solve();
+        List<String> seen = new ArrayList<>();
+        for (Model.Event e : m.events) seen.add(e.kind() + " " + e.state() + " from " + e.from());
+        assertEquals(List.of("CALL 0 from -1", "CALL 1 from 0", "CALL 2 from 1", "CALL 3 from 2", "CALL 4 from 3", "CALL 5 from 4",
+                "RETURN 5 from 4", "RETURN 4 from 3", "RETURN 3 from 2", "RETURN 2 from 1", "RETURN 1 from 0", "RETURN 0 from -1"), seen);
+        assertEquals("f(4) = 1 + 0 = 1. It goes back to f(3).", m.words[4].done());
+        assertEquals("f(0) = 2 + 20 = 22. That is the whole sum.", m.words[0].done());
+    }
+
+    /** Whoever asks is open, every call gets its answer, and nothing is read before it is known. */
+    @Test
+    void everyRecursionIsPlayedInTheOrderOfJava() {
+        for (Formula f : Formulas.all()) {
+            Model m = f.model().solve();
+            List<Integer> open = new ArrayList<>();
+            Set<Integer> known = new HashSet<>();
+            for (Model.Event e : m.events) {
+                if (e.kind() == Model.Kind.RETURN) assertEquals(e.state(), open.remove(open.size() - 1), f.id());
+                assertEquals(open.isEmpty() ? -1 : open.get(open.size() - 1), e.from(), f.id());
+                if (e.kind() == Model.Kind.CALL) open.add(e.state());
+                if (e.kind() == Model.Kind.READ) assertTrue(known.contains(e.state()), f.id());
+                if (e.kind() == Model.Kind.RETURN) assertTrue(known.add(e.state()), f.id());
+            }
+            assertTrue(open.isEmpty(), f.id());
+            assertEquals(new HashSet<>(m.order), known, f.id());
+        }
+    }
+
+    @Test
     void theJavaOnThePageCompilesAndGivesTheSameAnswer(@TempDir Path folder) throws Exception {
         List<String> files = new ArrayList<>();
         for (Formula f : Formulas.all()) {

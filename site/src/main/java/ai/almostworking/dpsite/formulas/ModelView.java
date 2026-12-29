@@ -2,13 +2,18 @@ package ai.almostworking.dpsite.formulas;
 
 import ai.almostworking.dpsite.draw.Dom;
 import ai.almostworking.dpsite.draw.Motion;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import org.teavm.jso.browser.Window;
 import org.teavm.jso.dom.events.EventTarget;
 import org.teavm.jso.dom.html.HTMLElement;
 import org.teavm.jso.dom.xml.Element;
 
-/** Fills in the answers of a small example, and shows for each answer which smaller answers it was made from. */
+/**
+ * Plays the recursion of a small example as Java runs it: the questions go out to the stop, and the answers come back.
+ * After that it shows for each answer which smaller answers it was made from.
+ */
 final class ModelView {
     private static final double CELL = 56;
     private static final double GAP = 8;
@@ -21,7 +26,8 @@ final class ModelView {
     private final HTMLElement message;
     private final double left;
     private final double top;
-    private int filled;
+    /** How many events of the model are shown. */
+    private int shown;
     private int chosen = -1;
     private int run;
 
@@ -62,7 +68,7 @@ final class ModelView {
         message = Dom.add(host, "p", "message");
         message.setAttribute("aria-live", "polite");
         HTMLElement bar = Dom.add(host, "div", "controls");
-        Dom.button(bar, "Fill it in again", "primary", this::play);
+        Dom.button(bar, "Watch it again", "primary", this::play);
         Dom.text(Dom.add(bar, "span", "answer"), (model.isAnywhere() ? "Largest anywhere: " : "Answer: ") + model.text(model.answer));
         long plain = model.plainCalls();
         Dom.text(Dom.add(host, "p", "soft"), NEVER_TWICE.contains(formula.id())
@@ -109,7 +115,7 @@ final class ModelView {
         EventTarget t = (EventTarget) g;
         t.addEventListener("click", e -> choose(s));
         t.addEventListener("mouseenter", e -> {
-            if (filled == model.order.size()) choose(s);
+            if (shown == model.events.size()) choose(s);
         });
         t.addEventListener("focus", e -> choose(s));
         cells[s] = g;
@@ -118,32 +124,33 @@ final class ModelView {
     private void play() {
         int mine = ++run;
         chosen = -1;
-        filled = 0;
-        Dom.text(message, "Each answer is written down as soon as the smaller ones are known.");
+        shown = 0;
+        Dom.text(message, model.words.length > 0 ? "" : "Blue arrows ask for a smaller answer. Green arrows bring it back.");
         draw();
-        int pause = Math.max(60, Math.min(260, 2600 / model.order.size()));
+        // With words there must be time to read them
+        int pause = model.words.length > 0 ? 1500 : Math.max(110, Math.min(450, 12000 / model.events.size()));
         Window.setTimeout(() -> next(mine, pause), 250);
     }
 
     private void next(int mine, int pause) {
         if (mine != run) return;
-        if (filled == model.order.size()) {
+        if (shown == model.events.size()) {
             finish();
             return;
         }
-        filled++;
+        Model.Event e = model.events.get(shown++);
         draw();
+        if (model.words.length > 0) Dom.text(message, e.kind() == Model.Kind.CALL ? model.words[e.state()].asks() : model.words[e.state()].done());
         Window.setTimeout(() -> next(mine, pause), pause);
     }
 
     private void finish() {
-        filled = model.order.size();
         choose(model.first());
     }
 
     private void choose(int s) {
         run++;
-        filled = model.order.size();
+        shown = model.events.size();
         chosen = s;
         draw();
         int[] reads = model.reads[s];
@@ -159,24 +166,40 @@ final class ModelView {
     }
 
     private void draw() {
-        int[] place = new int[cells.length];
-        for (int k = 0; k < model.order.size(); k++) place[model.order.get(k)] = k;
+        boolean[] known = new boolean[cells.length];
+        // The states that asked and still wait, with the state that each one asked last
+        List<Model.Event> waiting = new ArrayList<>();
+        for (Model.Event e : model.events.subList(0, shown)) {
+            if (e.kind() == Model.Kind.CALL) waiting.add(e);
+            if (e.kind() != Model.Kind.RETURN) continue;
+            waiting.remove(waiting.size() - 1);
+            known[e.state()] = true;
+        }
+        Model.Event last = chosen >= 0 || shown == 0 ? null : model.events.get(shown - 1);
+        int bright = last == null ? chosen : last.state();
         for (int s = 0; s < cells.length; s++) {
-            boolean known = model.isSolved(s) && place[s] < filled;
+            boolean waits = false;
+            for (Model.Event e : waiting) waits |= e.state() == s;
             boolean read = false;
             if (chosen >= 0) for (int r : model.reads[chosen]) read |= r == s;
-            String last = chosen < 0 && known && place[s] == filled - 1 ? " chosen" : "";
-            cells[s].setAttribute("class", "state" + (known ? " known" : model.isSolved(s) ? "" : " never") + (s == chosen ? " chosen" : last) + (read ? " read" : ""));
-            values[s].setTextContent(known ? model.show(s) : "");
+            cells[s].setAttribute("class", "state" + (known[s] ? " known" : waits ? " waits" : model.isSolved(s) ? "" : " never")
+                    + (s == bright ? " chosen" : "") + (read ? " read" : ""));
+            values[s].setTextContent(known[s] ? model.show(s) : !waits ? "" : model.words.length > 0 ? model.words[s].open() : "?");
         }
         arrows.setTextContent("");
-        // More arrows than this would cover the numbers. The green cells say the same
-        if (chosen < 0 || model.reads[chosen].length > 3) return;
-        for (int r : model.reads[chosen]) arrow(model.places.get(chosen), model.places.get(r));
+        if (chosen >= 0) {
+            // More arrows than this would cover the numbers. The green cells say the same
+            if (model.reads[chosen].length <= 3) for (int r : model.reads[chosen]) arrow(chosen, r, "");
+            return;
+        }
+        for (Model.Event e : waiting) if (e.from() >= 0) arrow(e.from(), e.state(), "asks");
+        if (last != null && last.kind() != Model.Kind.CALL && last.from() >= 0) arrow(last.state(), last.from(), "");
     }
 
     /** From the edge of one cell to the edge of the other. In a single row the arrows go below the cells. */
-    private void arrow(Model.Place a, Model.Place b) {
+    private void arrow(int from, int to, String cssClass) {
+        Model.Place a = model.places.get(from);
+        Model.Place b = model.places.get(to);
         double ax = x(a) + CELL / 2;
         double ay = y(a) + CELL / 2;
         double bx = x(b) + CELL / 2;
@@ -209,8 +232,8 @@ final class ModelView {
         double end = Math.sqrt(ex * ex + ey * ey);
         ex /= end;
         ey /= end;
-        Dom.svg(arrows, "path", "d", "M" + ax + " " + ay + "Q" + cx + " " + cy + " " + bx + " " + by);
-        Dom.svg(arrows, "path", "class", "tip", "d", "M" + bx + " " + by
+        Dom.svg(arrows, "path", "class", cssClass, "d", "M" + ax + " " + ay + "Q" + cx + " " + cy + " " + bx + " " + by);
+        Dom.svg(arrows, "path", "class", "tip " + cssClass, "d", "M" + bx + " " + by
                 + "L" + (bx - 10 * ex - 5 * ey) + " " + (by - 10 * ey + 5 * ex)
                 + "L" + (bx - 10 * ex + 5 * ey) + " " + (by - 10 * ey - 5 * ex) + "z");
     }
