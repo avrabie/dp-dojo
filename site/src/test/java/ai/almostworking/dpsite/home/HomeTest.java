@@ -30,7 +30,7 @@ class HomeTest {
     }
 
     @Test
-    void theStreetIsSolvedFromTheEnd() {
+    void theStreetFindsTheBestPlan() {
         java.util.Random random = new java.util.Random(1);
         for (int round = 0; round < 500; round++) {
             Street s = new Street(random.ints(1 + random.nextInt(8), 1, 10).toArray());
@@ -43,6 +43,17 @@ class HomeTest {
             }
             assertEquals(s.best(0), sum);
         }
+    }
+
+    @Test
+    void theStreetGoesFromTheFirstHouseToTheEndAndBack() {
+        Street s = new Street(4, 9, 3, 1, 8, 2);
+        StringBuilder order = new StringBuilder();
+        for (int k = 0; k < s.steps(); k++) order.append(s.step(k).phase().name().charAt(0) == 'A' ? "" + s.step(k).house() : "|");
+        assertEquals("012345|543210|", order.toString());
+        assertTrue(s.says(s.step(0)).startsWith("Start at the first house, and try both."));
+        assertEquals("Back at the 9. Skip it: 11. Rob it: 9 + 8 = 17. Keep the larger one: 17 is the most from this house on.", s.says(s.step(11)));
+        assertTrue(s.says(s.step(13)).startsWith("Solved: 9 + 8 = 17."));
     }
 
     @Test

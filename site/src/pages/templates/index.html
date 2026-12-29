@@ -27,22 +27,22 @@
 <section class="band idea" id="think">
 <div class="idea-words">
 <h2>Think inductively: suppose the rest is already solved</h2>
-<p>A robber walks down a street and wants the most money, but never robs two neighbours. Don't plan the whole street. Stand at one house, and suppose the houses after it are already solved. Then only one small choice is left.</p>
+<p>A robber walks down a street and wants the most money, but never robs two neighbours. Don't plan the whole street, and don't guess. Start at the first house and try both: skip it, and rob it. Each one leaves a smaller street. Suppose those are already solved. Then you only keep the larger result.</p>
 <p>Ask three questions, for every problem on this site:</p>
 <ol>
-<li><b>What is the same problem, only smaller?</b> The street that starts at the next house.</li>
-<li><b>If I know its answer, what do I choose now?</b> Skip this house, or rob it and skip the next one.</li>
-<li><b>When is nothing left to choose?</b> After the last house. That is worth 0.</li>
+<li><b>What is the same problem, only smaller?</b> The street that starts one or two houses further on.</li>
+<li><b>If I know its answer, what do I do now?</b> Try both: skip this house, or rob it and jump over the next one. Keep the larger.</li>
+<li><b>When do I stop?</b> After the last house. Nothing is left, and that is worth 0.</li>
 </ol>
 </div>
 <div class="street" data-widget="street"></div>
 <div class="idea-code">
 <p>Your three answers are the program. This is recursion:</p>
 <pre><code>int rob(int[] nums, int i) {
-    if (i &gt;= nums.length) return 0;            // nothing left to choose
+    if (i &gt;= nums.length) return 0;            // no house is left: stop
     int skip = rob(nums, i + 1);               // the same problem, only smaller
     int take = nums[i] + rob(nums, i + 2);
-    return Math.max(skip, take);               // the choice
+    return Math.max(skip, take);               // tried both, keep the larger
 }</code></pre>
 <p>Learn to think like this, and you can solve a DP problem. <a href="levels/level-1.html">Practise it in level 1</a>, or <a href="how-it-works.html">read how it works</a>.</p>
 </div>

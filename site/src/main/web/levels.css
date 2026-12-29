@@ -79,7 +79,7 @@
 .calls-controls input { accent-color: var(--yellow); flex: 1 1 140px; min-width: 0; padding: 0; }
 .idea :focus-visible { outline-color: var(--yellow); }
 
-/* Think inductively: a street that is solved one house at a time */
+/* Think inductively: a street where both choices are tried at each house */
 .idea ol { padding-left: 1.3em; }
 .idea li { margin-bottom: 10px; }
 .idea code { background: #ffffff1c; }
@@ -89,21 +89,42 @@
 .idea-code p { margin: 0; }
 .idea-code p:first-child { align-self: end; } .idea-code p:last-child { align-self: start; }
 .street { min-width: 0; }
-.street-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 14px); }
-.street-row > div { display: grid; gap: 10px; transition: opacity .3s; }
-.street-row .later { opacity: .35; }
-.street-row span { display: grid; place-items: center; font: 700 clamp(1.1rem, 2.4vw, 1.6rem)/1 var(--mono); color: #10273a; transition: background .3s; }
-.street-row .house { height: clamp(74px, 11vw, 124px); padding-top: 26%; background: #fffdf6; clip-path: polygon(50% 0, 100% 36%, 100% 100%, 0 100%, 0 36%); }
-.street-row .answer { height: clamp(42px, 5vw, 56px); border: 2px dashed #ffffff70; border-radius: 6px; color: var(--cream); }
-.street-row .solved .house, .street-row .solved .answer { background: var(--yellow); }
-.street-row .solved .answer { border: 2px solid var(--yellow); color: #10273a; }
-.street-row .now .answer { border: 2px solid var(--cream); }
-.street-row .robbed .house { background: #ff7a5c; }
-.street-key { margin: 12px 0 0; font-size: 1rem; }
-.street-message { margin: 18px 0 14px; min-height: 6.4em; font-size: 1.2rem; line-height: 1.5; }
+.street { --skip: #9cc2ff; --rob: #ff9a72; }
+.street svg { display: block; width: 100%; overflow: visible; }
+.street text { font: 700 22px/1 var(--mono); fill: var(--cream); text-anchor: middle; }
+.street text.row { font-size: 20px; text-anchor: start; }
+.street text.end { font-size: 18px; font-weight: 400; }
+.street .home { fill: #fffdf6; }
+.street text.money { font-size: 26px; fill: #10273a; }
+.street .home.here { fill: var(--yellow); }
+.street .home.robbed { fill: var(--rob); }
+.street .home.skipped, .street text.money.skipped { opacity: .4; }
+.street rect { fill: none; stroke: #ffffff70; stroke-width: 2; }
+.street rect.skip { stroke: var(--skip); }
+.street rect.rob { stroke: var(--rob); }
+.street rect.empty { stroke: #ffffff40; stroke-dasharray: 4 5; }
+.street rect.skip.wins { fill: var(--skip); }
+.street rect.rob.wins { fill: var(--rob); }
+.street rect.loses { stroke: #ffffff40; }
+.street rect.best.known { fill: var(--yellow); stroke: var(--yellow); }
+.street text.wins, .street text.best.known { fill: #10273a; }
+.street text.loses { font-weight: 400; }
+.street .arc { fill: none; stroke-width: 3; }
+.street .arc.asks { stroke-dasharray: 6 5; }
+.street .arc.skip { stroke: var(--skip); }
+.street .arc.rob { stroke: var(--rob); }
+.street .tip.skip, .street .pill.skip { fill: var(--skip); stroke: none; }
+.street .tip.rob, .street .pill.rob { fill: var(--rob); stroke: none; }
+.street text.pill-text { font-size: 18px; fill: #10273a; }
+@media (prefers-reduced-motion: no-preference) {
+  .street .travels { animation: street-travel .8s ease-out; }
+  @keyframes street-travel { from { transform: translate(var(--from), var(--down)); opacity: .3; } }
+}
+.street-message { margin: 18px 0 14px; min-height: 4.5em; font-size: 1.2rem; line-height: 1.5; }
 .street-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-.street-buttons button { background: var(--yellow); border-color: var(--yellow); color: #10273a; font-weight: 700; min-width: 9em; }
-.street-buttons [hidden] { display: none; }
+.street-buttons button { background: none; border-color: #ffffff90; color: var(--cream); min-width: 6em; }
+.street-buttons .primary { background: var(--yellow); border-color: var(--yellow); color: #10273a; font-weight: 700; min-width: 9em; }
+.street-buttons [disabled] { opacity: .45; cursor: default; }
 
 /* The levels */
 .levels-head { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
@@ -309,6 +330,9 @@
   .level-top .big { margin-top: 20px; }
 }
 @media (max-width: 520px) {
+  .street-message { min-height: 7.5em; }
+  .street-buttons button { min-width: 0; flex: 1; }
+  .street-buttons .primary { min-width: 0; flex: 2; }
   .menu { gap: 0 18px; font-size: 1rem; }
   .menu .brand { width: 100%; padding-bottom: 0; }
   .problem { grid-template-columns: minmax(0, 1fr); }
