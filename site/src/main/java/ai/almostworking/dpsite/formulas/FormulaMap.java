@@ -386,6 +386,11 @@ public final class FormulaMap {
         }
         HTMLElement work = Dom.add(details, "div", "work");
         Dom.text(Dom.add(work, "h2", ""), "Watch it work");
+        if (now.id().equals("house-robber")) {
+            // Its picture runs next to the code, so the code is part of it
+            new ChoiceView(work, now, Formulas.HOUSES);
+            return;
+        }
         new ModelView(work, now);
         Dom.text(Dom.add(work, "h3", ""), "The same in Java");
         HTMLElement code = Dom.add(Dom.add(work, "pre", ""), "code", "");

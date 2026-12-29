@@ -12,6 +12,7 @@ public final class Formulas {
 
     public static final String START = "one-step";
     private static final int NEVER = Model.NEVER;
+    static final int[] HOUSES = {2, 7, 9, 3, 1};
     private static final List<Formula> ALL = new ArrayList<>();
     public static final List<Twin> TWINS = List.of(
             new Twin("orderings", "coin-combinations", "The same coins and the same sum. Without the i, 1+3 and 3+1 are two ways. With it, they are one."),
@@ -80,7 +81,7 @@ public final class Formulas {
     }
 
     private static void oneIndex() {
-        int[] a = {2, 7, 9, 3, 1};
+        int[] a = HOUSES;
         String[] houses = s("0", "1", "2", "3", "4", "end");
         Model.Words[] sum = new Model.Words[6];
         sum[5] = new Model.Words("?", "f(5): no numbers are left, so this is the stop.", "f(5) = 0. Now the answers go back.");
