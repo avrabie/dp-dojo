@@ -1,0 +1,78 @@
+---
+title: Unique Paths
+level: 2
+leetcode: 62
+summary: A robot crosses a grid, only right or down. Count all its walks.
+picture: 28* 21 15 10 6 3 1
+---
+<p class="lead">A robot stands in the top left corner of a grid. It can only move right or down. In how many different ways can it reach the bottom right corner?</p>
+<main>
+<section id="idea">
+<h2>Count the walks</h2>
+<div class="prices" role="img" aria-label="A grid of 3 rows and 7 columns. One walk is marked: right, right, down, right, right, down, right, right.">
+<p class="row"><b>→</b><b>→</b><b>↓</b><i>·</i><i>·</i><i>·</i><i>·</i></p>
+<p class="row"><i>·</i><i>·</i><b>→</b><b>→</b><b>↓</b><i>·</i><i>·</i></p>
+<p class="row"><i>·</i><i>·</i><i>·</i><i>·</i><b>→</b><b>→</b><b>★</b></p>
+</div>
+<p>This grid has <code>m = 3</code> rows and <code>n = 7</code> columns. The red walk is one of 28. The robot has no map, no hurry, and a boss who wants to know about every single one.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about whole walks. Think about one move, and trust <code>f</code> with the rest.</p>
+<div class="widget wide make" data-widget="make-grid-formula"></div>
+<p>These three questions are the whole idea: What are the possibilities? How do their answers come together? When do we stop? Ask them about other problems too. They don’t solve every one, but they are a good way to start.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>This grid is smaller, 3 by 4. Here you see your formula at work: the questions go out until a stop answers, and then the numbers come back. This animation asks down before right. Does the order change the answer?</p>
+<div class="widget wide work" data-widget="formula" data-formula="unique-paths"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the formula. Now turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="unique-paths">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with the formula that you made. It can’t run to the end yet, because it has no stops. So Run answers the two smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>What are the possibilities from row <code>i</code>, column <code>j</code>? Each one is a call of <code>f</code>, with the new place. <code>m</code> and <code>n</code> stay the same.</p></div>
+<div class="hint"><pre><code>return f(m, n, i, j + 1) + f(m, n, i + 1, j);</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write both stops at the top of <code>f</code>, before the formula. Then the program prints <code>Unique Paths: 28</code>.</p>
+<div class="hint"><p>The rows go from <code>0</code> to <code>m - 1</code>, the columns from <code>0</code> to <code>n - 1</code>. When is <code>i</code> or <code>j</code> too big? And where exactly is the goal?</p></div>
+<div class="hint"><pre><code>if (i &gt;= m || j &gt;= n) return 0;
+if (i == m - 1 &amp;&amp; j == n - 1) return 1;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: remember the answers</h3>
+<p>Right then down, or down then right: both end on the same cell, and <code>f</code> counts its walks again. A grid of 17 by 18 has only 306 cells, but your program makes more than 6 billion calls for it. Keep the answer of every cell in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which numbers does an answer depend on? <code>m</code> and <code>n</code> never change. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>Fill every row with -1, for “not solved yet”. No cell can have -1 walks. Give the memo to every call, read it after the stops, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int uniquePaths(int m, int n) {
+    int[][] dp = new int[m][n];
+    for (int[] row : dp) Arrays.fill(row, -1);
+    return f(m, n, 0, 0, dp);
+}
+
+public int f(int m, int n, int i, int j, int[][] dp) {
+    if (i &gt;= m || j &gt;= n) return 0;
+    if (i == m - 1 &amp;&amp; j == n - 1) return 1;
+    if (dp[i][j] != -1) return dp[i][j];
+    return dp[i][j] = f(m, n, i, j + 1, dp) + f(m, n, i + 1, j, dp);
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Give every cell a price, and ask for the cheapest walk instead of the number of walks. The grid and the two moves stay the same. That is <a href="minimum-path-sum.html">Minimum Path Sum</a>. What must the stops return now?</p>
+</section>
+</main>

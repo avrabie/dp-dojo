@@ -151,7 +151,7 @@ public final class Formulas {
                     return f(m, n, i + 1, j) + f(m, n, i, j + 1);
                 }
                 """,
-                p(62, "Unique Paths", "unique-paths", "Exactly this formula"),
+                lesson("62", "Unique Paths", "unique-paths", "Exactly this formula", "unique-paths"),
                 p(63, "Unique Paths II", "unique-paths-ii", "A blocked cell is one more stop: 0"));
 
         int[] coins = {1, 2, 3};

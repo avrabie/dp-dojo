@@ -55,6 +55,10 @@ Then open http://localhost:8000. You can also open `dist/index.html` as a file. 
 
 ## Add a lesson
 
+The short way: in Claude Code, type `/lesson UniquePaths` with the class name of a solution in `dojo/`. The skill is in `.claude/skills/lesson/`. It writes the lesson as a `Recipe`, which needs one Java file and one page. `RecipeTest` checks every recipe.
+
+By hand, for a lesson with its own pictures:
+
 1. Write the solution in `levels/`, and call `record(...)` wherever something interesting happens.
 2. Copy a file in `src/pages/problems/` and name it after the problem. Give each line of the code listing a `data-line` name. `record` uses the same names.
 3. Fill in the lines at the top of the file:
