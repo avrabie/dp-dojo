@@ -1,11 +1,11 @@
 package ai.almostworking.dpsite.levels;
 
-/** The Maximal Square lesson. */
+/** The second Maximal Square lesson: ask the neighbours. The first one is MaximalSquareGrowRecipe. */
 final class MaximalSquareRecipe {
     private static final String[] ROWS = {"10100", "10111", "11111", "10010"};
     private static final String GRID = grid(ROWS);
 
-    static final Recipe LESSON = new Recipe("maximal-square", "Maximal Square", 4, """
+    static final Recipe LESSON = new Recipe("maximal-square", "Maximal Square, faster", 4, """
             import java.util.*;
 
             class Solution {
@@ -25,22 +25,32 @@ final class MaximalSquareRecipe {
             done2 todo3|        // TODO step 3: create the memo, and give it to f
             done3|        int[][] dp = new int[matrix.length][matrix[0].length];
             done3|        for (int[] arr : dp) Arrays.fill(arr, -1);
-            done2|        int maxSize = 0;
-            done2|        for (int i = 0; i < matrix.length; i++) {
-            done2|            for (int j = 0; j < matrix[0].length; j++) {
-            done2 todo3|                maxSize = Math.max(maxSize, f(matrix, i, j));
-            done3|                maxSize = Math.max(maxSize, f(matrix, i, j, dp));
-            done2|            }
-            done2|        }
-            done2|        return maxSize * maxSize;
+            done3|        f(matrix, 0, 0, dp);
+            done3|        int size = maxSize(dp);
+            done3|        return size * size;
+            done2 todo3|        int size = 0;
+            done2 todo3|        for (int i = 0; i < matrix.length; i++) {
+            done2 todo3|            for (int j = 0; j < matrix[0].length; j++) {
+            done2 todo3|                size = Math.max(size, f(matrix, i, j));
+            done2 todo3|            }
+            done2 todo3|        }
+            done2 todo3|        return size * size;
                 }
 
+            done3|    private int maxSize(int[][] dp) {
+            done3|        int max = 0;
+            done3|        for (int[] arr : dp) {
+            done3|            for (int val : arr) max = Math.max(max, val);
+            done3|        }
+            done3|        return max;
+            done3|    }
+            done3|
                 // The side of the biggest square whose top left corner is row i, column j
             todo3|    public int f(char[][] matrix, int i, int j) {
             done3|    public int f(char[][] matrix, int i, int j, int[][] dp) {
             todo1|        // TODO step 1: when do we stop?
             done1|        if (i >= matrix.length || j >= matrix[0].length) return 0;
-            done1|        if (matrix[i][j] == '0') return 0;
+            done1 todo3|        if (matrix[i][j] == '0') return 0;
             done3|        if (dp[i][j] != -1) return dp[i][j];
             todo0|        // TODO step 0: your formula
             todo0|        return -1;   // for now
@@ -52,6 +62,7 @@ final class MaximalSquareRecipe {
             done3|        int down = f(matrix, i + 1, j, dp);
             done3|        int right = f(matrix, i, j + 1, dp);
             done3|        int diagonal = f(matrix, i + 1, j + 1, dp);
+            done3|        if (matrix[i][j] == '0') return dp[i][j] = 0;
             done3|        return dp[i][j] = 1 + Math.min(down, Math.min(right, diagonal));
                 }
             }
@@ -102,7 +113,7 @@ final class MaximalSquareRecipe {
             .before(1, "`f` asks the right three cells, and the smallest one decides. But it never stops asking.")
             .before(2, "`f` is right for every corner. But the program asks only the first one.")
             .before(3, "You find the biggest square.")
-            .memo("new int[4][5]", "f(" + GRID + ", 0, 2)")
+            .memo("new int[4][5]", "f(" + GRID + ", 0, 0)")
             .large("maximalSquare(java.util.Collections.nCopies(300, \"1\".repeat(300)).stream().map(String::toCharArray).toArray(char[][]::new))", 90000, "a grid of 300 by 300 full of 1s", "")
             .mistake(1, "if (i >= matrix.length || j >= matrix[0].length) return 0;\n        if (matrix[i][j] == '0') return 0;",
                     "if (matrix[i][j] == '0') return 0;\n        if (i >= matrix.length || j >= matrix[0].length) return 0;",
@@ -115,7 +126,18 @@ final class MaximalSquareRecipe {
             .mistake(0, "return 1 + Math.min(", "return Math.min(", "returnMath\\.min", "You forgot your own cell. It is a 1, so it makes the side one bigger.")
             .mistake(0, "int diagonal = f(matrix, i + 1, j + 1);\n        // TODO step 3: remember the answer\n        return 1 + Math.min(down, Math.min(right, diagonal));", "return 1 + Math.min(down, right);",
                     "^(?!.*i\\+1,j\\+1)", "You ask only two cells. The last corner of your square can still be a 0, and neither of them sees it. Who does?")
-            .mistake(2, "return maxSize * maxSize;", "return maxSize;", "^(?!.*\\w\\*\\w)(?!.*Math\\.pow).*for\\(", "You return the side of the square. The problem asks for its area.");
+            .mistake(2, "return size * size;", "return size;", "^(?!.*\\w\\*\\w)(?!.*Math\\.pow).*for\\(", "You return the side of the square. The problem asks for its area.")
+            .mistake(3, """
+                            int down = f(matrix, i + 1, j, dp);
+                            int right = f(matrix, i, j + 1, dp);
+                            int diagonal = f(matrix, i + 1, j + 1, dp);
+                            if (matrix[i][j] == '0') return dp[i][j] = 0;
+                    """, """
+                            if (matrix[i][j] == '0') return dp[i][j] = 0;
+                            int down = f(matrix, i + 1, j, dp);
+                            int right = f(matrix, i, j + 1, dp);
+                            int diagonal = f(matrix, i + 1, j + 1, dp);
+                    """, "^(?!.*,f\\(matrix,i,j)(?=.*=='0'\\)\\{?return.*\\(matrix,i\\+1)", "A 0 answers at once and asks nobody. So the cells behind it may never be asked, and your memo has holes. Let a 0 ask its neighbours too, before it answers.");
 
     /** The student's formula for every cell, with their answers on a 0 and outside the grid. */
     private static int[][] fill(int[] stops) {

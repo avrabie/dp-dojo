@@ -188,7 +188,7 @@ public final class Recipe implements CodeLesson {
             body.append("        ").append(type).append(" memo = memo();\n")
                     .append(RunMarks.attempt("\"@memo \" + new Solution()." + asked(whole, flat, "memo") + " + \" \" + java.util.Arrays.deepToString(new Object[] {memo})", "@memoerror "));
         }
-        if (triesMemo(flat)) for (int k = 0; k < larges.size(); k++) body.append(attempt("large " + k, larges.get(k).call));
+        if (triesMemo(flat)) for (int k = 0; k < larges.size(); k++) body.append(quietAttempt("large " + k, larges.get(k).call));
         String main = flat.contains("voidmain()") ? "main()" : flat.contains("voidmain(") ? "main(args)" : null;
         return "public class Run {\n    public static void main(String[] args) {\n" + body
                 + (main == null ? "" : "        System.out.println(\"@main\");\n"
@@ -199,6 +199,17 @@ public final class Recipe implements CodeLesson {
 
     private static String attempt(String mark, String call) {
         return RunMarks.attempt("\"@" + mark + " \" + new Solution()." + call, "@error " + mark + " ");
+    }
+
+    /** Like attempt, but the student's own printing is thrown away. Who prints the memo would print far too much for a large example. */
+    private static String quietAttempt(String mark, String call) {
+        return "        {\n            java.io.PrintStream screen = System.out;\n            String said;\n"
+                + "            System.setOut(new java.io.PrintStream(new java.io.OutputStream() {\n"
+                + "                @Override public void write(int b) { }\n"
+                + "                @Override public void write(byte[] b, int from, int count) { }\n            }));\n"
+                + "            try {\n                said = \"@" + mark + " \" + new Solution()." + call + ";\n"
+                + "            } catch (RuntimeException e) {\n                said = \"@error " + mark + " \" + e;\n            }\n"
+                + "            System.setOut(screen);\n            System.out.println(said);\n        }\n";
     }
 
     /** A Solution whose f answers only the first call itself. The calls inside it get the known answers. */

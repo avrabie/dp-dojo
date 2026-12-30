@@ -104,6 +104,15 @@ class RecipeTest {
         assertEquals(lesson.steps(), r.step(), said(r));
     }
 
+    /** A student may print the memo. For the large example that would be too much, so there nobody sees it. */
+    @Test
+    void printingTheMemoIsFine() throws Exception {
+        Recipe lesson = Lessons.get("maximal-square");
+        String loud = change(lesson.solvedUpTo(lesson.steps()), "        int size = maxSize(dp);", "        for (int[] row : dp) System.out.println(Arrays.toString(row));\n        int size = maxSize(dp);");
+        assertEquals(lesson.steps(), Programs.run(lesson, loud, dir).step());
+        assertTrue(lesson.runner(loud).contains("setOut"));
+    }
+
     /** Without the memo, the large example must be too slow, or nobody notices a memo that doesn't help. */
     @ParameterizedTest @MethodSource("lessons")
     void theLargeExampleNeedsTheMemo(Recipe lesson) throws Exception {

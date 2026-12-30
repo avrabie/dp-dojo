@@ -1,0 +1,101 @@
+---
+title: Maximal Square
+level: 2
+order: 102
+leetcode: 221
+summary: A grid of 0s and 1s. Let a square grow from every cell, and keep the biggest.
+picture: 1 0 2* 2 1
+---
+<p class="lead">You get a grid of 0s and 1s. Find the biggest square that holds only 1s. What is its area?</p>
+<main>
+<section id="idea">
+<h2>Find the biggest square</h2>
+<div class="prices" role="img" aria-label="A grid of 4 rows and 5 columns with 0s and 1s. A square of side 2 is marked, on rows 1 and 2, columns 2 and 3.">
+<p class="row"><i>1</i><i>0</i><i>1</i><i>0</i><i>0</i></p>
+<p class="row"><i>1</i><i>0</i><b>1</b><b>1</b><i>1</i></p>
+<p class="row"><i>1</i><i>1</i><b>1</b><b>1</b><i>1</i></p>
+<p class="row"><i>1</i><i>0</i><i>0</i><i>1</i><i>0</i></p>
+</div>
+<p>The biggest square has side 2, so its area is 4. There is a second one, one column to the right. Rows and columns count from 0, so the red square starts on row 1, column 2.</p>
+</section>
+
+<section id="grow">
+<h2>Let a square grow</h2>
+<p>Start with one cell, the top left corner of a square. Is side 1 all 1s? Then try side 2, then side 3. Every new side adds only one new column and one new row, so look only at those. Stop when you meet a 0, or when the square sticks out of the grid. The last side that fitted is the answer for this corner.</p>
+<p>We call this <code>findMaxSize</code>. For the red corner it says 2, because side 3 has a 0 in it. For a cell with a 0 it says 0.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Now you can measure one corner. But the biggest square can start anywhere. Don’t walk through the whole grid in your head. Measure your own cell, and trust <code>f</code> with the rest.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="maximal-square-grow"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the idea. Now turn it into Java. First the growing square, then the formula. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="maximal-square-grow">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: let the square grow</h3>
+<p>Write <code>findMaxSize</code>. It asks one question: does a square with this <code>size</code> fit? If it does, ask the same question for the next size. Run tries it on a few corners, before you write anything else.</p>
+<p>Be careful at the edge of the grid. A square may touch it, but not cross it.</p>
+<div class="hint"><p>There are three reasons to stop: the square sticks out of the grid, there is a 0 in the new column, or there is a 0 in the new row. What do you return in all three cases?</p></div>
+<div class="hint"><p>A square with side <code>size</code> uses the rows from <code>i</code> to <code>i + size - 1</code>. So the new row is <code>i + size - 1</code>, and the new column is <code>j + size - 1</code>.</p></div>
+<div class="hint"><pre><code>if (i + size &gt; matrix.length || j + size &gt; matrix[0].length) return size - 1;
+for (int a = i; a &lt; i + size; a++) {
+    if (matrix[a][j + size - 1] == '0') return size - 1;
+}
+for (int b = j; b &lt; j + size; b++) {
+    if (matrix[i + size - 1][b] == '0') return size - 1;
+}
+return findMaxSize(matrix, i, j, size + 1);</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: the formula</h3>
+<p>Go to <code>f</code> and replace <code>return -1</code> with the formula that you made. It has no stop yet, so Run answers the two smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Get three numbers, and give each one a name: your own <code>size</code>, <code>down</code> and <code>right</code>. Your own square starts to grow with side 1.</p></div>
+<div class="hint"><p><code>Math.max</code> takes only two numbers. How do you get the largest of three? Use it twice, one inside the other.</p></div>
+<div class="hint"><pre><code>int size = findMaxSize(matrix, i, j, 1);
+int down = f(matrix, i + 1, j);
+int right = f(matrix, i, j + 1);
+return Math.max(size, Math.max(down, right));</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: when do we stop?</h3>
+<p>Write the stop at the top of <code>f</code>, before the formula. There is only one. Then the program prints <code>Maximal Square: 4</code>.</p>
+<p>Look at the last line of <code>maximalSquare</code>. Why does it multiply? <code>f</code> gives a side, and the problem asks for an area.</p>
+<div class="hint"><p>Where can no square start? <code>matrix.length</code> is the number of rows, and <code>matrix[0].length</code> is the number of columns. Both count from 0.</p></div>
+<div class="hint"><pre><code>if (i &gt;= matrix.length || j &gt;= matrix[0].length) return 0;</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>Down then right, or right then down: both end on the same cell, and <code>f</code> searches from there again. A grid of 16 by 16 has only 256 cells, but your program makes more than a billion calls for it. Keep the answer of every cell in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which numbers does an answer of <code>f</code> depend on? The <code>matrix</code> never changes. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>Fill every row with -1, for “not solved yet”. A 0 can’t mean that, because 0 is a real answer here. Give the memo to every call of <code>f</code>, read it after the stop, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int maximalSquare(char[][] matrix) {
+    int[][] dp = new int[matrix.length][matrix[0].length];
+    for (int[] arr : dp) Arrays.fill(arr, -1);
+    int maxSize = f(matrix, 0, 0, dp);
+    return maxSize * maxSize;
+}
+
+public int f(char[][] matrix, int i, int j, int[][] dp) {
+    if (i &gt;= matrix.length || j &gt;= matrix[0].length) return 0;
+    if (dp[i][j] != -1) return dp[i][j];
+    int size = findMaxSize(matrix, i, j, 1);
+    int down = f(matrix, i + 1, j, dp);
+    int right = f(matrix, i, j + 1, dp);
+    return dp[i][j] = Math.max(size, Math.max(down, right));
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>And a huge grid?</h2>
+<p>Take 300 rows and 300 columns, all 1s. The memo helps <code>f</code>, but every cell still grows its own square from side 1. Together they read about 1.4 billion cells, and LeetCode says “Time Limit Exceeded”. The cell next to you has just measured nearly the same square. What could it tell you? That is <a href="maximal-square.html">Maximal Square, faster</a>.</p>
+</section>
+</main>

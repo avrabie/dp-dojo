@@ -197,7 +197,7 @@ return dp[0][0];
 | --- | --- |
 | [62 Unique Paths](https://leetcode.com/problems/unique-paths/) | Counting, so min becomes +: `f(i, j) = f(i+1, j) + f(i, j+1)` |
 | [63 Unique Paths II](https://leetcode.com/problems/unique-paths-ii/) | A blocked cell gets 0 |
-| [221 Maximal Square](https://leetcode.com/problems/maximal-square/) | Also read the diagonal: `1 + min(down, right, diagonal)` |
+| [221 Maximal Square](https://leetcode.com/problems/maximal-square/) | Let a square grow from every cell. Faster: also read the diagonal, `1 + min(down, right, diagonal)` |
 | [174 Dungeon Game](https://leetcode.com/problems/dungeon-game/) | The health you need depends on what comes later, so only looking forward works |
 
 ## Level 3: 0/1 knapsack

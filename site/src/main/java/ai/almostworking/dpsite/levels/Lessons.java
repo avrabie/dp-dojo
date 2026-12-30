@@ -7,6 +7,7 @@ public final class Lessons {
     public static final List<Recipe> ALL = List.of(
             UniquePathsRecipe.LESSON,
             UniquePathsIIRecipe.LESSON,
+            MaximalSquareGrowRecipe.LESSON,
             MaximalSquareRecipe.LESSON
     );
 

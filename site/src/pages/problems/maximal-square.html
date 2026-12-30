@@ -1,12 +1,12 @@
 ---
-title: Maximal Square
+title: Maximal Square, faster
 level: 2
-order: 102
+order: 103
 leetcode: 221
-summary: A grid of 0s and 1s. How big is the biggest square with only 1s?
+summary: Don’t measure your square. Ask three neighbours how big theirs are.
 picture: 1 0 2* 2 1
 ---
-<p class="lead">You get a grid of 0s and 1s. Find the biggest square that holds only 1s. What is its area?</p>
+<p class="lead">You get a grid of 0s and 1s. Find the biggest square that holds only 1s. What is its area? This is <a href="maximal-square-grow.html">Maximal Square</a> again, but now for huge grids.</p>
 <main>
 <section id="idea">
 <h2>Find the biggest square</h2>
@@ -20,9 +20,9 @@ picture: 1 0 2* 2 1
 </section>
 
 <section id="slow">
-<h2>The hard-working way</h2>
-<p>Stand on a cell and let a square grow: side 1, side 2, side 3, until it meets a 0 or the end of the grid. Then walk to the next cell and start again with side 1. This gives the right answer. It passed nearly all the tests on LeetCode. Then came a huge grid full of 1s.</p>
-<p>With 300 rows and 300 columns, this way reads about 1.4 billion cells, even if you look only at the new edge each time. The grid has 90,000. Every cell does the whole work again, right next to a neighbour who has just done it. What if you ask the neighbours?</p>
+<h2>Don’t measure, ask</h2>
+<p>In the first lesson, every cell let its own square grow, from side 1. With 300 rows and 300 columns full of 1s, that reads about 1.4 billion cells. The grid has only 90,000. Every cell does the whole work again, right next to a neighbour who has just done it.</p>
+<p>So don’t measure anything. Suppose every neighbour already knows how big its own square is. That is enough to know yours.</p>
 </section>
 
 <section id="formula">
@@ -62,38 +62,44 @@ if (matrix[i][j] == '0') return 0;</code></pre></div>
 <p>Does it print 2? Then read the question again. What does the problem ask for?</p>
 <div class="hint"><p>Use one loop over the rows, and inside it one loop over the columns. Before the loops, the biggest side so far is 0.</p></div>
 <div class="hint"><p><code>f</code> gives you a side. The problem asks for an area.</p></div>
-<div class="hint"><pre><code>int maxSize = 0;
+<div class="hint"><pre><code>int size = 0;
 for (int i = 0; i &lt; matrix.length; i++) {
     for (int j = 0; j &lt; matrix[0].length; j++) {
-        maxSize = Math.max(maxSize, f(matrix, i, j));
+        size = Math.max(size, f(matrix, i, j));
     }
 }
-return maxSize * maxSize;</code></pre></div>
+return size * size;</code></pre></div>
 </div>
 <div data-step="3">
 <h3>Step 3: remember the answers</h3>
-<p>Many cells ask the same neighbour, and it works out its answer again every time. A grid of 12 by 12 full of 1s has only 144 cells, but your program makes more than a billion calls for it. Keep the answer of every cell in a memo, <code>dp</code>. Then try the huge grid again.</p>
-<div class="hint"><p>Which numbers does an answer depend on? The <code>matrix</code> never changes. So how many indexes does the memo need?</p></div>
-<div class="hint"><p>Create the memo once, before the loops, so that all corners share it. Fill every row with -1, for “not solved yet”. No square has side -1. Give the memo to every call, read it after the stops, and store the answer before you return it.</p></div>
+<p>Many cells ask the same neighbour, and it works out its answer again every time. A grid of 12 by 12 full of 1s has only 144 cells, but your program makes more than a billion calls for it. Keep the answer of every cell in a memo, <code>dp</code>.</p>
+<p>Now something nice happens. When <code>dp</code> is full, it is a map: every cell says how big its square is. So can you fill it with a single call, and then just look for the biggest number?</p>
+<div class="hint"><p>Which numbers does an answer depend on? The <code>matrix</code> never changes. So how many indexes does the memo need? Fill it with -1, for “not solved yet”. No square has side -1.</p></div>
+<div class="hint"><p>One call from the first cell reaches the whole grid only if every cell asks its neighbours. But a 0 answers at once and asks nobody, so the cells behind it stay -1. When should a 0 give its answer?</p></div>
+<div class="hint"><p>Let every cell ask first, also a 0. Only then look at what stands there. A 0 still answers 0, but now its neighbours are in the memo. A small method, <code>maxSize</code>, finds the biggest number. Do you want to see the map? Print <code>dp</code>.</p></div>
 <div class="hint"><pre><code>public int maximalSquare(char[][] matrix) {
     int[][] dp = new int[matrix.length][matrix[0].length];
     for (int[] arr : dp) Arrays.fill(arr, -1);
-    int maxSize = 0;
-    for (int i = 0; i &lt; matrix.length; i++) {
-        for (int j = 0; j &lt; matrix[0].length; j++) {
-            maxSize = Math.max(maxSize, f(matrix, i, j, dp));
-        }
+    f(matrix, 0, 0, dp);
+    int size = maxSize(dp);
+    return size * size;
+}
+
+private int maxSize(int[][] dp) {
+    int max = 0;
+    for (int[] arr : dp) {
+        for (int val : arr) max = Math.max(max, val);
     }
-    return maxSize * maxSize;
+    return max;
 }
 
 public int f(char[][] matrix, int i, int j, int[][] dp) {
     if (i &gt;= matrix.length || j &gt;= matrix[0].length) return 0;
-    if (matrix[i][j] == '0') return 0;
     if (dp[i][j] != -1) return dp[i][j];
     int down = f(matrix, i + 1, j, dp);
     int right = f(matrix, i, j + 1, dp);
     int diagonal = f(matrix, i + 1, j + 1, dp);
+    if (matrix[i][j] == '0') return dp[i][j] = 0;
     return dp[i][j] = 1 + Math.min(down, Math.min(right, diagonal));
 }</code></pre></div>
 </div>
