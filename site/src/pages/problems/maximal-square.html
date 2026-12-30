@@ -1,0 +1,109 @@
+---
+title: Maximal Square
+level: 2
+order: 102
+leetcode: 221
+summary: A grid of 0s and 1s. How big is the biggest square with only 1s?
+picture: 1 0 2* 2 1
+---
+<p class="lead">You get a grid of 0s and 1s. Find the biggest square that holds only 1s. What is its area?</p>
+<main>
+<section id="idea">
+<h2>Find the biggest square</h2>
+<div class="prices" role="img" aria-label="A grid of 4 rows and 5 columns with 0s and 1s. A square of side 2 is marked, on rows 1 and 2, columns 2 and 3.">
+<p class="row"><i>1</i><i>0</i><i>1</i><i>0</i><i>0</i></p>
+<p class="row"><i>1</i><i>0</i><b>1</b><b>1</b><i>1</i></p>
+<p class="row"><i>1</i><i>1</i><b>1</b><b>1</b><i>1</i></p>
+<p class="row"><i>1</i><i>0</i><i>0</i><i>1</i><i>0</i></p>
+</div>
+<p>The biggest square has side 2, so its area is 4. There is a second one, one column to the right. Rows and columns count from 0, so the red square starts on row 1, column 2.</p>
+</section>
+
+<section id="slow">
+<h2>The hard-working way</h2>
+<p>Stand on a cell and let a square grow: side 1, side 2, side 3, until it meets a 0 or the end of the grid. Then walk to the next cell and start again with side 1. This gives the right answer. It passed nearly all the tests on LeetCode. Then came a huge grid full of 1s.</p>
+<p>With 300 rows and 300 columns, this way reads about 1.4 billion cells, even if you look only at the new edge each time. The grid has 90,000. Every cell does the whole work again, right next to a neighbour who has just done it. What if you ask the neighbours?</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about the whole square. Think about one cell, its top left corner, and trust <code>f</code> with the rest.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="maximal-square"></div>
+<p>In <a href="unique-paths.html">Unique Paths</a> the robot had a choice: this way or that way. Here you don’t choose. You need all three squares at once, and that is why one small square is enough to hold you back.</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the formula. Now turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="maximal-square">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with the formula that you made. For now, believe that you stand on a 1. It can’t run to the end yet, because it has no stops. So Run answers the three smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Ask the three cells first, and give each answer a name: <code>down</code>, <code>right</code>, <code>diagonal</code>. Each one is a call of <code>f</code> with the new place. The <code>matrix</code> stays the same.</p></div>
+<div class="hint"><p><code>Math.min</code> takes only two numbers. How do you get the smallest of three? Use it twice, one inside the other.</p></div>
+<div class="hint"><pre><code>int down = f(matrix, i + 1, j);
+int right = f(matrix, i, j + 1);
+int diagonal = f(matrix, i + 1, j + 1);
+return 1 + Math.min(down, Math.min(right, diagonal));</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write both stops at the top of <code>f</code>, before the formula: outside the grid, and on a 0. Which one must come first?</p>
+<p>Two traps wait here. The grid can have more columns than rows. And it holds characters, not numbers.</p>
+<div class="hint"><p><code>matrix.length</code> is the number of rows, and <code>matrix[0].length</code> is the number of columns. Both count from 0. So is a place that is equal to the length still inside?</p></div>
+<div class="hint"><p>You can only read a cell that exists. So first look at the place, then at what stands there. A character is written with quotes: <code>'0'</code>.</p></div>
+<div class="hint"><pre><code>if (i &gt;= matrix.length || j &gt;= matrix[0].length) return 0;
+if (matrix[i][j] == '0') return 0;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: ask every corner</h3>
+<p><code>f</code> knows only the squares that start in one cell. But the biggest square can start anywhere. So <code>maximalSquare</code> must ask every cell and keep the biggest answer. Then the program prints <code>Maximal Square: 4</code>.</p>
+<p>Does it print 2? Then read the question again. What does the problem ask for?</p>
+<div class="hint"><p>Use one loop over the rows, and inside it one loop over the columns. Before the loops, the biggest side so far is 0.</p></div>
+<div class="hint"><p><code>f</code> gives you a side. The problem asks for an area.</p></div>
+<div class="hint"><pre><code>int maxSize = 0;
+for (int i = 0; i &lt; matrix.length; i++) {
+    for (int j = 0; j &lt; matrix[0].length; j++) {
+        maxSize = Math.max(maxSize, f(matrix, i, j));
+    }
+}
+return maxSize * maxSize;</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>Many cells ask the same neighbour, and it works out its answer again every time. A grid of 12 by 12 full of 1s has only 144 cells, but your program makes more than a billion calls for it. Keep the answer of every cell in a memo, <code>dp</code>. Then try the huge grid again.</p>
+<div class="hint"><p>Which numbers does an answer depend on? The <code>matrix</code> never changes. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>Create the memo once, before the loops, so that all corners share it. Fill every row with -1, for “not solved yet”. No square has side -1. Give the memo to every call, read it after the stops, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int maximalSquare(char[][] matrix) {
+    int[][] dp = new int[matrix.length][matrix[0].length];
+    for (int[] arr : dp) Arrays.fill(arr, -1);
+    int maxSize = 0;
+    for (int i = 0; i &lt; matrix.length; i++) {
+        for (int j = 0; j &lt; matrix[0].length; j++) {
+            maxSize = Math.max(maxSize, f(matrix, i, j, dp));
+        }
+    }
+    return maxSize * maxSize;
+}
+
+public int f(char[][] matrix, int i, int j, int[][] dp) {
+    if (i &gt;= matrix.length || j &gt;= matrix[0].length) return 0;
+    if (matrix[i][j] == '0') return 0;
+    if (dp[i][j] != -1) return dp[i][j];
+    int down = f(matrix, i + 1, j, dp);
+    int right = f(matrix, i, j + 1, dp);
+    int diagonal = f(matrix, i + 1, j + 1, dp);
+    return dp[i][j] = 1 + Math.min(down, Math.min(right, diagonal));
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Now count all the squares of 1s, of every size, not only the biggest. That is <a href="https://leetcode.com/problems/count-square-submatrices-with-all-ones/">Count Square Submatrices with All Ones</a>. <code>f</code> stays exactly the same. If <code>f</code> says 3 for a cell, how many squares start there? And what must you do with all these numbers?</p>
+</section>
+</main>

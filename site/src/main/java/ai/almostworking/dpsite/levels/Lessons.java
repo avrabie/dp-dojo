@@ -6,7 +6,8 @@ import java.util.List;
 public final class Lessons {
     public static final List<Recipe> ALL = List.of(
             UniquePathsRecipe.LESSON,
-            UniquePathsIIRecipe.LESSON
+            UniquePathsIIRecipe.LESSON,
+            MaximalSquareRecipe.LESSON
     );
 
     private Lessons() { }

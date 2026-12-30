@@ -31,6 +31,7 @@ public final class FormulaMaker {
     public int row;
     public int column;
     public String here;
+    private Integer first;
     private String state;
     private String question;
     private String allFound;
@@ -72,6 +73,15 @@ public final class FormulaMaker {
         this.question = question;
         return this;
     }
+
+    /** What the first place of the board says in the end, when that isn't the answer of the whole problem. */
+    public FormulaMaker first(int answer) {
+        first = answer;
+        return this;
+    }
+
+    /** What the first place must say in the end, or null when it is the answer of the whole problem. */
+    Integer first() { return first; }
 
     public FormulaMaker possibility(int row, int column, String mark, int known, String term, String reply) {
         possibilities.add(new Possibility(row, column, mark, known, term, reply));

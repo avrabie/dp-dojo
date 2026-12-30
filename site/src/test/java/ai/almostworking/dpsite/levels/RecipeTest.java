@@ -177,7 +177,7 @@ class RecipeTest {
         everyStop(f, 0, new int[f.stops.size()]);
         f.restart();
         while (f.stage() != FormulaMaker.Stage.DONE) f.showNext();
-        assertEquals(lesson.answer(), "" + f.fill()[0][0], "the first place of the board");
+        assertEquals(f.first() == null ? lesson.answer() : "" + f.first(), "" + f.fill()[0][0], "the first place of the board");
         for (FormulaMaker.Possibility p : f.possibilities) assertEquals(p.known(), f.fill()[p.row()][p.column()], "known answer of " + p.term());
         assertFalse(f.formula().contains("?") || f.question().isBlank());
         f.restart();
