@@ -270,10 +270,10 @@ public final class Reels {
         return r;
     }
 
-    /** Level 5. length[i] is the longest chain that ends at i. */
+    /** Level 5. length[i] is the longest chain that starts at i. */
     static Reel increasing(int[] a) {
         int n = a.length;
-        Reel r = new Reel(440, 250, "Bars of different heights. Each bar looks back at every shorter bar and continues the longest chain.");
+        Reel r = new Reel(440, 250, "Bars of different heights. Each bar looks ahead at every taller bar and joins the longest chain.");
         int[] bar = new int[n];
         int[] cell = new int[n];
         for (int i = 0; i < n; i++) {
@@ -285,36 +285,36 @@ public final class Reels {
         r.frame(1200, "Find the longest chain that keeps growing. You may leave bars out.");
 
         int[] length = new int[n];
-        int[] parent = new int[n];
-        int end = 0;
-        for (int i = 0; i < n; i++) {
+        int[] next = new int[n];
+        int start = n - 1;
+        for (int i = n - 1; i >= 0; i--) {
             length[i] = 1;
-            parent[i] = -1;
+            next[i] = -1;
             List<Integer> read = new ArrayList<>();
-            for (int j = 0; j < i; j++) {
-                if (a[j] >= a[i]) continue;
+            for (int j = i + 1; j < n; j++) {
+                if (a[j] <= a[i]) continue;
                 read.add(cell[j]);
                 read.add(bar[j]);
                 if (length[j] + 1 > length[i]) {
                     length[i] = length[j] + 1;
-                    parent[i] = j;
+                    next[i] = j;
                 }
             }
-            if (length[i] > length[end]) end = i;
+            if (length[i] > length[start]) start = i;
             r.only("now", cell[i], bar[i]);
             r.only("read", read.stream().mapToInt(x -> x).toArray());
-            showArrow(r, arrow, parent[i] >= 0, 43 + parent[i] * 59, 180 - 22 - a[Math.max(0, parent[i])] * 16, 43 + i * 59, 180 - 22 - a[i] * 16, 12);
+            showArrow(r, arrow, next[i] >= 0, 43 + next[i] * 59, 180 - 22 - a[Math.max(0, next[i])] * 16, 43 + i * 59, 180 - 22 - a[i] * 16, 12);
             r.write(cell[i], length[i]);
             r.add(cell[i], "done");
-            r.frame(1500, parent[i] < 0 ? "Nothing before " + a[i] + " is shorter, so its chain is 1 long."
-                    : a[i] + " looks back at every shorter bar. The best is " + a[parent[i]] + ", so " + length[parent[i]] + " + 1 = " + length[i] + ".");
+            r.frame(1500, next[i] < 0 ? "Nothing after " + a[i] + " is taller, so its chain is 1 long."
+                    : a[i] + " looks ahead at every taller bar. The best is " + a[next[i]] + ", so " + length[next[i]] + " + 1 = " + length[i] + ".");
         }
         clear(r, arrow);
         List<String> chain = new ArrayList<>();
-        for (int i = end; i >= 0; i = parent[i]) {
+        for (int i = start; i >= 0; i = next[i]) {
             r.add(bar[i], "best");
             r.add(cell[i], "best");
-            chain.add(0, "" + a[i]);
+            chain.add("" + a[i]);
         }
         r.frame(END, "The longest chain is " + list(chain) + ".");
         return r;

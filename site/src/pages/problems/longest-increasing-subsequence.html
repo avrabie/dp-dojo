@@ -1,0 +1,95 @@
+---
+title: Longest Increasing Subsequence
+level: 5
+leetcode: 300
+summary: Send some numbers home, so that the rest only goes up. How many can stay?
+picture: 10 9 2* 5* 3 7* 101* 18
+---
+<p class="lead">Numbers stand in a row. You may send some of them home, but nobody changes places. The ones who stay must get bigger at every step. How many can stay?</p>
+<main>
+<section id="idea">
+<h2>Find the longest chain</h2>
+<div class="prices" role="img" aria-label="The numbers 10, 9, 2, 5, 3, 7, 101, 18. One chain is marked: 2, 5, 7, 101.">
+<p class="row"><i>10</i><i>9</i><b>2</b><b>5</b><i>3</i><b>7</b><b>101</b><i>18</i></p>
+</div>
+<p>The red numbers are a chain: 2, 5, 7, 101. It has 4 numbers, and no chain here is longer. The 10 came first and is very angry about it.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about whole chains. You are one number in the chain. Think only about who comes next, and trust <code>f</code> with the rest.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="longest-increasing-subsequence"></div>
+<p>The same three questions as always: What are the possibilities? How do their answers come together? When do we stop? Only one thing is new. The formula that you made is for the 5. Another number asks other places, sometimes more, sometimes none.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>This row is shorter: 3, 1, 4, 2, 5. The questions go out until a stop answers, and then the numbers come back. Two numbers share the longest chain length. Which ones?</p>
+<div class="widget wide work" data-widget="formula" data-formula="increasing"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Now turn your formula into Java. Write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="longest-increasing-subsequence">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with your formula. You don’t know how many numbers you must ask, so you need a loop. Keep the best length so far in <code>longest</code>. Run answers the smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Let <code>j</code> walk over all the numbers after <code>i</code>. Which of them may you ask?</p></div>
+<div class="hint"><p>When <code>arr[j]</code> comes next, how long is the chain together with you? Is that better than <code>longest</code>?</p></div>
+<div class="hint"><pre><code>for (int j = i + 1; j &lt; arr.length; j++) {
+    if (arr[j] &gt; arr[i]) longest = Math.max(longest, f(arr, j) + 1);
+}
+return longest;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>When no bigger number comes later, the loop asks nobody. So <code>f</code> already stops by itself. But what does it answer then? Look at <code>longest</code> before the loop.</p>
+<div class="hint"><p>The 18 stands alone at the end. How long is the chain that is only 18?</p></div>
+<div class="hint"><pre><code>int longest = 1;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: ask every number</h3>
+<p>The program prints 2, because it asks only the 10. But the longest chain can start anywhere. So <code>longestIncreasingSubsequence</code> must ask every number. Then the program prints <code>Longest Increasing Subsequence: 4</code>.</p>
+<div class="hint"><p>Use one loop over all the numbers. Before the loop, the biggest answer so far is 0.</p></div>
+<div class="hint"><pre><code>int max = 0;
+for (int i = 0; i &lt; arr.length; i++) {
+    max = Math.max(max, f(arr, i));
+}
+return max;</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>The 2 asks the 7. The 5 asks the 7. The 3 asks the 7 too, and every time <code>f</code> starts again. For 40 numbers that only go up, your program makes more than a trillion calls. But there are only 40 different questions. Keep every answer in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which number does an answer depend on? <code>arr</code> never changes. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>A new <code>int[]</code> is full of 0s. Can a chain have length 0? No, so 0 can mean “not solved yet”.</p></div>
+<div class="hint"><p>Create one memo before the loop, for all the starts together. Give it to every call, read it first, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int longestIncreasingSubsequence(int[] arr) {
+    int[] dp = new int[arr.length];
+    int max = 0;
+    for (int i = 0; i &lt; arr.length; i++) {
+        max = Math.max(max, f(arr, i, dp));
+    }
+    return max;
+}
+
+public int f(int[] arr, int i, int[] dp) {
+    if (dp[i] != 0) return dp[i];
+    int longest = 1;
+    for (int j = i + 1; j &lt; arr.length; j++) {
+        if (arr[j] &gt; arr[i]) longest = Math.max(longest, f(arr, j, dp) + 1);
+    }
+    return dp[i] = longest;
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Now the next number doesn’t have to be bigger. It must be divisible by yours. Sort the numbers first, and only one test in your loop changes. That is <a href="largest-divisible-subset.html">Largest Divisible Subset</a>. Which test is it?</p>
+</section>
+</main>

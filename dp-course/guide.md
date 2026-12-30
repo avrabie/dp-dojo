@@ -108,7 +108,7 @@ A memo needs a mark for “not solved yet”. We fill it with -1 when no answer 
 | 2 | Grid | row, column | Two coordinates |
 | 3 | 0/1 knapsack | item, budget left | A resource that runs out |
 | 4 | Unlimited knapsack | budget | Items can repeat, so loop order matters |
-| 5 | Longest increasing subsequence | chain ending at i | Look back at every earlier index |
+| 5 | Longest increasing subsequence | chain starting at i | Look at every later index |
 | 6 | Two sequences | position in a, position in b | Two inputs move at different speeds |
 | 7 | State machine | day, mode | Past decisions limit the next one |
 | 8 | Interval | range i to j | The split point is in the middle |
@@ -321,49 +321,51 @@ For a min or max, either order gives the same answer.
 
 ## Level 5: longest increasing subsequence
 
-**Kernel.** To extend a chain you must know its last value. So for [300 Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/), dp\[i\] is the longest chain that **ends at** i, and it can continue any earlier chain with a smaller last value.
+**Kernel.** To put a number in front of a chain you must know the chain’s first value. So for [300 Longest Increasing Subsequence](https://leetcode.com/problems/longest-increasing-subsequence/), `f(i)` is the longest chain that **starts at** i, and any later number that is bigger can come next: `f(i) = 1 + max(f(j))`.
 
-**Recursion with memo.** The chain can end at any i, so one starting call is not enough. Loop over all i and keep the best.
+**Recursion with memo.** The chain can start at any i, so one starting call is not enough. Loop over all i and keep the best.
 
 ```java
 int lengthOfLIS(int[] a) {
     Integer[] memo = new Integer[a.length];
     int best = 0;
-    for (int i = 0; i < a.length; i++) best = Math.max(best, endingAt(a, i, memo));
+    for (int i = 0; i < a.length; i++) best = Math.max(best, f(a, i, memo));
     return best;
 }
 
-int endingAt(int[] a, int i, Integer[] memo) {
+int f(int[] a, int i, Integer[] memo) {
     if (memo[i] != null) return memo[i];
     int best = 1;                                           // the chain that is just a[i]
-    for (int j = 0; j < i; j++)
-        if (a[j] < a[i]) best = Math.max(best, endingAt(a, j, memo) + 1);
+    for (int j = i + 1; j < a.length; j++)
+        if (a[j] > a[i]) best = Math.max(best, f(a, j, memo) + 1);
     return memo[i] = best;
 }
 ```
 
 All the calls share one memo. Creating a new memo for each i would throw the saved work away.
 
-**Table.**
+**Table.** Fill it from the last number back to the first, so that every later answer is ready.
 
 ```java
-for (int i = 0; i < n; i++) {
+for (int i = n - 1; i >= 0; i--) {
     dp[i] = 1;                                  // the chain that is just a[i]
-    for (int j = 0; j < i; j++)
-        if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
-    best = Math.max(best, dp[i]);               // the answer can end anywhere
+    for (int j = i + 1; j < n; j++)
+        if (a[j] > a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+    best = Math.max(best, dp[i]);               // the answer can start anywhere
 }
 ```
 
-**What got harder than level 4.** You no longer know which earlier cells to read, so you scan all of them, which costs O(n²). The answer is also not in the last cell: for {5, 6, 1} the table is 1, 2, 1. The state “best chain within the first i numbers” fails, because it does not tell you what the chain ends with.
+**Forward, or from the end?** Both work here too. You can also let `f(i)` be the longest chain that ends at i, and look back at every earlier number that is smaller. The lesson for Largest Divisible Subset does it that way.
+
+**What got harder than level 4.** You no longer know which later cells to read, so you scan all of them, which costs O(n²). The answer is also not always in the first cell: for {9, 1, 2} the table is 1, 2, 1. The state “best chain from i on, wherever it starts” fails, because it does not tell you what the chain starts with.
 
 **Variants usually asked**
 
 | Problem | What changes in the kernel |
 | --- | --- |
 | 300 again, in O(n log n) | Keep the smallest possible last value for each chain length, and find the place with binary search |
-| [673 Number of Longest Increasing Subsequence](https://leetcode.com/problems/number-of-longest-increasing-subsequence/) | Carry a second table: how many chains reach that length |
-| [368 Largest Divisible Subset](https://leetcode.com/problems/largest-divisible-subset/) | Sort first, then test `a[i] % a[j] == 0` instead of `a[j] < a[i]`. LeetCode also wants the subset itself, so remember which j you came from |
+| [673 Number of Longest Increasing Subsequence](https://leetcode.com/problems/number-of-longest-increasing-subsequence/) | Carry a second table: how many chains have that length |
+| [368 Largest Divisible Subset](https://leetcode.com/problems/largest-divisible-subset/) | Sort first, then test `a[j] % a[i] == 0` instead of `a[j] > a[i]`. LeetCode also wants the subset itself, so remember which j comes next |
 | [354 Russian Doll Envelopes](https://leetcode.com/problems/russian-doll-envelopes/) | Sort by width up and, on ties, height down. Then run LIS on the heights |
 
 ## Level 6: two sequences
