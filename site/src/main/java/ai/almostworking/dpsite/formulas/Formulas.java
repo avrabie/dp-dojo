@@ -240,6 +240,24 @@ public final class Formulas {
                 p(120, "Triangle", "triangle", "Down, or down and right: f(i+1,j) and f(i+1,j+1)"),
                 p(931, "Minimum Falling Path Sum", "minimum-falling-path-sum", "Three ways down, and you may start anywhere in the first row"));
 
+        add("dungeon-game", "minimum-path-sum", 2, "Dungeon Game", "Stay alive: never need less than 1",
+                "The smallest health you need at the door of room i, j",
+                List.of("f(i,j) = !max( 1 , !min( f(i+1,j) , f(i,j+1) ) −\u00a0a[i][j] )"),
+                "At the princess f = max( 1 , 1 − her room ). Outside the dungeon it is ∞, so min never goes there",
+                "The price becomes health. Suppose you know what you need at the next door. Then subtract what this room gives. A bad room gives −5, and minus −5 means 5 more. A good room can give more than you need, but the need never falls below 1: a knight with 0 health is dead. That is why max is there.",
+                "The rooms give −2 −3 3, then −5 −10 1, then 10 30 −5",
+                dungeon(new int[][] {{-2, -3, 3}, {-5, -10, 1}, {10, 30, -5}}),
+                """
+                int f(int[][] a, int i, int j) {
+                    if (i == a.length - 1 && j == a[0].length - 1)
+                        return Math.max(1, 1 - a[i][j]);
+                    if (i == a.length || j == a[0].length) return 1_000_000;
+                    int next = Math.min(f(a, i + 1, j), f(a, i, j + 1));
+                    return Math.max(1, next - a[i][j]);
+                }
+                """,
+                lesson("174", "Dungeon Game", "dungeon-game", "Exactly this formula", "dungeon-game"));
+
         int[] far = {2, 3, 1, 1, 4};
         add("jump", "cheapest-stairs", 1, "Jump Game II", "The number says how far you may go",
                 "The fewest jumps from place i to the last one",
@@ -520,6 +538,20 @@ public final class Formulas {
                 p(188, "Best Time to Buy and Sell Stock IV", "best-time-to-buy-and-sell-stock-iv", "k is in the input"));
     }
 
+    static Model dungeon(int[][] rooms) {
+        int rows = rooms.length;
+        int columns = rooms[0].length;
+        String[] names = new String[rows];
+        for (int i = 0; i < rows; i++) names[i] = "row " + i;
+        return Model.table(0, names, upTo(columns - 1), (c, m) -> {
+            int i = c / columns;
+            int j = c % columns;
+            if (i == rows - 1 && j == columns - 1) return Math.max(1, 1 - rooms[i][j]);
+            int need = Math.min(i < rows - 1 ? m.f(c + columns) : NEVER, j < columns - 1 ? m.f(c + 1) : NEVER);
+            return Math.max(1, need - rooms[i][j]);
+        });
+    }
+
     private static void anyNext() {
         int[] a = {3, 1, 4, 2, 5};
         add("increasing", START, 5, "Longest Increasing Subsequence", "The next one can be anywhere after i",
@@ -543,6 +575,7 @@ public final class Formulas {
                 }
                 """,
                 lesson("300", "Longest Increasing Subsequence", "longest-increasing-subsequence", "Exactly this formula", "longest-increasing-subsequence"),
+                lesson("673", "Number of Longest Increasing Subsequence", "number-of-longest-increasing-subsequence", "Find every length first. Then count: + instead of max, and only for a j that is one shorter", "number-of-longest-increasing-subsequence"),
                 lesson("368", "Largest Divisible Subset", "largest-divisible-subset", "Sort first. The test becomes a[j] % a[i] == 0", "largest-divisible-subset"),
                 lesson("354", "Russian Doll Envelopes", "russian-doll-envelopes", "Sort by width, then look for a chain of heights", "russian-doll-envelopes"));
 

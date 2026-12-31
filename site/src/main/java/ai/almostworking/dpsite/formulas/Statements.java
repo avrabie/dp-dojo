@@ -79,6 +79,9 @@ public final class Statements {
         add("Minimum Path Sum",
                 "Every cell of a grid has a price. Walk from the top left to the bottom right, only right or down, and pay for every cell you stand on. What is the cheapest walk?",
                 "1 3 1 / 1 5 1 / 4 2 1", "7", "1 + 3 + 1 + 1 + 1");
+        add("Dungeon Game",
+                "A knight walks from the top left room to the princess in the bottom right, only right or down. A negative room takes health, a positive one gives it. At 0 health the knight dies. What is the smallest health to start with?",
+                "−2 −3 3 / −5 −10 1 / 10 30 −5", "7", "right, right, down, down: 7, then 5, 2, 5, 6, 1");
         add("Triangle",
                 "Numbers form a triangle: one in the first row, two in the second, and so on. Go from the top to the last row. Each time you step to one of the two numbers just below. What is the smallest sum?",
                 "2 / 3 4 / 6 5 7 / 4 1 8 3", "11", "2 + 3 + 5 + 1");
@@ -166,6 +169,9 @@ public final class Statements {
         add("Longest Increasing Subsequence",
                 "Cross out as many numbers as you like and keep the order of the rest. How long can the rest be if every number is larger than the one before?",
                 "3, 1, 4, 2, 5", "3", "for example 3, 4, 5");
+        add("Number of Longest Increasing Subsequence",
+                "Cross out numbers and keep the order of the rest, so that every number is larger than the one before. Some of these chains are the longest. How many longest chains are there?",
+                "3, 1, 4, 6, 5, 2, 3", "5", "3 4 6, 3 4 5, 1 4 6, 1 4 5 and 1 2 3");
         add("Largest Divisible Subset",
                 "Pick as many of the different numbers as you can. For any two that you pick, the larger one must be divisible by the smaller one.",
                 "1, 2, 4, 5, 8", "1, 2, 4, 8", "");

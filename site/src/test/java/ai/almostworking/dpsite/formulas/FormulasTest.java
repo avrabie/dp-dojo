@@ -11,9 +11,11 @@ import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ class FormulasTest {
             Map.entry("house-robber", new String[] {"12", "f(new int[] {2, 7, 9, 3, 1}, 0)"}),
             Map.entry("cheapest-stairs", new String[] {"4", "f(new int[] {1, 9, 2, 3, 1}, 0)"}),
             Map.entry("minimum-path-sum", new String[] {"7", "f(new int[][] {{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}, 0, 0)"}),
+            Map.entry("dungeon-game", new String[] {"7", "f(new int[][] {{-2, -3, 3}, {-5, -10, 1}, {10, 30, -5}}, 0, 0)"}),
             Map.entry("jump", new String[] {"2", "f(new int[] {2, 3, 1, 1, 4}, 0)"}),
             Map.entry("knapsack", new String[] {"35", "f(new int[] {1, 3, 4}, new int[] {15, 20, 30}, 0, 4)"}),
             Map.entry("equal-halves", new String[] {"yes", "f(new int[] {1, 3, 2, 2}, 0, 4) ? \"yes\" : \"no\""}),
@@ -67,6 +70,25 @@ class FormulasTest {
             Model m = f.model().solve();
             assertEquals(ANSWERS.get(f.id())[0], m.text(m.answer), f.id());
         }
+    }
+
+    /** Every walk of every small dungeon, with the health that it needs counted from the start. */
+    @Test
+    void theDungeonAsksForJustEnoughHealth() {
+        Random random = new Random(174);
+        for (int round = 0; round < 3000; round++) {
+            int[][] rooms = new int[1 + random.nextInt(4)][1 + random.nextInt(4)];
+            for (int[] row : rooms) for (int j = 0; j < row.length; j++) row[j] = random.nextInt(21) - 10;
+            assertEquals(walk(rooms, 0, 0, 0, 0), Formulas.dungeon(rooms).solve().answer, Arrays.deepToString(rooms));
+        }
+    }
+
+    private static int walk(int[][] rooms, int i, int j, int gained, int lowest) {
+        if (i == rooms.length || j == rooms[0].length) return Integer.MAX_VALUE;
+        int now = gained + rooms[i][j];
+        int low = Math.min(lowest, now);
+        if (i == rooms.length - 1 && j == rooms[0].length - 1) return 1 - low;
+        return Math.min(walk(rooms, i + 1, j, now, low), walk(rooms, i, j + 1, now, low));
     }
 
     @Test
@@ -154,6 +176,7 @@ class FormulasTest {
         assertEquals("[f(i,room−weight[i])]", changed("take-again"));
         assertEquals("[f(i+2,free)]", changed("cooldown"));
         assertEquals("[+]", changed("count-subsets"));
+        assertEquals("[max(, 1, −\u00a0a[i][j]]", changed("dungeon-game"));
     }
 
     private static String changed(String id) {
