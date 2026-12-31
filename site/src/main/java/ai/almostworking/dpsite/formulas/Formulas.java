@@ -544,7 +544,7 @@ public final class Formulas {
                 """,
                 lesson("300", "Longest Increasing Subsequence", "longest-increasing-subsequence", "Exactly this formula", "longest-increasing-subsequence"),
                 lesson("368", "Largest Divisible Subset", "largest-divisible-subset", "Sort first. The test becomes a[j] % a[i] == 0", "largest-divisible-subset"),
-                p(354, "Russian Doll Envelopes", "russian-doll-envelopes", "Sort by width, then look for a chain of heights"));
+                lesson("354", "Russian Doll Envelopes", "russian-doll-envelopes", "Sort by width, then look for a chain of heights", "russian-doll-envelopes"));
 
         int[][] cost = {{4, 2, 8}, {4, 3, 7}, {3, 1, 6}};
         String[] sets = s("none", "A", "B", "AB", "C", "AC", "BC", "ABC");

@@ -10,7 +10,8 @@ public final class Lessons {
             MaximalSquareGrowRecipe.LESSON,
             MaximalSquareRecipe.LESSON,
             LongestIncreasingSubsequenceRecipe.LESSON,
-            NumberOfLongestIncreasingSubsequenceRecipe.LESSON
+            NumberOfLongestIncreasingSubsequenceRecipe.LESSON,
+            RussianDollEnvelopesRecipe.LESSON
     );
 
     private Lessons() { }

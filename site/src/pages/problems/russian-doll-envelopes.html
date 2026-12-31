@@ -1,0 +1,101 @@
+---
+title: Russian Doll Envelopes
+level: 5
+leetcode: 354
+summary: Put envelopes into envelopes, like Russian dolls. How many fit into each other?
+picture: 1×8 2×3* 2×5 5×4* 6×4 6×7*
+---
+<p class="lead">You have some envelopes. One fits into another only if the other one is wider <b>and</b> higher. You can’t turn them. How many can you put into each other, like Russian dolls?</p>
+<main>
+<section id="idea">
+<h2>Build the biggest doll</h2>
+<div class="prices" role="img" aria-label="Six envelopes, width by height: 6 by 4, 5 by 4, 6 by 7, 2 by 3, 1 by 8, 2 by 5. Three are marked: 5 by 4, 6 by 7 and 2 by 3.">
+<p class="row"><i>6×4</i><b>5×4</b><b>6×7</b><b>2×3</b><i>1×8</i><i>2×5</i></p>
+</div>
+<p>The first number is the width, the second one is the height. The 2×3 goes into the 5×4, and that goes into the 6×7. These are 3 envelopes, and more is not possible here. The letter inside only says “Hi”.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about the whole doll. You are one envelope. Think only about who comes directly around you, and trust <code>f</code> with the rest. Here the envelopes are already sorted by width. Why does that help?</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="russian-doll-envelopes"></div>
+<p>What are the possibilities? How do their answers come together? When do we stop? If you know <a href="longest-increasing-subsequence.html">Longest Increasing Subsequence</a>, you have seen this formula before. Only the test for the next one is new.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>This animation shows Longest Increasing Subsequence, with the numbers 3, 1, 4, 2, 5. Read them as the heights of five envelopes with the widths 1, 2, 3, 4, 5. Then it is the same problem. Why don’t you have to look at the widths here?</p>
+<div class="widget wide work" data-widget="formula" data-formula="increasing"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Now turn your formula into Java. Write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<p>This solution is right, but it is <b>too slow for LeetCode</b>. There you will see “Time Limit Exceeded”. It is still the best way to understand the problem. At the end you read why, and what is faster.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="russian-doll-envelopes">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with your formula. You don’t know how many envelopes you must ask, so you need a loop. Keep the best number so far in <code>best</code>. The method <code>isSmaller(a, b)</code> is already there. It says if <code>a</code> fits inside <code>b</code>. Run answers the smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Let <code>j</code> walk over all the envelopes after <code>i</code>. Which of them may you ask?</p></div>
+<div class="hint"><p>When <code>envelopes[j]</code> comes around you, how many envelopes are that together with you? Is that better than <code>best</code>?</p></div>
+<div class="hint"><pre><code>for (int j = i + 1; j &lt; envelopes.length; j++) {
+    if (isSmaller(envelopes[i], envelopes[j])) best = Math.max(best, f(envelopes, j) + 1);
+}
+return best;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>When you fit into no later envelope, the loop asks nobody. So <code>f</code> already stops by itself. But what does it answer then? Look at <code>best</code> before the loop.</p>
+<div class="hint"><p>The 6×7 stands at the end, and nobody comes around it. How many envelopes are that?</p></div>
+<div class="hint"><pre><code>int best = 1;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: a good order, and every start</h3>
+<p>The program prints 1, because it asks only the first envelope, the 6×4. But the smallest envelope of the biggest doll can be any of them. So <code>maxEnvelopes</code> must ask them all.</p>
+<p>Try that first. Now the program prints 2, but the answer is 3. The 2×3 fits into the 5×4. But in this list the 5×4 stands before it, and <code>f</code> looks only at later envelopes. What must you do before the loop? Then the program prints <code>Russian Doll Envelopes: 3</code>.</p>
+<div class="hint"><p>Use one loop over all the envelopes. Before the loop, the biggest answer so far is 0.</p></div>
+<div class="hint"><p>An envelope that comes around you is always wider. So sort by which number? Two envelopes with the same width can stand in any order, because <code>isSmaller</code> says no to both.</p></div>
+<div class="hint"><pre><code>Arrays.sort(envelopes, Comparator.comparingInt(a -&gt; a[0]));
+int max = 0;
+for (int i = 0; i &lt; envelopes.length; i++) {
+    max = Math.max(max, f(envelopes, i));
+}
+return max;</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>The 2×3 asks the 6×7. The 2×5 asks the 6×7. The 5×4 asks the 6×7 too, and every time <code>f</code> starts again. For 40 envelopes that all fit into each other, your program makes more than a trillion calls. But there are only 40 different questions. Keep every answer in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which number does an answer depend on? <code>envelopes</code> doesn’t change any more after the sort. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>Create one memo before the loop, for all the starts together. Fill it with -1, for “not solved yet”. No doll can have -1 envelopes. Give the memo to every call, read it first, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int maxEnvelopes(int[][] envelopes) {
+    Arrays.sort(envelopes, Comparator.comparingInt(a -&gt; a[0]));
+    int[] dp = new int[envelopes.length];
+    Arrays.fill(dp, -1);
+    int max = 0;
+    for (int i = 0; i &lt; envelopes.length; i++) {
+        max = Math.max(max, f(envelopes, i, dp));
+    }
+    return max;
+}
+
+public int f(int[][] envelopes, int i, int[] dp) {
+    if (dp[i] != -1) return dp[i];
+    int best = 1;
+    for (int j = i + 1; j &lt; envelopes.length; j++) {
+        if (isSmaller(envelopes[i], envelopes[j])) best = Math.max(best, f(envelopes, j, dp) + 1);
+    }
+    return dp[i] = best;
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Too slow for LeetCode</h2>
+<p>The memo solves every envelope only once. But every envelope still looks at all the later ones. For <code>n</code> envelopes that is about <code>n × n / 2</code> looks, so we say <code>O(n²)</code>. LeetCode gives you up to 100,000 envelopes. That is about 5 billion looks, and the answer is “Time Limit Exceeded”.</p>
+<p>There is a better way, with <code>O(n × log(n))</code>. For 100,000 envelopes that is about 1.7 million steps. Sort by width, and for the same width put the <b>higher</b> envelope first. Then forget the widths, and find the longest increasing subsequence of the heights with binary search. Try the order with the 6×4 and the 6×7. What goes wrong if the lower one stands first?</p>
+</section>
+</main>
