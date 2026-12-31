@@ -32,8 +32,8 @@ import org.commonmark.renderer.html.HtmlRenderer;
 public final class Pages {
     private static final String REPOSITORY = "https://github.com/avrabie/dp-dojo/blob/main/dp-course/";
     private static final Pattern LINK = Pattern.compile("\\[(\\d+) ([^]]+)]\\(([^)]+)\\)");
-    /** The note on the map for a problem that needs no change to the formula. */
-    private static final String EXACT = "Exactly this formula";
+    /** The note on the map for a problem that has exactly this formula begins with one of these. */
+    private static final Pattern EXACT = Pattern.compile("(Exactly this|This) formula.*");
     private static final String VARIANTS = "**Variants usually asked**";
 
     /** One row of the table under "The ladder". */
@@ -284,8 +284,9 @@ public final class Pages {
             if (!p.page().equals(lesson.page())) continue;
             String address = "../formulas.html#" + f.id();
             if (content.contains("href=\"" + address + "\"")) return content;
-            String link = "<p class=\"on-the-map\"><a href=\"" + address + "\">See " + (p.note().equals(EXACT) ? "this formula" : escape(f.name())) + " on the map</a>. "
-                    + (p.note().equals(EXACT) ? "" : "The map also says how this problem uses that formula. ")
+            boolean exact = EXACT.matcher(p.note()).matches();
+            String link = "<p class=\"on-the-map\"><a href=\"" + address + "\">See " + (exact ? "this formula" : escape(f.name())) + " on the map</a>. "
+                    + (exact ? "" : "The map also says what is different in this problem. ")
                     + "Every formula next to it is only one change away.</p>\n";
             int end = content.lastIndexOf("</main>");
             return content.substring(0, end) + link + content.substring(end);

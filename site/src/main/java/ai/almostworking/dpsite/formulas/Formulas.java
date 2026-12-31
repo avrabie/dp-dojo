@@ -3,6 +3,7 @@ package ai.almostworking.dpsite.formulas;
 import ai.almostworking.dpsite.formulas.Formula.Problem;
 import ai.almostworking.dpsite.formulas.Model.Place;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** The map of formulas. Every formula is its parent with one thing changed. */
@@ -245,7 +246,7 @@ public final class Formulas {
                 List.of("f(i,j) = 1 + !min( f(i+1,j) , f(i,j+1) , f(i+1,j+1) )"),
                 "f = 0 on a 0, because no square of 1s starts there. Outside the grid it is 0 too",
                 "Suppose three neighbours know their squares: down, right and diagonal. Before, min chose the cheaper way. Now you don't choose, you need all three. So the smallest one decides, and your own 1 makes the side one longer. The biggest square can start anywhere, so the answer is not f(0,0). Take the largest f, here 3. That is only the side. The area is 3 × 3 = 9.",
-                "The rows are 1 1 0 1, then 0 1 1 1, then 1 1 1 1, then 0 1 1 1",
+                "The small number in each cell is the 0 or 1 of the grid",
                 square("1101", "0111", "1111", "0111"),
                 """
                 // the side is the largest f(a, i, j), over every i and j
@@ -359,7 +360,7 @@ public final class Formulas {
                     return f(a, i + 1, s) || f(a, i + 1, s - a[i]);
                 }
                 """,
-                lesson("416", "Partition Equal Subset Sum", "partition-equal-subset-sum", "s starts at half of the total. An odd total is no", "partition-equal-subset-sum"),
+                lesson("416", "Partition Equal Subset Sum", "partition-equal-subset-sum", "This formula: s starts at half of the total. An odd total is no", "partition-equal-subset-sum"),
                 classic("Subset Sum", "Exactly this formula, for any s"));
 
         int[] four = {1, 2, 3, 3};
@@ -573,7 +574,7 @@ public final class Formulas {
             int right = beside ? m.f(c + 1) : 0;
             int diagonal = below && beside ? m.f(c + columns + 1) : 0;
             return 1 + Math.min(down, Math.min(right, diagonal));
-        }).anywhere();
+        }).anywhere().corners("number", Arrays.stream(grid).map(row -> row.chars().map(c -> c - '0').toArray()).toArray(int[][]::new));
     }
 
     static Model dungeon(int[][] rooms) {
