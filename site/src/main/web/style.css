@@ -323,6 +323,9 @@ body { transition: padding-right .3s cubic-bezier(.3, .8, .3, 1); }
 .work .state:focus-visible rect { stroke: var(--blue); stroke-width: 4; }
 .work .head, .work .value { font-size: 13px; font-weight: 400; fill: var(--soft); }
 .work .state.chosen .value { fill: #10273a; }
+.work .corner { font-size: 14px; font-weight: 400; fill: var(--soft); text-anchor: start; }
+.work .state.read .corner { fill: var(--ink); }
+.work .state.chosen .corner { fill: #10273a; }
 .work .note { font-size: 15px; fill: var(--amber); }
 .work .row-name { font-size: 14px; }
 .work .edge { stroke: var(--soft); stroke-width: 2; }

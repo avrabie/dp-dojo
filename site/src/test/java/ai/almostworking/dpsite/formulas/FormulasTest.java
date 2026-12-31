@@ -3,6 +3,7 @@ package ai.almostworking.dpsite.formulas;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
@@ -113,6 +114,16 @@ class FormulasTest {
             for (int[] row : rooms) for (int j = 0; j < row.length; j++) row[j] = random.nextInt(21) - 10;
             assertEquals(walk(rooms, 0, 0, 0, 0), Formulas.dungeon(rooms).solve().answer, Arrays.deepToString(rooms));
         }
+    }
+
+    @Test
+    void cellsShowTheirOwnNumber() {
+        Model m = Formulas.get("dungeon-game").model();
+        assertEquals(List.of("−2", "−3", "3", "−5", "−10", "1", "10", "30", "−5"), List.of(m.corners));
+        assertEquals("row 1, 1, health −10", m.spokenName(4));
+        assertEquals("row 1, 1, price 5", Formulas.get("minimum-path-sum").model().spokenName(4));
+        assertEquals("row 1, 1", Formulas.get("unique-paths").model().spokenName(5));
+        assertThrows(IllegalArgumentException.class, () -> m.corners("health", new int[][] {{1, 2}, {3, 4}}));
     }
 
     private static int walk(int[][] rooms, int i, int j, int gained, int lowest) {

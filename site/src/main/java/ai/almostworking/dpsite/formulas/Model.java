@@ -44,6 +44,10 @@ public final class Model {
     public String[] columns = {};
     public String[] rows = {};
     public String[] columnNotes = {};
+    /** What the problem itself writes in each cell, or empty. The picture shows it small, in the corner of the cell. */
+    public String[] corners = {};
+    /** What the number in the corner is, in one word, for a screen reader. */
+    public String cornerName = "";
     /** For a tree: the parent of each state, or -1. */
     public int[] parents = {};
     public final int start;
@@ -95,6 +99,25 @@ public final class Model {
     public Model notes(String... notes) {
         columnNotes = notes;
         return this;
+    }
+
+    /**
+     * The number that each cell of a table has in the problem, such as its price. It stands small in the corner, next to the answer.
+     *
+     * @param name what the number is, in one word
+     */
+    public Model corners(String name, int[][] numbers) {
+        String[] all = Arrays.stream(numbers).flatMapToInt(Arrays::stream).mapToObj(Model::minus).toArray(String[]::new);
+        if (all.length != places.size()) throw new IllegalArgumentException(all.length + " numbers for " + places.size() + " cells");
+        cornerName = name;
+        corners = all;
+        return this;
+    }
+
+    /** The name of a state for a screen reader, with the number in its corner. */
+    public String spokenName(int state) {
+        String name = places.get(state).name();
+        return corners.length == 0 ? name : name + ", " + cornerName + " " + corners[state];
     }
 
     public Model tree(int... parents) {
@@ -174,7 +197,11 @@ public final class Model {
 
     public String text(int value) {
         if (yesNo) return value == 1 ? "yes" : "no";
-        return value >= NEVER ? "∞" : ("" + value).replace('-', '−');
+        return value >= NEVER ? "∞" : minus(value);
+    }
+
+    private static String minus(int value) {
+        return ("" + value).replace('-', '−');
     }
 
     public boolean isAnywhere() {

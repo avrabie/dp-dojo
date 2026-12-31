@@ -222,13 +222,13 @@ public final class Formulas {
                 List.of("f(i,j) = a[i][j] + !min( f(i+1,j) , f(i,j+1) )"),
                 "f(goal) = its own price. Outside the grid it is ∞, so min never goes there",
                 "One step or two becomes down or right. The rest of the sentence stays the same: pay here, then go the cheaper way.",
-                "The rows cost 1 3 1, then 1 5 1, then 4 2 1",
+                "The small number in each cell is its price",
                 Model.table(0, s("row 0", "row 1", "row 2"), s("0", "1", "2"), (c, m) -> {
                     int i = c / 3;
                     int j = c % 3;
                     if (i == 2 && j == 2) return grid[i][j];
                     return grid[i][j] + Math.min(i < 2 ? m.f(c + 3) : NEVER, j < 2 ? m.f(c + 1) : NEVER);
-                }),
+                }).corners("price", grid),
                 """
                 int f(int[][] a, int i, int j) {
                     if (i == a.length - 1 && j == a[0].length - 1) return a[i][j];
@@ -268,7 +268,7 @@ public final class Formulas {
                 List.of("f(i,j) = !max( 1 , !min( f(i+1,j) , f(i,j+1) ) −\u00a0a[i][j] )"),
                 "At the princess f = max( 1 , 1 − her room ). Outside the dungeon it is ∞, so min never goes there",
                 "The price becomes health. Suppose you know what you need at the next door. Then subtract what this room gives. A bad room gives −5, and minus −5 means 5 more. A good room can give more than you need, but the need never falls below 1: a knight with 0 health is dead. That is why max is there.",
-                "The rooms give −2 −3 3, then −5 −10 1, then 10 30 −5",
+                "The small number in each room is the health it gives or takes",
                 dungeon(new int[][] {{-2, -3, 3}, {-5, -10, 1}, {10, 30, -5}}),
                 """
                 int f(int[][] a, int i, int j) {
@@ -587,7 +587,7 @@ public final class Formulas {
             if (i == rows - 1 && j == columns - 1) return Math.max(1, 1 - rooms[i][j]);
             int need = Math.min(i < rows - 1 ? m.f(c + columns) : NEVER, j < columns - 1 ? m.f(c + 1) : NEVER);
             return Math.max(1, need - rooms[i][j]);
-        });
+        }).corners("health", rooms);
     }
 
     private static void anyNext() {

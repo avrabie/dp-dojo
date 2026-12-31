@@ -17,6 +17,9 @@ import org.teavm.jso.dom.xml.Element;
 public final class ModelView {
     private static final double CELL = 56;
     private static final double GAP = 8;
+    /** With a number in the corner a cell holds two numbers, and the arrows stay in the wider gap between the cells. */
+    private static final double CORNER_CELL = 60;
+    private static final double CORNER_GAP = 20;
     private static final Set<String> NEVER_TWICE = Set.of("one-step", "tree", "one-arm");
 
     private final Model model;
@@ -24,6 +27,9 @@ public final class ModelView {
     private final Element[] values;
     private final Element arrows;
     private final HTMLElement message;
+    private final boolean corners;
+    private final double cell;
+    private final double gap;
     private final double left;
     private final double top;
     /** How many events of the model are shown. */
@@ -33,6 +39,9 @@ public final class ModelView {
 
     public ModelView(HTMLElement host, Formula formula) {
         model = formula.model().solve();
+        corners = model.corners.length > 0;
+        cell = corners ? CORNER_CELL : CELL;
+        gap = corners ? CORNER_GAP : GAP;
         cells = new Element[model.places.size()];
         values = new Element[cells.length];
         Dom.text(Dom.add(host, "p", "example"), formula.example() + ".");
@@ -44,24 +53,24 @@ public final class ModelView {
         double right = 0;
         double bottom = 0;
         for (Model.Place p : model.places) {
-            right = Math.max(right, x(p) + CELL + 6);
-            bottom = Math.max(bottom, y(p) + CELL + 8);
+            right = Math.max(right, x(p) + cell + 6);
+            bottom = Math.max(bottom, y(p) + cell + 8);
         }
         // Arrows between neighbours in one row need room below it
         if (table && model.rows.length == 0) bottom += 46;
         HTMLElement stage = Dom.add(host, "div", "stage");
         Element svg = Dom.svg(stage, "svg", "viewBox", "0 0 " + right + " " + bottom, "style", "max-width:" + right * 1.15 + "px;min-width:" + Math.min(right, 430) + "px");
         for (int j = 0; j < model.columns.length; j++) {
-            double x = left + j * (CELL + GAP) + CELL / 2;
+            double x = left + j * (cell + gap) + cell / 2;
             if (model.columnNotes.length > 0) label(svg, "note", x, 20, model.columnNotes[j]);
             label(svg, "head", x, top - 10, model.columns[j]);
         }
-        for (int i = 0; i < model.rows.length; i++) label(svg, "row-name", 2, top + i * (CELL + GAP) + CELL / 2 + 5, model.rows[i]);
+        for (int i = 0; i < model.rows.length; i++) label(svg, "row-name", 2, top + i * (cell + gap) + cell / 2 + 5, model.rows[i]);
         for (int s = 0; s < model.parents.length; s++) {
             if (model.parents[s] < 0) continue;
             Model.Place a = model.places.get(s);
             Model.Place b = model.places.get(model.parents[s]);
-            Dom.svg(svg, "path", "class", "edge", "d", "M" + (x(a) + CELL / 2) + " " + (y(a) + CELL / 2) + "L" + (x(b) + CELL / 2) + " " + (y(b) + CELL / 2));
+            Dom.svg(svg, "path", "class", "edge", "d", "M" + (x(a) + cell / 2) + " " + (y(a) + cell / 2) + "L" + (x(b) + cell / 2) + " " + (y(b) + cell / 2));
         }
         for (int s = 0; s < cells.length; s++) cell(svg, s, table);
         arrows = Dom.svg(svg, "g", "class", "reads");
@@ -91,11 +100,11 @@ public final class ModelView {
     }
 
     private double x(Model.Place p) {
-        return left + p.x() * (CELL + GAP);
+        return left + p.x() * (cell + gap);
     }
 
     private double y(Model.Place p) {
-        return top + p.y() * (CELL + GAP);
+        return top + p.y() * (cell + gap);
     }
 
     private static Element label(Element parent, String cssClass, double x, double y, String text) {
@@ -106,12 +115,14 @@ public final class ModelView {
 
     private void cell(Element svg, int s, boolean table) {
         Model.Place p = model.places.get(s);
-        Element g = Dom.svg(svg, "g", "tabindex", "0", "role", "button", "aria-label", p.name());
+        Element g = Dom.svg(svg, "g", "tabindex", "0", "role", "button", "aria-label", model.spokenName(s));
         boolean tree = model.parents.length > 0;
-        Dom.svg(g, "rect", "x", "" + x(p), "y", "" + y(p), "width", "" + CELL, "height", "" + CELL, "rx", tree ? "28" : "6");
-        if (!table && !tree) label(g, "head", x(p) + CELL / 2, y(p) - 8, p.name());
-        if (tree) label(g, "value", x(p) + CELL / 2, y(p) + 17, p.name());
-        values[s] = label(g, "", x(p) + CELL / 2, y(p) + CELL / 2 + (tree ? 14 : 6), "");
+        Dom.svg(g, "rect", "x", "" + x(p), "y", "" + y(p), "width", "" + cell, "height", "" + cell, "rx", tree ? "28" : "6");
+        if (!table && !tree) label(g, "head", x(p) + cell / 2, y(p) - 8, p.name());
+        if (tree) label(g, "value", x(p) + cell / 2, y(p) + 17, p.name());
+        if (corners) label(g, "corner", x(p) + 6, y(p) + 17, model.corners[s]);
+        values[s] = corners ? label(g, "", x(p) + cell * .62, y(p) + 46, "")
+                : label(g, "", x(p) + cell / 2, y(p) + cell / 2 + (tree ? 14 : 6), "");
         EventTarget t = (EventTarget) g;
         t.addEventListener("click", e -> choose(s));
         t.addEventListener("mouseenter", e -> {
@@ -200,15 +211,15 @@ public final class ModelView {
     private void arrow(int from, int to, String cssClass) {
         Model.Place a = model.places.get(from);
         Model.Place b = model.places.get(to);
-        double ax = x(a) + CELL / 2;
-        double ay = y(a) + CELL / 2;
-        double bx = x(b) + CELL / 2;
-        double by = y(b) + CELL / 2;
+        double ax = x(a) + cell / 2;
+        double ay = y(a) + cell / 2;
+        double bx = x(b) + cell / 2;
+        double by = y(b) + cell / 2;
         double cx;
         double cy;
         if (model.rows.length == 0 && model.columns.length > 0) {
-            ay += CELL / 2;
-            by += CELL / 2 + 5;
+            ay += cell / 2;
+            by += cell / 2 + 5;
             cx = (ax + bx) / 2;
             cy = ay + 18 + 11 * Math.abs(a.x() - b.x());
         } else {
@@ -216,16 +227,20 @@ public final class ModelView {
             double dy = by - ay;
             double length = Math.sqrt(dx * dx + dy * dy);
             // Longer arrows bend, so that they don't run through the numbers between
-            double bend = length > 1.6 * CELL ? 22 : 0;
+            double bend = length > 1.6 * (corners ? cell + gap : cell) ? 22 : 0;
             cx = (ax + bx) / 2 - dy / length * bend;
             cy = (ay + by) / 2 + dx / length * bend;
-            ax += dx / length * 20;
-            ay += dy / length * 20;
+            // From the middle of a cell to its edge, in this direction
+            double edge = cell / 2 * length / Math.max(Math.abs(dx), Math.abs(dy));
+            double out = corners ? edge - 2 : 20;
+            ax += dx / length * out;
+            ay += dy / length * out;
             double ex = bx - cx;
             double ey = by - cy;
             double end = Math.sqrt(ex * ex + ey * ey);
-            bx -= ex / end * 22;
-            by -= ey / end * 22;
+            double before = corners ? edge : 22;
+            bx -= ex / end * before;
+            by -= ey / end * before;
         }
         double ex = bx - cx;
         double ey = by - cy;
