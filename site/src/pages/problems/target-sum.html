@@ -24,15 +24,15 @@ picture: 1 1 1 1 1*
 </section>
 
 <section id="watch">
-<h2>Watch another way to count</h2>
-<p>This animation has other numbers, 1, 2, 3, 3, and it looks only at the numbers with a plus. They must make 3 together. All numbers make 9, so the others make 6 and get a minus. 3 − 6 = −3, so this counts the ways to reach the target −3.</p>
-<p>Here <code>s</code> says how much the plus numbers still need. It asks about the minus first, and then <code>s</code> doesn’t change. Why not?</p>
-<div class="widget wide work" data-widget="formula" data-formula="count-subsets"></div>
+<h2>Watch it work</h2>
+<p>These are the same five 1s with the target 3. Every row is the turn of one number, as in your table. Places that no signs can reach are left out, so you see a pyramid.</p>
+<div class="film boxed" data-widget="signs-reel"></div>
+<p>First the questions go down, and then the answers come back up. Press Pause, and work out the next number yourself before you press Next. At the end you see every way. In what do they differ?</p>
 </section>
 
 <section id="write">
 <h2>Write it yourself</h2>
-<p>Now go back to your own formula, and turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<p>You have the formula. Now turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
 <div class="widget" data-widget="lesson-code" data-lesson="target-sum">
 <div class="guide">
 <div data-step="0">
@@ -84,6 +84,8 @@ public int f(int[] nums, int target, int i, int sum, Integer[][] dp, int totalSu
 
 <section id="next">
 <h2>Change one thing</h2>
-<p>Look only at the numbers with a plus, like the animation does. For 1, 1, 1, 1, 1 and the target 3, how much must they make together? Then you take a number or you don’t, as in <a href="partition-equal-subset-sum.html">Partition Equal Subset Sum</a>. There you asked if it is possible. What changes when you count the ways?</p>
+<p>There is another way to count: look only at the numbers with a plus. For 1, 1, 1, 1, 1 and the target 3, how much must they make together? Then you take a number or you don’t, as in <a href="partition-equal-subset-sum.html">Partition Equal Subset Sum</a>. There you asked if it is possible. What changes when you count the ways?</p>
+<p>This animation shows it with other numbers: 1, 2, 3, 3. The numbers with a plus must make 3 together. All numbers make 9, so the others make 6 and get a minus. 3 − 6 = −3, so this counts the ways to reach the target −3. Here <code>s</code> says how much the plus numbers still need. It asks about the minus first, and then <code>s</code> doesn’t change. Why not?</p>
+<div class="widget wide work" data-widget="formula" data-formula="count-subsets"></div>
 </section>
 </main>

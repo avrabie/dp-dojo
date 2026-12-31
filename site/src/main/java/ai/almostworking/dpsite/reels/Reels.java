@@ -42,6 +42,109 @@ public final class Reels {
         return dungeon(new int[][] {{-3, 3, -4, -4}, {3, -6, -3, 6}, {-5, -1, -5, 2}, {-4, 8, -2, -4}});
     }
 
+    /**
+     * Level 3, the Target Sum lesson: five 1s and the target 3. ways[i][k] is the number of ways to go on from the sum
+     * 2k - i, when i numbers have a sign. Plus goes to k + 1 in the next row, and minus stays at k.
+     */
+    public static Reel signs() {
+        int n = 5;
+        int target = 3;
+        Reel r = new Reel(440, 330, "A pyramid of sums. From the top, every number goes right with a plus or left with a minus. "
+                + "Then the number of ways comes back from the last row to the top, and every way to the target is shown.");
+        for (int sum = -n; sum <= n; sum++) r.text(238 + sum * 35, 16, "small", signed(sum));
+        int[] turn = new int[n + 1];
+        int[][] cell = new int[n + 1][n + 1];
+        int[][] minus = new int[n][n];
+        int[][] plus = new int[n][n];
+        for (int i = 0; i <= n; i++) {
+            double y = 26 + i * 52;
+            turn[i] = r.text(18, y + 22, "small", i < n ? 1 : "end");
+            for (int k = 0; k <= i; k++) {
+                double x = 238 + (2 * k - i) * 35;
+                if (i < n) {
+                    minus[i][k] = r.path("edge off", line(x - 12, y + 36, x - 24, y + 50));
+                    plus[i][k] = r.path("edge off", line(x + 12, y + 36, x + 24, y + 50));
+                }
+                cell[i][k] = r.box(x - 23, y, 46, 34, "cell", i == n && 2 * k - i == target ? "★" : "");
+            }
+        }
+        int[] sign = {r.text(194, 72, "small off", "−1"), r.text(282, 72, "small off", "+1")};
+        r.frame(3600, "Five 1s, and each one gets a plus or a minus. The columns say the sum so far. How many ways end at 3?");
+
+        String[] down = {"Start with the sum 0. A plus goes to the right, and a minus goes to the left.",
+                "After one number the sum is −1 or 1. The next number can again get a plus or a minus.",
+                "After two numbers. Plus then minus, or minus then plus: both come to 0.",
+                "After three numbers the sum can be 3 already. But two numbers are left, and they need a sign too.",
+                "After four numbers. Only one number is left.",
+                "No numbers are left. Now every place can answer: is my sum 3?"};
+        for (int i = 0; i <= n; i++) {
+            r.only("now", Arrays.copyOf(cell[i], i + 1));
+            for (int k = 0; k <= i; k++) {
+                if (i < n || 2 * k - i != target) r.write(cell[i][k], "?");
+                if (i < n) {
+                    r.remove(minus[i][k], "off");
+                    r.remove(plus[i][k], "off");
+                }
+            }
+            if (i == 0) for (int s : sign) r.remove(s, "off");
+            r.frame(i == 3 ? 3400 : 2800, down[i]);
+        }
+
+        int[][] ways = new int[n + 1][n + 1];
+        r.only("now");
+        for (int k = 0; k <= n; k++) {
+            ways[n][k] = 2 * k - n == target ? 1 : 0;
+            r.write(cell[n][k], ways[n][k]);
+            r.add(cell[n][k], "done");
+        }
+        r.frame(3200, "The 3 is right, and that is 1 way. All other sums are wrong, and that is 0 ways.");
+        for (int i = n - 1; i >= 0; i--) {
+            for (int k = i; k >= 0; k--) {
+                ways[i][k] = ways[i + 1][k + 1] + ways[i + 1][k];
+                r.only("now", cell[i][k]);
+                r.only("read", cell[i + 1][k + 1], cell[i + 1][k]);
+                r.only("used", plus[i][k], minus[i][k]);
+                r.write(cell[i][k], ways[i][k]);
+                r.add(cell[i][k], "done");
+                r.frame(ways[i][k] == 0 ? 1500 : 2300, "The sum is " + signed(2 * k - i) + ". A plus leads to " + ways(ways[i + 1][k + 1]) + ", a minus leads to " + ways(ways[i + 1][k])
+                        + ". Together: " + ways[i][k] + ".");
+            }
+        }
+
+        r.only("used");
+        int shown = 0;
+        for (int signs = 0; signs < 1 << n; signs++) {
+            if (2 * Integer.bitCount(signs) - n != target) continue;
+            List<Integer> best = new ArrayList<>(List.of(cell[0][0]));
+            StringBuilder sum = new StringBuilder();
+            int k = 0;
+            for (int i = 0; i < n; i++) {
+                boolean up = (signs >> i & 1) == 1;
+                best.add(up ? plus[i][k] : minus[i][k]);
+                if (up) k++;
+                best.add(cell[i + 1][k]);
+                r.write(turn[i], up ? "+1" : "−1");
+                sum.append(up ? i == 0 ? "1" : " + 1" : i == 0 ? "−1" : " − 1");
+            }
+            r.only("now");
+            r.only("read");
+            r.only("best", best.stream().mapToInt(x -> x).toArray());
+            r.frame(1900, "Way " + ++shown + ": " + sum + " = " + target + ".");
+        }
+        r.only("best", cell[0][0]);
+        for (int i = 0; i < n; i++) r.write(turn[i], 1);
+        r.frame(END, "There are " + ways[0][0] + " ways, and the first place knew it.");
+        return r;
+    }
+
+    private static String signed(int number) {
+        return ("" + number).replace('-', '−');
+    }
+
+    private static String ways(int n) {
+        return n == 1 ? "1 way" : n + " ways";
+    }
+
     /** Level 1. rest[i] is the sum of the numbers from i to the end. The questions go out first, then the answers come back. */
     static Reel sum(int[] nums) {
         int n = nums.length;

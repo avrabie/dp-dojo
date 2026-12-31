@@ -58,6 +58,7 @@ public final class Main {
                 case "reel-controls" -> new ReelView(host, Reels.of(level(host)), true);
                 case "house-robber-reel" -> new ReelView(host, Reels.houseRobber(), true);
                 case "one-room" -> new OneRoomView(host);
+                case "signs-reel" -> new ReelView(host, Reels.signs(), true);
                 case "dungeon-reel" -> new ReelView(host, Reels.dungeon(), true);
                 case "reel-pause" -> ReelView.pauseButton(host);
                 case "problem-filter" -> new ProblemFilter(host);

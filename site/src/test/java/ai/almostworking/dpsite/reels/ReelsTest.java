@@ -24,6 +24,27 @@ class ReelsTest {
         assertEnd(2, "The cheapest walk costs " + walk(cost, 0, 0) + ".");
     }
 
+    /** Tries all signs, and compares the number of ways with the answer and with the ways that the reel shows. */
+    @Test
+    void signs() {
+        int ways = 0;
+        for (int signs = 0; signs < 1 << 5; signs++) {
+            int sum = 0;
+            for (int i = 0; i < 5; i++) sum += (signs & 1 << i) == 0 ? -1 : 1;
+            if (sum == 3) ways++;
+        }
+        Reel r = Reels.signs();
+        assertEquals("There are " + ways + " ways, and the first place knew it.", r.last().caption());
+        var shown = r.frames.stream().map(Reel.Frame::caption).filter(c -> c.startsWith("Way ")).map(c -> c.substring(7)).toList();
+        assertEquals(ways, shown.size());
+        assertEquals(ways, shown.stream().distinct().count());
+        for (String way : shown) {
+            int sum = 0;
+            for (String number : way.substring(0, way.indexOf(" =")).replace("− ", "-").replace("−", "-").replace("+ ", "").split(" ")) sum += Integer.parseInt(number);
+            assertEquals(3, sum, way);
+        }
+    }
+
     /** Tries every start health on every walk, room by room, without the formula. */
     @Test
     void dungeon() {
@@ -114,8 +135,8 @@ class ReelsTest {
 
     @Test
     void everyFrameIsComplete() {
-        for (int level = -1; level <= 10; level++) {
-            Reel r = level == -1 ? Reels.dungeon() : level == 0 ? Reels.houseRobber() : Reels.of(level);
+        for (int level = -2; level <= 10; level++) {
+            Reel r = level == -2 ? Reels.signs() : level == -1 ? Reels.dungeon() : level == 0 ? Reels.houseRobber() : Reels.of(level);
             for (Reel.Frame f : r.frames) {
                 assertEquals(r.shapes.size(), f.css().length);
                 assertFalse(f.caption().isBlank());
