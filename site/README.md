@@ -77,3 +77,5 @@ By hand, for a lesson with its own pictures:
 4. Add the new widgets to `Main.java`.
 
 The build then links the lesson from the start page, the page of its level and the list of problems.
+
+The build also ends the lesson with a link to its formula on the map, so don't write that link yourself. It comes from the line `lesson(...)` in `Formulas.java`. When the note there is `"Exactly this formula"`, the link says "this formula". With any other note, it names the formula and says that the map tells how the problem uses it. A lesson without such a line gets no link. If the text of a lesson already links to its formula, as in Sum of an Array, the build adds no second link.

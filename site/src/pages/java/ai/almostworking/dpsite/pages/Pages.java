@@ -1,6 +1,8 @@
 package ai.almostworking.dpsite.pages;
 
 import ai.almostworking.dpsite.code.Highlighter;
+import ai.almostworking.dpsite.formulas.Formula;
+import ai.almostworking.dpsite.formulas.Formulas;
 import ai.almostworking.dpsite.home.Calls;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -30,6 +32,8 @@ import org.commonmark.renderer.html.HtmlRenderer;
 public final class Pages {
     private static final String REPOSITORY = "https://github.com/avrabie/dp-dojo/blob/main/dp-course/";
     private static final Pattern LINK = Pattern.compile("\\[(\\d+) ([^]]+)]\\(([^)]+)\\)");
+    /** The note on the map for a problem that needs no change to the formula. */
+    private static final String EXACT = "Exactly this formula";
     private static final String VARIANTS = "**Variants usually asked**";
 
     /** One row of the table under "The ladder". */
@@ -88,6 +92,9 @@ public final class Pages {
         }
         lessons.sort(Comparator.comparingInt(Lesson::level).thenComparingInt(Lesson::order));   // "Next lesson" goes up through the levels
         for (Level level : levels) findProblems(level);
+        for (Formula f : Formulas.all()) for (Formula.Problem p : f.problems()) {
+            if (!p.page().isEmpty() && lessons.stream().noneMatch(l -> l.page().equals(p.page()))) throw new IllegalStateException("The formula " + f.id() + " links to " + p.page() + ", but there is no such lesson");
+        }
     }
 
     public static void main(String[] args) throws IOException {
@@ -263,9 +270,27 @@ public final class Pages {
         write("problem.html", lesson.page(), "problems", Map.of(
                 "title", lesson.title() + ", step by step in Java", "description", escape(lesson.setting("summary")),
                 "name", lesson.title(), "level", "" + l.number, "level-name", l.name,
-                "intro", intro.substring(0, lead) + source + intro.substring(lead), "content", lesson.text.substring(main),
+                "intro", intro.substring(0, lead) + source + intro.substring(lead), "content", withMapLink(lesson, lesson.text.substring(main)),
                 "next", after == null ? "<a href=\"../problems.html\"><span>Look around</span><b>All problems</b></a>"
                         : "<a class=\"alt-%d\" href=\"../%s\"><span>Next lesson</span><b>%s</b></a>".formatted(after.level(), after.page(), after.title())));
+    }
+
+    /**
+     * Ends a lesson with a link to its formula on the map. Formulas.java says which formula that is.
+     * A lesson that isn't on the map gets no link, and neither does one whose own text already links to its formula.
+     */
+    private static String withMapLink(Lesson lesson, String content) {
+        for (Formula f : Formulas.all()) for (Formula.Problem p : f.problems()) {
+            if (!p.page().equals(lesson.page())) continue;
+            String address = "../formulas.html#" + f.id();
+            if (content.contains("href=\"" + address + "\"")) return content;
+            String link = "<p class=\"on-the-map\"><a href=\"" + address + "\">See " + (p.note().equals(EXACT) ? "this formula" : escape(f.name())) + " on the map</a>. "
+                    + (p.note().equals(EXACT) ? "" : "The map also says how this problem uses that formula. ")
+                    + "Every formula next to it is only one change away.</p>\n";
+            int end = content.lastIndexOf("</main>");
+            return content.substring(0, end) + link + content.substring(end);
+        }
+        return content;
     }
 
     private void ideaPage() throws IOException {
