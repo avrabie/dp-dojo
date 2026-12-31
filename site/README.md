@@ -73,7 +73,7 @@ By hand, for a lesson with its own pictures:
    ---
    ```
 
-   `leetcode` connects the lesson to the problem in the guide. Leave it out for a classic problem, and use the same title as the guide. `order` is optional: `order: 1` puts a lesson first in its level. `picture` is optional too: it draws a row of cells on the start page, and a star marks a cell.
+   `leetcode` connects the lesson to the problem in the guide. Leave it out for a classic problem, and use the same title as the guide. `order` is optional: `order: 1` puts a lesson first in its level. Lessons without it count as 100. Level 2 goes from easiest to most difficult, with Dungeon Game (`order: 104`) last, and its table in the guide says what is new compared with the problem before. So give a new lesson there an `order` too, and check the text of the next one. `change` is optional: on the page of the level, it says what is new in the main example. `picture` is optional too: it draws a row of cells on the start page, and a star marks a cell.
 4. Add the new widgets to `Main.java`.
 
 The build then links the lesson from the start page, the page of its level and the list of problems.

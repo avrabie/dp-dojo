@@ -141,7 +141,9 @@ public final class Pages {
     private void add(Level l, String number, String title, String url, String note, boolean main) {
         Lesson lesson = lessons.stream().filter(x -> x.level() == l.number)
                 .filter(x -> number.isEmpty() ? x.title().equals(title) : number.equals(x.settings.get("leetcode"))).findFirst().orElse(null);
-        problems.add(new Problem(l, number, title, url, note, main, lesson));
+        // A second lesson about the same problem stands in the guide without a link. Its number comes from the lesson.
+        String shown = number.isEmpty() && lesson != null ? lesson.settings.getOrDefault("leetcode", "") : number;
+        problems.add(new Problem(l, shown, title, url, note, main, lesson));
     }
 
     private List<Problem> problemsOf(Level l) {
@@ -157,12 +159,18 @@ public final class Pages {
             String title = escape(p.title);
             s.append("<li class=\"problem%s\"><span class=\"no\">%s</span>\n<div><%s>%s</%s>\n%s</div>\n<p class=\"go\">".formatted(
                     here ? " here" : "", p.number, headingTag, target.isEmpty() ? title : "<a href=\"" + target + "\">" + title + "</a>", headingTag,
-                    p.main && headingTag.equals("h4") ? "" : "<p>" + p.note + "</p>"));
+                    p.main && headingTag.equals("h4") ? change(p.lesson) : "<p>" + p.note + "</p>"));
             if (here) s.append("<a class=\"button primary\" href=\"").append(target).append("\">Open the lesson</a> ");
             if (!p.url.isEmpty()) s.append("<a href=\"").append(p.url).append("\"><span class=\"for-readers\">").append(title).append(" on </span>LeetCode</a>");
             s.append("</p></li>\n");
         });
         return s.append("</ul>\n").toString();
+    }
+
+    /** The page of a level says what is new in its main example, if the lesson has a line "change: ...". The table in the guide says it for the others. */
+    private static String change(Lesson lesson) {
+        String change = lesson == null ? null : lesson.settings.get("change");
+        return change == null ? "" : "<p>" + change + "</p>";
     }
 
     private static String count(int n, String one) {
@@ -279,13 +287,14 @@ public final class Pages {
     private void levelPage(Level l) throws IOException {
         String text = levelText(l);
         int variants = text.indexOf(VARIANTS);
+        String beforeTable = text.substring(variants + VARIANTS.length(), text.indexOf("\n|", variants));
         String afterTable = text.substring(text.lastIndexOf("|\n") + 2);
         // Level 1 goes on with the House Robber text, which stands before the levels in the guide.
         String story = "To rob, or not to rob";
         String body = titled(html(text.substring(0, variants)), "h2") + (l.number == 1 ? "<h2 id=\"" + id(story) + "\">" + story + "</h2>\n"
                 + "<div class=\"film boxed\" data-widget=\"house-robber-reel\"></div>\n" + titled(html(section(kernel, story)), "h3") : "");
         String list = "<h3>The main example</h3>\n" + list(problemsOf(l).stream().filter(Problem::main).toList(), "../", "h4")
-                + "<h3>Variants usually asked</h3>\n" + list(problemsOf(l).stream().filter(p -> !p.main).toList(), "../", "h4") + html(afterTable);
+                + "<h3>Variants usually asked</h3>\n" + html(beforeTable) + list(problemsOf(l).stream().filter(p -> !p.main).toList(), "../", "h4") + html(afterTable);
 
         write("level.html", l.page(), "levels", Map.ofEntries(
                 Map.entry("title", "Level " + l.number + ": " + l.name), Map.entry("description", "Level " + l.number + " of dynamic programming in Java. " + l.idea + "."),

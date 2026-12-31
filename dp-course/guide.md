@@ -193,12 +193,15 @@ return dp[0][0];
 
 **Variants usually asked**
 
+They go from the easiest to the most difficult. Each line says what is new, compared with the problem just before it. The first one starts from the main example.
+
 | Problem | What changes in the kernel |
 | --- | --- |
-| [62 Unique Paths](https://leetcode.com/problems/unique-paths/) | Counting, so min becomes +: `f(i, j) = f(i+1, j) + f(i, j+1)` |
-| [63 Unique Paths II](https://leetcode.com/problems/unique-paths-ii/) | A blocked cell gets 0 |
-| [221 Maximal Square](https://leetcode.com/problems/maximal-square/) | Let a square grow from every cell. Faster: also read the diagonal, `1 + min(down, right, diagonal)` |
-| [174 Dungeon Game](https://leetcode.com/problems/dungeon-game/) | The health you need depends on what comes later, so only looking forward works |
+| [62 Unique Paths](https://leetcode.com/problems/unique-paths/) | The same two moves, but nobody pays. Don’t look for the best walk, count all of them. |
+| [63 Unique Paths II](https://leetcode.com/problems/unique-paths-ii/) | Still counting, but now there are rocks in the way. That is one more reason to stop. |
+| [221 Maximal Square](https://leetcode.com/problems/maximal-square/) | No walk and no goal this time. The biggest square can start in any cell, so measure every cell and keep the best. |
+| Maximal Square, faster | The same question, but a cell doesn’t measure its own square any more. It asks three neighbours. |
+| [174 Dungeon Game](https://leetcode.com/problems/dungeon-game/) | Walk down or right again, but now stay alive. The health you need depends on the rooms that still come, so work it out backwards from the goal. |
 
 ## Level 3: 0/1 knapsack
 

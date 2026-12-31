@@ -1,6 +1,7 @@
 ---
 title: Dungeon Game
 level: 2
+order: 104
 leetcode: 174
 summary: A knight walks through a dungeon to a princess. How much health is just enough?
 picture: 7* 5 2 5 6
@@ -82,6 +83,6 @@ public int f(int[][] dungeon, int i, int j, Integer[][] dp) {
 <section id="next">
 <h2>Change one thing</h2>
 <p>Why does <code>f</code> look forward, to the princess, and not back to the start? Suppose two walks from the start meet in one room. The first needed 8 health at the start, and has gained 10 since then. The second needed only 2, and has gained nothing. Which one is better? You can’t say before you know the rooms that come next.</p>
-<p>Now forget the health. Every room has a price, and you want the cheapest walk. The grid and the two moves stay the same. That is <a href="minimum-path-sum.html">Minimum Path Sum</a>. Which part of your formula goes away?</p>
+<p>Now look back at <a href="minimum-path-sum.html">Minimum Path Sum</a>, where this level began. Forget the health: every room has a price, and you want the cheapest walk. The grid and the two moves stay the same. Which part of your new formula goes away?</p>
 </section>
 </main>
