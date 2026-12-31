@@ -318,7 +318,7 @@ public final class Formulas {
                     return f(a, i + 1, s) || f(a, i + 1, s - a[i]);
                 }
                 """,
-                p(416, "Partition Equal Subset Sum", "partition-equal-subset-sum", "s starts at half of the total. An odd total is no"),
+                lesson("416", "Partition Equal Subset Sum", "partition-equal-subset-sum", "s starts at half of the total. An odd total is no", "partition-equal-subset-sum"),
                 classic("Subset Sum", "Exactly this formula, for any s"));
 
         int[] four = {1, 2, 3, 3};

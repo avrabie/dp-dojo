@@ -1,0 +1,93 @@
+---
+title: Partition Equal Subset Sum
+level: 3
+leetcode: 416
+summary: Split the numbers into two groups with the same sum. Take each number, or don’t take it.
+picture: 3* 2 1* 2
+---
+<p class="lead">You get some positive whole numbers. Can you split them into two groups with the same sum? Every number must go into one of the groups.</p>
+<main>
+<section id="idea">
+<h2>A fair split</h2>
+<div class="things row" role="img" aria-label="Four numbers: 3, 2, 1, 2. The 3 and the 1 are chosen for the left group.">
+<b><span>3</span></b><i><span>2</span></i><b><span>1</span></b><i><span>2</span></i>
+</div>
+<p>Two sisters get four bags with 3, 2, 1 and 2 candies. Nobody may open a bag, and both want the same number of candies, or there will be war. Here the answer is yes: the red bags have 3 + 1 = 4 candies, and the others have 2 + 2 = 4.</p>
+</section>
+
+<section id="half">
+<h2>Watch only the left group</h2>
+<p>Every number goes to the left or to the right. Do you have to watch both groups? All four numbers together are 8. When the left group has exactly 4, how much is in the right group?</p>
+<p>So you can forget the right group. It gets everything that you don’t take. Only one question remains: <b>can the left group reach exactly half of the sum?</b></p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about whole groups. Think about one number, and trust <code>f</code> with the rest.</p>
+<p>In this table, every row is the turn of one number: 3, 2, 1, 2 from top to bottom. We count from 0. In the last row no numbers are left. The column is <code>left</code>, the sum of the left group so far, from 0 to 4. The half is marked with ★.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="partition-equal-subset-sum"></div>
+<p>These three questions are the whole idea: What are the possibilities? How do their answers come together? When do we stop? Ask them about other problems too. They don’t solve every one, but they are a good way to start.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>These are the same four numbers in another order: 1, 3, 2, 2. This animation counts the other way. Its <code>s</code> starts at 4 and says how much the left group still needs, so it stops with yes at 0. It also asks “skip” before “take”. Does any of this change the answer?</p>
+<div class="widget wide work" data-widget="formula" data-formula="equal-halves"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the formula. Now turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="partition-equal-subset-sum">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return false</code> with the formula that you made. It can’t run to the end yet, because it has no stops. So Run answers the two smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Each possibility is a call of <code>f</code>. <code>nums</code> and <code>sum</code> stay the same. What happens to <code>left</code> when you take the number, and when you don’t? And what happens to <code>i</code>?</p></div>
+<div class="hint"><pre><code>return f(nums, left + nums[i], sum, i + 1) || f(nums, left, sum, i + 1);</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write the stops at the top of <code>f</code>, before the formula. One says yes, the other says no. Then the program prints <code>Can partition: true</code>.</p>
+<p>Be careful with the order. Sometimes the very last number fills the left group to exactly half. Which stop must answer then?</p>
+<div class="hint"><p>What is <code>left</code> when the left group is ready? There are two reasons to give up: no numbers are left, or the left group already has too much.</p></div>
+<div class="hint"><pre><code>if (left == sum / 2) return true;
+if (i == nums.length || left &gt; sum / 2) return false;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: a sum that can’t be split</h3>
+<p>Try the numbers 1, 2, 4 on paper. Can you split them? Your program says yes. It takes 1 and 2, and is happy with 3. How much is in the right group? And what is <code>7 / 2</code> in Java?</p>
+<p>You can know the answer before you call <code>f</code> at all. What do you have to look at?</p>
+<div class="hint"><p>Two equal groups have the same sum twice. Can that ever be an odd number? <code>%</code> gives what remains after dividing.</p></div>
+<div class="hint"><pre><code>if (sum % 2 == 1) return false;</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>Take the 3 and skip 2 and 1, or skip the 3 and take 2 and 1. Both times the left group has 3, and only the last number is left. So <code>f</code> answers the same question twice. For 36 numbers that is a disaster: your program makes more than 77 billion calls, but there are only 36 × 1798 = 64728 different places. Keep the answer of every place in a <code>memo</code>.</p>
+<div class="hint"><p>Which numbers does an answer depend on? <code>nums</code> and <code>sum</code> never change. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>A <code>boolean</code> memo starts with <code>false</code> everywhere. Then “no” looks the same as “not solved yet”. A <code>Boolean</code> with a capital B starts with <code>null</code>, and that is never an answer.</p></div>
+<div class="hint"><p>The stops answer first, so the memo only needs places with <code>i</code> smaller than <code>nums.length</code> and <code>left</code> smaller than <code>sum / 2</code>. Give the memo to every call, read it after the stops, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public boolean canPartition(int[] nums) {
+    int sum = sum(nums);
+    if (sum % 2 == 1) return false;
+    Boolean[][] memo = new Boolean[nums.length][sum / 2];
+    return f(nums, 0, sum, 0, memo);
+}
+
+public boolean f(int[] nums, int left, int sum, int i, Boolean[][] memo) {
+    if (left == sum / 2) return true;
+    if (i == nums.length || left &gt; sum / 2) return false;
+    if (memo[i][left] != null) return memo[i][left];
+    return memo[i][left] = f(nums, left + nums[i], sum, i + 1, memo) || f(nums, left, sum, i + 1, memo);
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Give every number a weight and a value, and fill a bag. You still take or don’t take, but now you want the most value, not a yes. That is the <a href="0-1-knapsack.html">0/1 Knapsack</a>. What must <code>||</code> become?</p>
+</section>
+</main>
