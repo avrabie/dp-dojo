@@ -1,0 +1,98 @@
+---
+title: Number of Longest Increasing Subsequence
+level: 5
+leetcode: 673
+summary: Don’t only find the longest increasing chain. Count how many there are.
+picture: 3 1* 4* 6* 5 2 3
+---
+<p class="lead">You have a row of numbers. Walk from left to right and pick some of them, so that every pick is bigger than the one before. Some of these chains are the longest. How many longest chains are there?</p>
+<main>
+<section id="idea">
+<h2>Count the longest chains</h2>
+<div class="things row" role="img" aria-label="The numbers 3, 1, 4, 6, 5, 2, 3. One longest chain is marked: 1, 4, 6."><i><span>3</span></i><b><span>1</span></b><b><span>4</span></b><b><span>6</span></b><i><span>5</span></i><i><span>2</span></i><i><span>3</span></i></div>
+<p>The longest chains here have 3 numbers, and there are 5 of them: 3→4→6, 3→4→5, 1→4→6, 1→4→5 and 1→2→3. Five chains share the first prize, and somebody has to order the medals.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>In <a href="longest-increasing-subsequence.html">Longest Increasing Subsequence</a> you found how long the longest chain is that starts at each place. So this row, <code>length</code>, is given:</p>
+<div class="prices" role="img" aria-label="The numbers 3, 1, 4, 6, 5, 2, 3, and below them their lengths 3, 3, 2, 1, 1, 2, 1.">
+<p class="row"><i>3</i><i>1</i><i>4</i><i>6</i><i>5</i><i>2</i><i>3</i></p>
+<p class="row"><i>3</i><i>3</i><i>2</i><i>1</i><i>1</i><i>2</i><i>1</i></p>
+</div>
+<p>The numbers are on top, their lengths are below. Now count. Think about one step of the chain, and trust <code>f</code> with the rest.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="number-of-longest-increasing-subsequence"></div>
+<p>What are the possibilities? How do their answers come together? When do we stop? The questions are the same as before. Only the answers are different, because now you count.</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the formula. Now turn it into Java, in the same order. The method <code>lengths</code> is already there. Write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="number-of-longest-increasing-subsequence">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with the formula that you made. The number of possibilities is different at every place, so you need a loop. There is no stop yet. So Run answers the smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Look at every later place <code>j</code>. Two things must be true before you ask it. One is about the numbers in <code>arr</code>, the other about <code>length</code>.</p></div>
+<div class="hint"><p>Your number makes the chain one longer. So what must <code>length[j]</code> be, when you know <code>length[i]</code>?</p></div>
+<div class="hint"><pre><code>int total = 0;
+for (int j = i + 1; j &lt; arr.length; j++) {
+    if (arr[j] &gt; arr[i] &amp;&amp; length[j] + 1 == length[i]) total += f(arr, j, length);
+}
+return total;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Now <code>f</code> only adds, and nobody ever says 1. Write the stop at the top of <code>f</code>. Be careful: the last place is not the only one that stops.</p>
+<div class="hint"><p>Nothing bigger comes after the 6, and nothing bigger comes after the 5. What does <code>length</code> say at both places?</p></div>
+<div class="hint"><pre><code>if (length[i] == 1) return 1;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: where do the longest chains start?</h3>
+<p>The program prints 2, because it asks only the first place. But a longest chain can start at other places too. Ask them all? Look at the 6: it starts one chain, but a very short one.</p>
+<div class="hint"><p>First find the biggest number in <code>length</code>. Then go through the places once more. Whose answers do you add?</p></div>
+<div class="hint"><pre><code>int maxLength = 0;
+for (int len : length) maxLength = Math.max(maxLength, len);
+int totalCount = 0;
+for (int i = 0; i &lt; arr.length; i++) {
+    if (length[i] == maxLength) totalCount += f(arr, i, length);
+}
+return totalCount;</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>The first 3 asks the 4, and then the 1 asks the 4 again. Take the 60 numbers 1, 0, 3, 2, 5, 4 and so on. There are only 60 places, but your program makes more than 2 billion calls. Keep the answer of every place in a memo, <code>count</code>.</p>
+<div class="hint"><p><code>arr</code> and <code>length</code> never change. So the answer depends only on <code>i</code>, and the memo is one row.</p></div>
+<div class="hint"><p>A new row in Java is full of 0. Can 0 be a real answer? At least one longest chain starts at every place, so 0 can mean “not solved yet”. Give the same memo to every call, read it after the stop, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int findNumberOfLIS(int[] arr) {
+    int[] length = lengths(arr);
+    int[] count = new int[arr.length];
+    int maxLength = 0;
+    for (int len : length) maxLength = Math.max(maxLength, len);
+    int totalCount = 0;
+    for (int i = 0; i &lt; arr.length; i++) {
+        if (length[i] == maxLength) totalCount += f(arr, i, length, count);
+    }
+    return totalCount;
+}
+
+public int f(int[] arr, int i, int[] length, int[] count) {
+    if (length[i] == 1) return 1;
+    if (count[i] != 0) return count[i];
+    int total = 0;
+    for (int j = i + 1; j &lt; arr.length; j++) {
+        if (arr[j] &gt; arr[i] &amp;&amp; length[j] + 1 == length[i]) total += f(arr, j, length, count);
+    }
+    return count[i] = total;
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Here the length and the count live in two rows. Can one <code>f</code> find both at once? Go through the later numbers one by one. What happens to your count when you find a longer chain? And what happens when you find one that is just as long?</p>
+</section>
+</main>

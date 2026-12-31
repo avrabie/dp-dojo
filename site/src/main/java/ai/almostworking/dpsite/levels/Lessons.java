@@ -9,7 +9,8 @@ public final class Lessons {
             UniquePathsIIRecipe.LESSON,
             MaximalSquareGrowRecipe.LESSON,
             MaximalSquareRecipe.LESSON,
-            LongestIncreasingSubsequenceRecipe.LESSON
+            LongestIncreasingSubsequenceRecipe.LESSON,
+            NumberOfLongestIncreasingSubsequenceRecipe.LESSON
     );
 
     private Lessons() { }
