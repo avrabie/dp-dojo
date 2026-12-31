@@ -240,6 +240,29 @@ public final class Formulas {
                 p(120, "Triangle", "triangle", "Down, or down and right: f(i+1,j) and f(i+1,j+1)"),
                 p(931, "Minimum Falling Path Sum", "minimum-falling-path-sum", "Three ways down, and you may start anywhere in the first row"));
 
+        add("maximal-square", "minimum-path-sum", 2, "Maximal Square", "Ask three neighbours: the smallest decides",
+                "The side of the biggest square of 1s whose top left corner is cell i, j. LeetCode wants the area, so take the largest side and multiply: side × side",
+                List.of("f(i,j) = 1 + !min( f(i+1,j) , f(i,j+1) , f(i+1,j+1) )"),
+                "f = 0 on a 0, because no square of 1s starts there. Outside the grid it is 0 too",
+                "Suppose three neighbours know their squares: down, right and diagonal. Before, min chose the cheaper way. Now you don't choose, you need all three. So the smallest one decides, and your own 1 makes the side one longer. The biggest square can start anywhere, so the answer is not f(0,0). Take the largest f, here 3. That is only the side. The area is 3 × 3 = 9.",
+                "The rows are 1 1 0 1, then 0 1 1 1, then 1 1 1 1, then 0 1 1 1",
+                square("1101", "0111", "1111", "0111"),
+                """
+                // the side is the largest f(a, i, j), over every i and j
+                // the answer is side * side
+                int f(char[][] a, int i, int j) {
+                    if (i == a.length || j == a[0].length) return 0;
+                    if (a[i][j] == '0') return 0;
+                    int down = f(a, i + 1, j);
+                    int right = f(a, i, j + 1);
+                    int diagonal = f(a, i + 1, j + 1);
+                    return 1 + Math.min(down, Math.min(right, diagonal));
+                }
+                """,
+                lesson("221", "Maximal Square", "maximal-square", "Start here: every cell measures its own square. That is easy to see, but slow", "maximal-square-grow"),
+                lesson("221", "Maximal Square, faster", "maximal-square", "This formula: don't measure, ask three neighbours. At the end, return side × side", "maximal-square"),
+                p(1277, "Count Square Submatrices with All Ones", "count-square-submatrices-with-all-ones", "The same f, but add up all the answers. A cell that says 3 starts three squares: sides 1, 2 and 3"));
+
         add("dungeon-game", "minimum-path-sum", 2, "Dungeon Game", "Stay alive: never need less than 1",
                 "The smallest health you need at the door of room i, j",
                 List.of("f(i,j) = !max( 1 , !min( f(i+1,j) , f(i,j+1) ) −\u00a0a[i][j] )"),
@@ -536,6 +559,21 @@ public final class Formulas {
                 p(121, "Best Time to Buy and Sell Stock", "best-time-to-buy-and-sell-stock", "k = 1"),
                 p(123, "Best Time to Buy and Sell Stock III", "best-time-to-buy-and-sell-stock-iii", "k = 2"),
                 p(188, "Best Time to Buy and Sell Stock IV", "best-time-to-buy-and-sell-stock-iv", "k is in the input"));
+    }
+
+    static Model square(String... grid) {
+        int columns = grid[0].length();
+        String[] names = new String[grid.length];
+        for (int i = 0; i < names.length; i++) names[i] = "row " + i;
+        return Model.table(0, names, upTo(columns - 1), (c, m) -> {
+            if (grid[c / columns].charAt(c % columns) == '0') return 0;
+            boolean below = c / columns < grid.length - 1;
+            boolean beside = c % columns < columns - 1;
+            int down = below ? m.f(c + columns) : 0;
+            int right = beside ? m.f(c + 1) : 0;
+            int diagonal = below && beside ? m.f(c + columns + 1) : 0;
+            return 1 + Math.min(down, Math.min(right, diagonal));
+        }).anywhere();
     }
 
     static Model dungeon(int[][] rooms) {

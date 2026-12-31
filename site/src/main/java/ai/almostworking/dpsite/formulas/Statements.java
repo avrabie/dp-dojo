@@ -79,6 +79,15 @@ public final class Statements {
         add("Minimum Path Sum",
                 "Every cell of a grid has a price. Walk from the top left to the bottom right, only right or down, and pay for every cell you stand on. What is the cheapest walk?",
                 "1 3 1 / 1 5 1 / 4 2 1", "7", "1 + 3 + 1 + 1 + 1");
+        add("Maximal Square",
+                "You get a grid of 0s and 1s. Find the biggest square that holds only 1s. What is its area?",
+                "1 1 0 1 / 0 1 1 1 / 1 1 1 1 / 0 1 1 1", "9", "the side is 3, and 3 × 3 = 9");
+        add("Maximal Square, faster",
+                "The same question: what is the area of the biggest square of 1s? But now the grid can have 300 rows and 300 columns. There is no time to measure a square from every cell.",
+                "1 1 0 1 / 0 1 1 1 / 1 1 1 1 / 0 1 1 1", "9", "three neighbours say 2, so the side is 3, and 3 × 3 = 9");
+        add("Count Square Submatrices with All Ones",
+                "You get a grid of 0s and 1s. Count every square that holds only 1s, small ones and big ones. A single 1 is a square too.",
+                "1 1 / 1 1", "5", "four small squares and one big one");
         add("Dungeon Game",
                 "A knight walks from the top left room to the princess in the bottom right, only right or down. A negative room takes health, a positive one gives it. At 0 health the knight dies. What is the smallest health to start with?",
                 "−2 −3 3 / −5 −10 1 / 10 30 −5", "7", "right, right, down, down: 7, then 5, 2, 5, 6, 1");

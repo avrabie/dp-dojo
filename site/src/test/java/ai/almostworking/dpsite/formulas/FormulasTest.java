@@ -31,6 +31,7 @@ class FormulasTest {
             Map.entry("house-robber", new String[] {"12", "f(new int[] {2, 7, 9, 3, 1}, 0)"}),
             Map.entry("cheapest-stairs", new String[] {"4", "f(new int[] {1, 9, 2, 3, 1}, 0)"}),
             Map.entry("minimum-path-sum", new String[] {"7", "f(new int[][] {{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}, 0, 0)"}),
+            Map.entry("maximal-square", new String[] {"3", "java.util.stream.IntStream.range(0, 16).map(c -> f(new char[][] {\"1101\".toCharArray(), \"0111\".toCharArray(), \"1111\".toCharArray(), \"0111\".toCharArray()}, c / 4, c % 4)).max().getAsInt()"}),
             Map.entry("dungeon-game", new String[] {"7", "f(new int[][] {{-2, -3, 3}, {-5, -10, 1}, {10, 30, -5}}, 0, 0)"}),
             Map.entry("jump", new String[] {"2", "f(new int[] {2, 3, 1, 1, 4}, 0)"}),
             Map.entry("knapsack", new String[] {"35", "f(new int[] {1, 3, 4}, new int[] {15, 20, 30}, 0, 4)"}),
@@ -70,6 +71,37 @@ class FormulasTest {
             Model m = f.model().solve();
             assertEquals(ANSWERS.get(f.id())[0], m.text(m.answer), f.id());
         }
+    }
+
+    /** Every square of every small grid, tried from every cell. */
+    @Test
+    void theSquareIsAsBigAsItCanBe() {
+        Random random = new Random(221);
+        for (int round = 0; round < 3000; round++) {
+            int rows = 1 + random.nextInt(5);
+            int columns = 1 + random.nextInt(5);
+            String[] grid = new String[rows];
+            for (int i = 0; i < rows; i++) {
+                StringBuilder row = new StringBuilder();
+                for (int j = 0; j < columns; j++) row.append(random.nextInt(4) == 0 ? '0' : '1');
+                grid[i] = row.toString();
+            }
+            Model m = Formulas.square(grid).solve();
+            int largest = 0;
+            for (int c = 0; c < rows * columns; c++) {
+                int side = 0;
+                while (isSquare(grid, c / columns, c % columns, side + 1)) side++;
+                assertEquals("" + side, m.show(c), Arrays.toString(grid) + " cell " + c);
+                largest = Math.max(largest, side);
+            }
+            assertEquals(largest, m.answer, Arrays.toString(grid));
+        }
+    }
+
+    private static boolean isSquare(String[] grid, int i, int j, int side) {
+        if (i + side > grid.length || j + side > grid[0].length()) return false;
+        for (int a = i; a < i + side; a++) if (grid[a].substring(j, j + side).contains("0")) return false;
+        return true;
     }
 
     /** Every walk of every small dungeon, with the health that it needs counted from the start. */
@@ -176,6 +208,7 @@ class FormulasTest {
         assertEquals("[f(i,room−weight[i])]", changed("take-again"));
         assertEquals("[f(i+2,free)]", changed("cooldown"));
         assertEquals("[+]", changed("count-subsets"));
+        assertEquals("[1, f(i+1,j+1)]", changed("maximal-square"));
         assertEquals("[max(, 1, −\u00a0a[i][j]]", changed("dungeon-game"));
     }
 
