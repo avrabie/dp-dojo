@@ -246,10 +246,10 @@ public final class Recipe implements CodeLesson {
         return split(call.substring(call.indexOf('(') + 1, call.length() - 1));
     }
 
-    /** The arguments without the arrays, as the Trust class prints them. */
+    /** The arguments without the arrays, as the Trust class prints them: a string has no quotes. */
     private static String plainArguments(String call) {
         StringBuilder s = new StringBuilder();
-        for (String a : arguments(call)) if (!a.strip().startsWith("new ")) s.append(s.length() == 0 ? "" : ", ").append(a.strip());
+        for (String a : arguments(call)) if (!a.strip().startsWith("new ")) s.append(s.length() == 0 ? "" : ", ").append(a.strip().replace("\"", ""));
         return s.toString();
     }
 

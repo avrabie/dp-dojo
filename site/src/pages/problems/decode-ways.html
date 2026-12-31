@@ -1,0 +1,109 @@
+---
+title: Decode Ways
+level: 1
+leetcode: 91
+summary: A secret message is only digits. Count everything it can mean.
+picture: 3* 2 1 1
+---
+<p class="lead">A message was turned into digits: A is 1, B is 2, up to Z, which is 26. Nobody wrote down where one letter ends and the next one starts. How many messages can the digits mean?</p>
+<main>
+<section id="idea">
+<h2>One string, many messages</h2>
+<p>A spy sends you <code>226</code>. There are 3 ways to cut it into letters:</p>
+<ul>
+<li><code>2 2 6</code> is BBF</li>
+<li><code>22 6</code> is VF</li>
+<li><code>2 26</code> is BZ</li>
+</ul>
+<p>So the answer is 3. You don’t have to say which message is the right one. The spy doesn’t remember either.</p>
+<p>Every digit must be used, in order, and every piece must be a number from 1 to 26. Try a small one first: what can <code>12</code> mean? Two things: AB or L.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about whole messages. Think about the next letter, and trust <code>f</code> with the rest. In <code>226</code> every choice is a letter, so you need no special cases yet.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="decode-ways"></div>
+<p>What are the possibilities? How do their answers come together? When do we stop? These three questions don’t solve every problem, but they are a good way to start.</p>
+</section>
+
+<section id="count">
+<h2>The 1 that many people add</h2>
+<p>You make a choice, so it feels right to add 1 for it, in front of both calls. Many people do this. Then <code>226</code> gives 11, not 3. Where do the other 8 come from?</p>
+<p>They are the choices that <code>f</code> tried on its way. There are two things you can count:</p>
+<ul>
+<li>the choices you make</li>
+<li>the messages you finish</li>
+</ul>
+<p>The 1 for each choice answers the first question. Decode Ways asks the second one. A call of <code>f</code> already counts every finished message after that choice. Your choice only puts one more letter in front of each.</p>
+<p>So where does the counting happen? Only at the end. When every digit is read, there is exactly one way to finish: do nothing more. That is one message, and the plus carries it back to the start.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>This animation is from Climbing Stairs, because the formula is the same. Think of its 5 steps as the message <code>11111</code>: you read one digit or two, and both 1 and 11 are letters. It has 8 messages. Look where the first 1 comes from.</p>
+<div class="widget wide work" data-widget="formula" data-formula="climbing-stairs"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>First the formula, then the stops, and only then the special cases. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="decode-ways">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with the formula that you made. It can’t run to the end yet, because it has no stops. So Run answers the two smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>What are the possibilities from place <code>i</code>? Each one is a call of <code>f</code>, with the new place. <code>s</code> stays the same.</p></div>
+<div class="hint"><pre><code>int one = f(s, i + 1);
+int two = f(s, i + 2);
+return one + two;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write both stops at the top of <code>f</code>, before the formula. Then the program prints <code>Decode Ways: 3</code>.</p>
+<div class="hint"><p>The digits stand on the places <code>0</code> to <code>s.length() - 1</code>. On which place do you stand when every digit is read? And where are you when you read two digits, but only one was left?</p></div>
+<div class="hint"><pre><code>if (i &gt; s.length()) return 0;
+if (i == s.length()) return 1;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: the special cases</h3>
+<p>Your program says that <code>10</code> has 2 messages, and <code>27</code> too. But <code>10</code> is only J, and <code>27</code> is only BG. Sometimes one of the two choices is not a letter, and sometimes both are not. Look at the digit where you stand, after the stops and before the formula.</p>
+<div class="hint"><p>First the 0. No letter starts with 0, and <code>06</code> is not F. So when you stand on a 0, you can’t read one digit and you can’t read two. How many messages go on from there?</p></div>
+<div class="hint"><p>Does that lose the J in <code>10</code>? No. Read 1, and you stand on the 0: a dead end, 0 messages. Read 10, and you jump over the 0 to the end: 1 message. Together that is 1. You stand on a 0 only when an earlier choice left it alone, or when the message starts with it.</p></div>
+<div class="hint"><p>Now the numbers above 26. Which first digits are always too big for a letter with two digits? And when the first digit is 2, which second digits are too big? Is there a second digit at all? In these cases only one choice is left.</p></div>
+<div class="hint"><pre><code>if (s.charAt(i) == '0') return 0;
+if (s.charAt(i) &gt; '2') return f(s, i + 1);
+if (s.charAt(i) == '2' &amp;&amp; i + 1 &lt; s.length() &amp;&amp; s.charAt(i + 1) &gt; '6') return f(s, i + 1);</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>Read one digit twice, or two digits once: you stand on the same place, and <code>f</code> counts its messages again. A message of 45 ones has only 45 digits, but your program makes almost 6 billion calls for it. Keep the answer of every place in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which numbers does an answer depend on? <code>s</code> never changes. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>Fill it with -1, for “not solved yet”. Don’t use 0 for that, because 0 messages is a real answer. Give the memo to every call, read it after the stops, and store every answer before you return it, also in the special cases.</p></div>
+<div class="hint"><pre><code>public int numDecodings(String s) {
+    int[] dp = new int[s.length() + 1];
+    Arrays.fill(dp, -1);
+    return f(s, 0, dp);
+}
+
+public int f(String s, int i, int[] dp) {
+    if (i &gt; s.length()) return 0;
+    if (i == s.length()) return 1;
+    if (s.charAt(i) == '0') return 0;
+    if (dp[i] != -1) return dp[i];
+    if (s.charAt(i) &gt; '2') return dp[i] = f(s, i + 1, dp);
+    if (s.charAt(i) == '2' &amp;&amp; i + 1 &lt; s.length() &amp;&amp; s.charAt(i + 1) &gt; '6') return dp[i] = f(s, i + 1, dp);
+    int one = f(s, i + 1, dp);
+    int two = f(s, i + 2, dp);
+    return dp[i] = one + two;
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>The spy spilled coffee on the message. Some digits are now a <code>*</code>, which can be any digit from 1 to 9. That is <a href="https://leetcode.com/problems/decode-ways-ii/">Decode Ways II</a>. How many messages does a single <code>*</code> have? And what happens to the two answers before you add them?</p>
+</section>
+</main>

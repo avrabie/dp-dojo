@@ -131,7 +131,7 @@ public final class Formulas {
                 """,
                 lesson("70", "Climbing Stairs", "climbing-stairs", "Exactly this formula", "climbing-stairs"),
                 p(509, "Fibonacci Number", "fibonacci-number", "The same two calls, but from n down to 0"),
-                p(91, "Decode Ways", "decode-ways", "A step counts only if its digits make a number from 1 to 26"));
+                lesson("91", "Decode Ways", "decode-ways", "A step counts only if its digits make a number from 1 to 26", "decode-ways"));
 
         add("unique-paths", "climbing-stairs", 2, "Unique Paths", "Stand on a grid: two numbers, not one",
                 "The number of walks from cell i, j to the goal",
