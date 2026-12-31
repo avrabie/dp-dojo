@@ -37,6 +37,11 @@ public final class Reels {
         return houses(new int[] {2, 7, 9, 3, 1, 5});
     }
 
+    /** Level 2, the Dungeon Game lesson. With 7 health the knight comes down to 1, just before the room that gives 8. */
+    public static Reel dungeon() {
+        return dungeon(new int[][] {{-3, 3, -4, -4}, {3, -6, -3, 6}, {-5, -1, -5, 2}, {-4, 8, -2, -4}});
+    }
+
     /** Level 1. rest[i] is the sum of the numbers from i to the end. The questions go out first, then the answers come back. */
     static Reel sum(int[] nums) {
         int n = nums.length;
@@ -167,6 +172,110 @@ public final class Reels {
         }
         r.frame(END, "The cheapest walk costs " + best[0][0] + ".");
         return r;
+    }
+
+    /** need[y][x] is the smallest health at the door of a room that is enough for the way to the princess. */
+    static Reel dungeon(int[][] room) {
+        int m = room.length;
+        int n = room[0].length;
+        Reel r = new Reel(440, 300, "A dungeon with 4 rows and 4 columns. From the princess back to the start, every room says how much health "
+                + "the knight needs at its door. Then the knight walks, and a bar shows the health.");
+        int[][] cell = new int[m][n];
+        int[][] change = new int[m][n];
+        for (int y = 0; y < m; y++) {
+            for (int x = 0; x < n; x++) {
+                cell[y][x] = r.box(14 + x * 78, 26 + y * 62, 72, 56, "cell room", "");
+                change[y][x] = r.text(31 + x * 78, 43 + y * 62, "small", (room[y][x] > 0 ? "+" : "") + room[y][x]);
+            }
+        }
+        r.text(50, 17, "small", "knight");
+        r.text(50 + (n - 1) * 78, 288, "small", "princess");
+        int[] panel = {r.text(385, 43, "small off", "health"), r.box(350, 54, 70, 46, "cell done off", ""), r.path("health off", "")};
+        r.frame(3600, "Every room gives or takes health. At 0 the knight is dead. How much is just enough at the start?");
+
+        int[][] need = new int[m][n];
+        for (int y = m - 1; y >= 0; y--) {
+            for (int x = n - 1; x >= 0; x--) {
+                boolean canDown = y + 1 < m;
+                boolean canRight = x + 1 < n;
+                int down = canDown ? need[y + 1][x] : Integer.MAX_VALUE;
+                int right = canRight ? need[y][x + 1] : Integer.MAX_VALUE;
+                boolean goal = !canDown && !canRight;
+                int after = goal ? 1 : Math.min(down, right);
+                need[y][x] = Math.max(1, after - room[y][x]);
+                r.only("now", cell[y][x], change[y][x]);
+                r.only("read", canDown && canRight ? new int[] {cell[y + 1][x], change[y + 1][x], cell[y][x + 1], change[y][x + 1]}
+                        : canDown ? new int[] {cell[y + 1][x], change[y + 1][x]}
+                        : canRight ? new int[] {cell[y][x + 1], change[y][x + 1]} : new int[0]);
+                r.add(cell[y][x], "done");
+                r.write(cell[y][x], need[y][x]);
+                String ways = goal ? "Start at the princess. After her room, 1 must be left. "
+                        : canDown && canRight ? "Down needs " + down + ", right needs " + right + ". Choose " + after + ". "
+                        : "You can only go " + (canDown ? "down" : "right") + ", and that needs " + after + ". ";
+                String sum = room[y][x] < 0 ? "This room takes " + -room[y][x] + ": " + after + " + " + -room[y][x] + " = " + need[y][x] + "."
+                        : "This room gives " + room[y][x] + ": " + after + " - " + room[y][x]
+                        + (after - room[y][x] < 1 ? " is less than 1, but you need at least 1." : " = " + need[y][x] + ".");
+                r.frame(goal ? 3600 : canDown && canRight ? 2800 : 2400, ways + sum);
+            }
+        }
+
+        clear(r);
+        int start = need[0][0];
+        for (int shape : panel) r.remove(shape, "off");
+        health(r, panel, start);
+        r.frame(3000, "Now every door says what you need there. The first door says " + start + ". Is that really enough?");
+        walk(r, room, need, cell, change, panel, start);
+        r.frame(3000, "The knight is alive, so " + start + " is enough. But is " + (start - 1) + " enough too?");
+        for (int[] row : cell) for (int c : row) r.remove(c, "best");
+        for (int[] row : change) for (int c : row) r.remove(c, "best");
+        walk(r, room, need, cell, change, panel, start - 1);
+        r.frame(3000, "The knight is dead. Every other walk needs even more at the start.");
+
+        clear(r);
+        health(r, panel, start);
+        int y = 0;
+        int x = 0;
+        while (true) {
+            r.add(cell[y][x], "best");
+            r.add(change[y][x], "best");
+            if (y == m - 1 && x == n - 1) break;
+            if (goesDown(need, y, x)) y++;
+            else x++;
+        }
+        r.frame(END, "So " + start + " is the smallest health to start with, and the first door knew it.");
+        return r;
+    }
+
+    /** The knight walks to the princess, always to the door that needs less, or until the health is gone. */
+    private static void walk(Reel r, int[][] room, int[][] need, int[][] cell, int[][] change, int[] panel, int health) {
+        int y = 0;
+        int x = 0;
+        while (true) {
+            int before = health;
+            health += room[y][x];
+            r.only("now", cell[y][x], change[y][x]);
+            health(r, panel, health);
+            String sum = before + (room[y][x] < 0 ? " - " : " + ") + Math.abs(room[y][x]) + " = " + health + ". ";
+            boolean goal = y == room.length - 1 && x == room[0].length - 1;
+            boolean down = !goal && goesDown(need, y, x);
+            r.frame(1900, sum + (health < 1 ? "No health is left." : goal ? "The knight is with the princess."
+                    : (health == 1 ? "That was close! " : "") + "Next, go " + (down ? "down" : "right") + ". That door needs " + (down ? need[y + 1][x] : need[y][x + 1]) + "."));
+            if (health < 1 || goal) return;
+            r.add(cell[y][x], "best");
+            r.add(change[y][x], "best");
+            if (down) y++;
+            else x++;
+        }
+    }
+
+    private static boolean goesDown(int[][] need, int y, int x) {
+        return x == need[0].length - 1 || y < need.length - 1 && need[y + 1][x] < need[y][x + 1];
+    }
+
+    /** The number in the panel, and one block in the bar for every point of health. */
+    private static void health(Reel r, int[] panel, int health) {
+        r.write(panel[1], health);
+        r.draw(panel[2], health < 1 ? "" : line(385, 268, 385, 268 - health * 16 + 3));
     }
 
     /** Level 3. best[i][w] is the most value from item i on, in a bag with room for w kilos. */

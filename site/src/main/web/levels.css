@@ -167,6 +167,8 @@
 .reel .letter.best text { fill: var(--reel-ink); text-decoration: underline; }
 .reel .best path { stroke: var(--coral); stroke-width: 6; }
 .reel .arrow path { stroke-width: 2.5; }
+.reel .room text { font-size: 21px; transform: translate(9px, 7px); }
+.reel .health path { stroke: var(--coral); stroke-width: 44; stroke-linecap: butt; stroke-dasharray: 13 3; }
 .reel .off { opacity: 0; }
 .reel .edge path { opacity: .28; }
 .reel .edge.used path { opacity: 1; stroke-width: 3.5; }

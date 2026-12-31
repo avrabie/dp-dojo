@@ -30,6 +30,7 @@ import ai.almostworking.dpsite.widgets.FollowParents;
 import ai.almostworking.dpsite.widgets.FormulaBuilder;
 import ai.almostworking.dpsite.widgets.GuessCells;
 import ai.almostworking.dpsite.widgets.GuessMemo;
+import ai.almostworking.dpsite.widgets.OneRoomView;
 import ai.almostworking.dpsite.widgets.OutputChecker;
 import ai.almostworking.dpsite.widgets.PickGroup;
 import ai.almostworking.dpsite.widgets.Playground;
@@ -56,6 +57,8 @@ public final class Main {
                 case "reel" -> new ReelView(host, Reels.of(level(host)), false);
                 case "reel-controls" -> new ReelView(host, Reels.of(level(host)), true);
                 case "house-robber-reel" -> new ReelView(host, Reels.houseRobber(), true);
+                case "one-room" -> new OneRoomView(host);
+                case "dungeon-reel" -> new ReelView(host, Reels.dungeon(), true);
                 case "reel-pause" -> ReelView.pauseButton(host);
                 case "problem-filter" -> new ProblemFilter(host);
                 case "formulas" -> new FormulaMap(host);

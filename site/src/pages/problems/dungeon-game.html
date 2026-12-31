@@ -1,0 +1,87 @@
+---
+title: Dungeon Game
+level: 2
+leetcode: 174
+summary: A knight walks through a dungeon to a princess. How much health is just enough?
+picture: 7* 5 2 5 6
+---
+<p class="lead">A knight stands in the top left room of a dungeon, and a princess waits in the bottom right room. The knight can only move right or down. A room with a negative number takes health, and a room with a positive number gives health. When the health falls to 0, the knight is dead. What is the smallest health to start with?</p>
+<main>
+<section id="idea">
+<h2>Stay alive</h2>
+<div class="prices" role="img" aria-label="A dungeon of 3 rows and 3 columns. First row: -2, -3, 3. Second row: -5, -10, 1. Third row: 10, 30, -5. The best walk is marked: right, right, down, down.">
+<p class="row"><b>-2</b><b>-3</b><b>3</b></p>
+<p class="row"><i>-5</i><i>-10</i><b>1</b></p>
+<p class="row"><i>10</i><i>30</i><b>-5</b></p>
+</div>
+<p>The answer is 7. On the red walk the health goes from 7 to 5, 2, 5, 6 and 1. With 6 at the start, the knight falls dead at the feet of the princess. That is romantic, but it doesn’t count.</p>
+</section>
+
+<section id="one-room">
+<h2>Start with one room</h2>
+<p>Forget the big dungeon for a moment. Imagine the smallest one: a single room, and the princess is already in it. The knight only has to walk in and stay alive.</p>
+<div class="widget make" data-widget="one-room"></div>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Now back to the dungeon with nine rooms. Don’t think about whole walks. Stand at the door of one room, think about one move, and trust <code>f</code> with the rest.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="dungeon-game"></div>
+<p>These three questions are the whole idea: What are the possibilities? How do their answers come together? When do we stop? Ask them about other problems too. They don’t solve every one, but they are a good way to start.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>This dungeon is bigger: 4 rows and 4 columns. The small number in the corner is what a room gives or takes. The big number is the answer of <code>f</code>: how much health you need at the door of this room.</p>
+<div class="film boxed" data-widget="dungeon-reel"></div>
+<p>Your <code>f</code> asks from the first room on, but the princess is the first one who can answer. So the numbers come back from there. Press Pause, and work out the next number yourself before you press Next. One door needs only 1, but the door after it needs 7. Why?</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the formula. Now turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="dungeon-game">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with the formula that you made. It can’t run to the end yet, because it has no stops. So Run answers the two smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Each possibility is a call of <code>f</code>, with the new place. The <code>dungeon</code> stays the same. Which of the two answers does the knight choose? Then look at your own room. And what if it gives more health than you need?</p></div>
+<div class="hint"><pre><code>return Math.max(1, Math.min(f(dungeon, i + 1, j), f(dungeon, i, j + 1)) - dungeon[i][j]);</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write both stops at the top of <code>f</code>, before the formula: outside the dungeon, and at the princess. Then the program prints <code>Minimum HP needed: 7</code>.</p>
+<p>Be careful with the number for the outside. In the small dungeon, 1000 was enough. But on LeetCode a dungeon has up to 200 rows and 200 columns, and a room can take 1000 health. A walk goes through up to 399 rooms. Is your number bigger than every real answer?</p>
+<div class="hint"><p>The princess’s room is a dungeon with one room. You made the formula for it at the start of this page. What is <code>room</code> in the code?</p></div>
+<div class="hint"><p>In the worst dungeon the knight needs 399 × 1000 + 1 = 399001 health. So the number for the outside must be bigger than that.</p></div>
+<div class="hint"><pre><code>if (i &gt;= dungeon.length || j &gt;= dungeon[0].length) return 1_000_000;
+if (i == dungeon.length - 1 &amp;&amp; j == dungeon[0].length - 1) return Math.max(1, 1 - dungeon[i][j]);</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: remember the answers</h3>
+<p>Right then down, or down then right: both end in the same room, and <code>f</code> works out its answer again. A dungeon of 17 by 18 has only 306 rooms, but your program makes more than 6 billion calls for it. Keep the answer of every room in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which numbers does an answer depend on? The <code>dungeon</code> never changes. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>An array of <code>Integer</code>, not <code>int</code>, starts full of <code>null</code>. That can mean “not solved yet”, and you don’t need to fill anything. Give the memo to every call, read it after the stops, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int calculateMinimumHP(int[][] dungeon) {
+    Integer[][] dp = new Integer[dungeon.length][dungeon[0].length];
+    return f(dungeon, 0, 0, dp);
+}
+
+public int f(int[][] dungeon, int i, int j, Integer[][] dp) {
+    if (i &gt;= dungeon.length || j &gt;= dungeon[0].length) return 1_000_000;
+    if (i == dungeon.length - 1 &amp;&amp; j == dungeon[0].length - 1) return Math.max(1, 1 - dungeon[i][j]);
+    if (dp[i][j] != null) return dp[i][j];
+    return dp[i][j] = Math.max(1, Math.min(f(dungeon, i + 1, j, dp), f(dungeon, i, j + 1, dp)) - dungeon[i][j]);
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>Why does <code>f</code> look forward, to the princess, and not back to the start? Suppose two walks from the start meet in one room. The first needed 8 health at the start, and has gained 10 since then. The second needed only 2, and has gained nothing. Which one is better? You can’t say before you know the rooms that come next.</p>
+<p>Now forget the health. Every room has a price, and you want the cheapest walk. The grid and the two moves stay the same. That is <a href="minimum-path-sum.html">Minimum Path Sum</a>. Which part of your formula goes away?</p>
+</section>
+</main>

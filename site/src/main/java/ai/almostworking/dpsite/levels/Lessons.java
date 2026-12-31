@@ -11,7 +11,8 @@ public final class Lessons {
             MaximalSquareRecipe.LESSON,
             LongestIncreasingSubsequenceRecipe.LESSON,
             NumberOfLongestIncreasingSubsequenceRecipe.LESSON,
-            RussianDollEnvelopesRecipe.LESSON
+            RussianDollEnvelopesRecipe.LESSON,
+            DungeonGameRecipe.LESSON
     );
 
     private Lessons() { }

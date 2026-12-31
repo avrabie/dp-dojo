@@ -24,6 +24,25 @@ class ReelsTest {
         assertEnd(2, "The cheapest walk costs " + walk(cost, 0, 0) + ".");
     }
 
+    /** Tries every start health on every walk, room by room, without the formula. */
+    @Test
+    void dungeon() {
+        int[][] room = {{-3, 3, -4, -4}, {3, -6, -3, 6}, {-5, -1, -5, 2}, {-4, 8, -2, -4}};
+        int health = 1;
+        while (!survives(room, 0, 0, health)) health++;
+        assertEquals("So " + health + " is the smallest health to start with, and the first door knew it.", Reels.dungeon().last().caption());
+        String told = String.join(" ", Reels.dungeon().frames.stream().map(Reel.Frame::caption).toList());
+        assertTrue(told.contains("2 - 1 = 1. That was close!"), told);
+        assertTrue(told.contains("1 - 1 = 0. No health is left."), told);
+    }
+
+    private static boolean survives(int[][] room, int r, int c, int health) {
+        if (r == room.length || c == room[0].length) return false;
+        int left = health + room[r][c];
+        if (left < 1) return false;
+        return r == room.length - 1 && c == room[0].length - 1 || survives(room, r + 1, c, left) || survives(room, r, c + 1, left);
+    }
+
     private static int walk(int[][] cost, int r, int c) {
         if (r == cost.length || c == cost[0].length) return 1000;
         if (r == cost.length - 1 && c == cost[0].length - 1) return cost[r][c];
@@ -95,8 +114,8 @@ class ReelsTest {
 
     @Test
     void everyFrameIsComplete() {
-        for (int level = 0; level <= 10; level++) {
-            Reel r = level == 0 ? Reels.houseRobber() : Reels.of(level);
+        for (int level = -1; level <= 10; level++) {
+            Reel r = level == -1 ? Reels.dungeon() : level == 0 ? Reels.houseRobber() : Reels.of(level);
             for (Reel.Frame f : r.frames) {
                 assertEquals(r.shapes.size(), f.css().length);
                 assertFalse(f.caption().isBlank());
