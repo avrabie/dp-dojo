@@ -383,7 +383,7 @@ public final class Formulas {
                     return f(a, i + 1, s) + f(a, i + 1, s - a[i]);
                 }
                 """,
-                p(494, "Target Sum", "target-sum", "The numbers with a plus must make (total + target) / 2"),
+                lesson("494", "Target Sum", "target-sum", "The numbers with a plus must make (total + target) / 2", "target-sum"),
                 classic("Count Subsets With a Given Sum", "Exactly this formula"));
 
         add("take-again", "knapsack", 4, "Unbounded Knapsack", "Take it again: the item stays",

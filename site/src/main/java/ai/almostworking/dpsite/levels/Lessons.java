@@ -13,7 +13,8 @@ public final class Lessons {
             NumberOfLongestIncreasingSubsequenceRecipe.LESSON,
             RussianDollEnvelopesRecipe.LESSON,
             DungeonGameRecipe.LESSON,
-            PartitionEqualSubsetSumRecipe.LESSON
+            PartitionEqualSubsetSumRecipe.LESSON,
+            TargetSumRecipe.LESSON
     );
 
     private Lessons() { }
