@@ -197,7 +197,7 @@ public final class Formulas {
                 """,
                 lesson("198", "House Robber", "house-robber", "Exactly this formula", "house-robber"),
                 p(213, "House Robber II", "house-robber-ii", "A circle: solve it without the first house, then without the last"),
-                p(740, "Delete and Earn", "delete-and-earn", "All equal numbers together are one house"));
+                lesson("740", "Delete and Earn", "delete-and-earn", "All equal numbers together are one house", "delete-and-earn"));
 
         int[] price = PRICES;
         add("cheapest-stairs", START, 1, "Min Cost Climbing Stairs", "Pay here, then go the cheaper way",

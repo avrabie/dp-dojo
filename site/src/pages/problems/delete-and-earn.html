@@ -1,0 +1,102 @@
+---
+title: Delete and Earn
+level: 1
+leetcode: 740
+summary: Take a number, and its neighbours disappear. Earn the most points.
+picture: 3 4* 2*
+---
+<p class="lead">You have a list of numbers. Take a number and earn that many points. But then every number that is one smaller or one larger is deleted, and you get nothing for it. Go on until the list is empty. What is the most you can earn?</p>
+<main>
+<section id="idea">
+<h2>Jealous numbers</h2>
+<div class="things row" role="img" aria-label="The numbers 3, 4 and 2. The 4 and the 2 are taken."><i><span>3</span></i><b><span>4</span></b><b><span>2</span></b></div>
+<p>The numbers are at a party, and they are jealous. Dance with the 4, and every 3 and every 5 goes home. The 2 doesn’t care, so you dance with it too. That gives 4 + 2 = 6 points, and 6 is the most for this list.</p>
+<p>Equal numbers are not jealous of each other. In <code>2, 2, 3, 3, 3, 4</code> you can take all three 3s, for 9 points. So when you take one, take all its copies.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t plan the whole party. Decide about one number, and trust <code>f</code> with the rest.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="delete-and-earn"></div>
+<p>These three questions are the whole idea: What are the possibilities? How do their answers come together? When do we stop?</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Now turn your formula into Java. Open the code next to this page, write one step at a time, and press Run after every change. The loop that takes and deletes is already there. A deleted number becomes 0, and <code>del</code> remembers what it was. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="delete-and-earn">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>There are three places to fill: the best when you don’t take the number, the rest when you do, and what you return. It can’t run to the end yet, because it has no stops. So Run answers the smaller question for you, and looks only at what you do with the answer.</p>
+<div class="hint"><p>Both possibilities ask <code>f</code> about the next place. Before the loop the list still has every number. After the loop some are deleted.</p></div>
+<div class="hint"><pre><code>int notTake = f(nums, i + 1);
+take += f(nums, i + 1);
+return Math.max(notTake, take);</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write the stop at the top of <code>f</code>. Then think about a deleted number, a 0. You can’t take it. Is that the end of the list?</p>
+<div class="hint"><p>After the last number there is nothing to earn. On a deleted number there is nothing to decide, so somebody else can answer: the next place.</p></div>
+<div class="hint"><pre><code>if (i &gt;= nums.length) return 0;
+if (nums[i] == 0) return f(nums, i + 1);</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: put them back</h3>
+<p>Run says 4, not 6. Your formula is right, so what is wrong? There is only one list, and all the calls share it. One call takes the 2 and deletes the 3. Then it returns, and the first call wants to take its 3. What does it find?</p>
+<div class="hint"><p>Every call must leave the list as it found it. <code>del</code> has the deleted numbers, and 0 for all the others. When exactly do you put them back: before or after <code>f</code> solves the rest?</p></div>
+<div class="hint"><pre><code>for (int j = 0; j &lt; nums.length; j++) if (del[j] != 0) nums[j] = del[j];</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers, and sort</h3>
+<p>For the numbers from 1 to 50 your program makes more than 80 billion calls. But there are only 50 places. Keep the answer of every place in a memo, <code>dp</code>.</p>
+<p>First try it without sorting. For <code>1, 3, 1</code> you get 7 points, but all the numbers together are only 5! What happened?</p>
+<ul>
+<li>First you don’t take the 1 in front. Then the best from the 3 on is 3 + 1 + 1 = 5, because the last 1 brings its copy with it. The memo stores 5 for the 3.</li>
+<li>Then you take both 1s, for 2 points. Now only the 3 is left, and it can give 3. But the memo still says 5. So you get 2 + 5 = 7.</li>
+</ul>
+<p>The memo knows only the place <code>i</code>. It doesn’t know what is deleted <b>after</b> <code>i</code>. Now sort the list: <code>1, 1, 3</code>. Equal numbers stand together, and the larger neighbours come right after them. Walk past the deleted ones to the next number that is still there. Every deleted number is now behind you, and nothing after you is missing. So every place has only one answer, and the memo can keep it.</p>
+<div class="hint"><p>Use <code>Integer</code> for the memo, not <code>int</code>. Then every place starts as <code>null</code>, for “not solved yet”, and you don’t have to fill it.</p></div>
+<div class="hint"><p>The memo has the answer for a number that is still there. So what must you check before you read it?</p></div>
+<div class="hint"><pre><code>public int deleteAndEarn(int[] nums) {
+    Arrays.sort(nums);
+    Integer[] dp = new Integer[nums.length];
+    return f(nums, 0, dp);
+}
+
+public int f(int[] nums, int i, Integer[] dp) {
+    if (i &gt;= nums.length) return 0;
+    if (nums[i] == 0) return f(nums, i + 1, dp);
+    if (dp[i] != null) return dp[i];
+
+    int notTake = f(nums, i + 1, dp);
+
+    int taken = nums[i];
+    int take = 0;
+    int[] del = new int[nums.length];
+    for (int j = 0; j &lt; nums.length; j++) {
+        if (nums[j] == taken) take += taken;
+        if (Math.abs(nums[j] - taken) &lt;= 1) {
+            del[j] = nums[j];
+            nums[j] = 0;
+        }
+    }
+    take += f(nums, i + 1, dp);
+    for (int j = 0; j &lt; nums.length; j++) if (del[j] != 0) nums[j] = del[j];
+
+    return dp[i] = Math.max(notTake, take);
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Is this the best way?</h2>
+<p>No. Every number walks through the whole list to delete and to put back. For 20,000 numbers, the most that LeetCode gives you, that is hundreds of millions of small steps. But it works, and it even passes on LeetCode, because the memo solves every place only once. Without the memo it would never finish. DP rocks!</p>
+<p>There is a faster way, and you already know it. First count how often every number is there. For <code>2, 2, 3, 3, 3, 4</code>, all the 2s together give 4 points, the 3s give 9, and the 4s give 4. Write these points in a row, one place for every number, and 0 for a number that is missing:</p>
+<div class="things row" role="img" aria-label="The points 0, 4, 9 and 4 for the numbers 1, 2, 3 and 4. The 9 is taken."><i><span>0</span></i><i><span>4</span></i><b><span>9</span></b><i><span>4</span></i></div>
+<p>If you take one place, you can’t take the places next to it. Does that sound like a street with alarms? It is <a href="house-robber.html">House Robber</a>, and you already solved it. Nothing to delete, nothing to put back, and nothing to sort. Can you write it?</p>
+</section>
+</main>

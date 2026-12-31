@@ -144,6 +144,7 @@ It is the same idea: two smaller problems, a place to stop, and a memo to make i
 | [70 Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) | Two ways to go on, and we count them: `f(i) = f(i+1) + f(i+2)` |
 | [746 Min Cost Climbing Stairs](https://leetcode.com/problems/min-cost-climbing-stairs/) | Pay at every step and keep the cheaper way, so max becomes min. The goal is one step past the end |
 | [213 House Robber II](https://leetcode.com/problems/house-robber-ii/) | Houses form a circle. Solve twice, once without the first house and once without the last |
+| [740 Delete and Earn](https://leetcode.com/problems/delete-and-earn/) | Taking a number deletes its neighbours x-1 and x+1. Add up equal numbers first, and it is House Robber |
 | [91 Decode Ways](https://leetcode.com/problems/decode-ways/) | Climbing Stairs where a step is legal only if the digits form 1 to 26 |
 
 ## Level 2: grid
