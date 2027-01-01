@@ -1,0 +1,81 @@
+---
+title: Longest Palindromic Subsequence
+level: 8
+leetcode: 516
+summary: Cross out letters until the word reads the same from both sides. Two fingers, and two worlds when the letters don’t match.
+picture: b* b* b* a b*
+---
+<p class="lead">A palindrome reads the same from both sides, like <em>level</em>. Cross out letters of a word until a palindrome is left. The other letters keep their order. How long can it be?</p>
+<main>
+<section id="idea">
+<h2>Keep the most letters</h2>
+<div class="things row" role="img" aria-label="The word b, b, b, a, b. All four letters b are chosen, the a is crossed out."><b><span>b</span></b><b><span>b</span></b><b><span>b</span></b><i><span>a</span></i><b><span>b</span></b></div>
+<p>The word is <code>bbbab</code>. Cross out the <code>a</code>, and <code>bbbb</code> is left. The answer is 4. The <code>a</code> took it personally.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Put your left finger <code>i</code> on the first letter and your right finger <code>j</code> on the last one. <code>f(i, j)</code> is the longest palindrome that you can keep from <code>i</code> to <code>j</code>. Look only at the two letters under your fingers. Do they match?</p>
+<p><strong>They match.</strong> In <code>bbbab</code> both are <code>b</code>. Keep both, one for each end of your palindrome. How many letters do you have now? Where do the fingers go next? Remember your answers, you need them in the code.</p>
+<p><strong>They don’t match.</strong> Now you don’t know which letter to give up. So don’t guess. The world splits in two, and you visit both worlds. Which finger do you move in each one? And what do you do with the two numbers that you bring back?</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="longest-palindromic-subsequence"></div>
+<p>What are the possibilities? How do their answers come together? When do we stop? These questions don’t solve every problem, but they are a good way to start.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>This is the same word, <code>bbbab</code>. The questions go out until a stop answers, and then the numbers come back. Find a place where the letters don’t match. Watch <code>f</code> visit the first world, come back, and visit the second one. Only then it can choose.</p>
+<div class="widget wide work" data-widget="formula" data-formula="palindrome"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Now turn your formula into Java. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="longest-palindromic-subsequence">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with your formula. It has two parts: what do you do when the letters match, and what when they don’t? It has no stops yet, so Run answers the smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Compare <code>s.charAt(i)</code> with <code>s.charAt(j)</code>. If they match, both letters count, and both fingers move.</p></div>
+<div class="hint"><p>If they don’t match, call <code>f</code> twice. Each call is one world, and in each world only one finger moves. What do you do with the two numbers that come back?</p></div>
+<div class="hint"><pre><code>if (s.charAt(i) == s.charAt(j)) return 2 + f(s, i + 1, j - 1);
+return Math.max(f(s, i + 1, j), f(s, i, j - 1));</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write both stops at the top of <code>f</code>, before the formula. Then the program prints <code>Longest Palindromic Subsequence: 4</code>.</p>
+<div class="hint"><p>The fingers move towards each other. They can meet on one letter. Or they pass each other: in <code>bb</code> both letters match, both fingers move, and nothing is left. How do <code>i</code> and <code>j</code> compare in each case?</p></div>
+<div class="hint"><pre><code>if (i == j) return 1;
+if (i &gt; j) return 0;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: remember the answers</h3>
+<p>Left finger first, then the right one. Or right first, then left. Both ways end at the same piece of the word, and <code>f</code> solves it again. The word <code>abc…xyzabcdefgh</code> has only 34 letters, but your program makes more than 4 billion calls for it. Keep the answer of every piece in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which numbers does an answer depend on? The word <code>s</code> never changes. So how many indexes does the memo need?</p></div>
+<div class="hint"><p>An array of <code>Integer</code>, not <code>int</code>, starts full of <code>null</code>. That can mean “not solved yet”, and you don’t need to fill anything. Give the memo to every call, read it after the stops, and store the answer before you return it. There are two places to store it.</p></div>
+<div class="hint"><pre><code>public int longestPalindromeSubseq(String s) {
+    Integer[][] dp = new Integer[s.length()][s.length()];
+    return f(s, 0, s.length() - 1, dp);
+}
+
+public int f(String s, int i, int j, Integer[][] dp) {
+    if (i == j) return 1;
+    if (i &gt; j) return 0;
+    if (dp[i][j] != null) return dp[i][j];
+    if (s.charAt(i) == s.charAt(j)) return dp[i][j] = 2 + f(s, i + 1, j - 1, dp);
+    return dp[i][j] = Math.max(f(s, i + 1, j, dp), f(s, i, j - 1, dp));
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>Another way: read it backwards</h2>
+<p>Write the word twice, the second time backwards: <code>bbbab</code> and <code>babbb</code>. A palindrome doesn’t care about the direction. So if it hides in the first word, it hides in the second one too.</p>
+<p>Now look for the longest word that hides in both. Here it is <code>bbbb</code>, with 4 letters. That is a problem with its own lesson: <a href="longest-common-subsequence.html">Longest Common Subsequence</a>. Its length is always the answer to our problem too, for every word.</p>
+<p>So if you already have that program, give it the word and its reverse, and you are done. It is the same idea in other clothes: a finger that walks back in the word walks forward in the reversed word. And when the letters don’t match, there are again two worlds.</p>
+<p>Be careful: only the length is safe. For <code>abcab</code> and <code>bacba</code>, one of the longest common words is <code>acb</code>. Is that a palindrome?</p>
+</section>
+</main>

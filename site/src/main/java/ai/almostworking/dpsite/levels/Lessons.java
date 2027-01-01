@@ -16,7 +16,8 @@ public final class Lessons {
             RussianDollEnvelopesRecipe.LESSON,
             DungeonGameRecipe.LESSON,
             PartitionEqualSubsetSumRecipe.LESSON,
-            TargetSumRecipe.LESSON
+            TargetSumRecipe.LESSON,
+            LongestPalindromicSubsequenceRecipe.LESSON
     );
 
     private Lessons() { }

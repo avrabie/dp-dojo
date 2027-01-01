@@ -782,7 +782,7 @@ public final class Formulas {
                     return Math.max(f(x, i + 1, j), f(x, i, j - 1));
                 }
                 """,
-                p(516, "Longest Palindromic Subsequence", "longest-palindromic-subsequence", "Exactly this formula"),
+                lesson("516", "Longest Palindromic Subsequence", "longest-palindromic-subsequence", "Exactly this formula", "longest-palindromic-subsequence"),
                 p(1312, "Minimum Insertion Steps to Make a String Palindrome", "minimum-insertion-steps-to-make-a-string-palindrome", "Every letter that you can't keep needs a partner: n − f"));
 
         int[] piles = {5, 3, 4, 5};
