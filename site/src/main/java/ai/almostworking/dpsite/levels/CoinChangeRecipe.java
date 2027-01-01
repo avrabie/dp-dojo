@@ -48,29 +48,29 @@ final class CoinChangeRecipe {
             """)
             .formula(new FormulaMaker(4, 12)
                     .board((row, column) -> column == AMOUNT ? "★" : "" + (AMOUNT - column))
-                    .at(0, 5, "6, i", "f(amount, i)", "You still have to pay 6, and you stand at the coin 1, so `amount = 6` and `i = 0`. `f(amount, i)` is the fewest coins that pay the rest, with the coins from `i` on. What are the possibilities for the coin 1? Click the places where you can be after your decision.")
-                    .possibility(1, 5, "skip", 3, "f(amount, i + 1)", "Skip: you are done with the coin 1 and go on to the next coin. You paid nothing, so the amount stays 6.")
-                    .possibility(0, 6, "take", 1, "1 + f(amount - coins[i], i)", "Take: you pay one coin, and that is the 1 in front. The amount goes down to 5. But `i` stays, because you may want the same coin again.")
-                    .allFound("One way makes the amount smaller. The other way leaves fewer coins to choose from. So both questions are smaller than yours.")
+                    .at(0, 5, "6, i", "f(amount, i)", "You hold the coin 1, and 6 is left to pay. `f(amount, i)` is the fewest coins that pay the rest, with the coins from `i` on. Take, or not take? Click the two places where you can be next.")
+                    .possibility(1, 5, "skip", 3, "f(amount, i + 1)", "Skip: goodbye, coin 1. You go on to the next coin, and 6 is still left.")
+                    .possibility(0, 6, "take", 1, "1 + f(amount - coins[i], i)", "Take: you pay one coin, that is the 1 in front. Now 5 is left. But `i` stays, because you may want the same coin again.")
+                    .allFound("Take: less to pay. Skip: fewer coins. Both questions are smaller than yours.")
                     .otherwise((row, column) -> row == 0 && column == 5 ? "You stand here now. The coin 1 still waits for your decision."
                             : row == 1 && column == 6 ? "Here you paid with the coin 1, and then you put it away. But you have as many of each coin as you like. What if you want to use it again?"
                             : column < 5 ? "The amount that you still have to pay never grows."
                             : row > 1 ? "That is more than one row down, so you decided about more than one coin. Decide only about the coin 1. Somebody else solves the rest."
                             : row == 1 ? "You went on to the next coin, so you paid nothing now. Does the amount change?"
                             : "You pay with one coin at a time, and this coin is only worth 1.")
-                    .suppose("Suppose somebody already knows the two answers. After “skip” you need 3 coins: 2 + 2 + 2. After “take” the rest needs 1 coin: the 5. What is the answer for your place?")
+                    .suppose("After “skip” you need 3 coins: 2 + 2 + 2. After “take” the rest needs 1 coin: the 5. What is the answer for your place?")
                     .wrongJoin("the larger one", "“Take” costs 1 + 1 = 2 coins, and “skip” costs 3. So that gives 3. But you want as few coins as possible.")
                     .wrongJoin("add them", "That gives 3 + 2 = 5. But you don’t go both ways. You pay only once.")
                     .join("the smaller one", "min(#, #)", "“Skip” costs 3 coins, and “take” costs 1 + 1 = 2. You try both ways and keep the cheaper one: 1 + 5.")
                     .wrongJoin("the smaller one, and my own coin is free", "That gives 1. But no single coin pays 6. The coin that you just took counts too.")
-                    .asks("Your formula always asks two more places. Who can answer without asking anybody? The answer 99 plays the role of “far too many coins”.")
+                    .asks("Your formula asks forever, just like Hamlet. Who can answer without asking? 99 means “far too many coins”.")
                     .stop("Nothing left to pay (★):", "f(paid)", 0, 0, 1)
                     .stop("No coins left, or you paid too much:", "f(no way)", NO_WAY, -1, 0, NO_WAY)
                     .fills(CoinChangeRecipe::fill)
                     .wrongStops((stops, values) -> stops[1] == 0 ? "The first place says 0: you pay 11 with no coins at all! The smaller answer wins, and a dead end looks wonderfully cheap."
                             : stops[1] == -1 ? "The first place says -1. The smaller answer wins, and nothing here is smaller than -1. So the dead ends win everywhere."
                             : "The first place says " + values[0][0] + ". Now look at the place left of the first ★. You have to pay 1, and it says 2 coins. Which coin is the second one?")
-                    .done("The first place says 3: that is 5 + 5 + 1. You made the whole formula: the possibilities, how they come together, and the stops.",
+                    .done("The first place says 3: that is 5 + 5 + 1. Hamlet gets his coffee, and you have the whole formula.",
                             "Each number is the fewest coins from that place on. 99 means that there is no way."))
             .trust(0, "f(new int[] {1, 2, 5}, 6, 0)", 2, "You may skip the coin or take it. What does each way cost, and which one do you keep?", "f(new int[] {1, 2, 5}, 6, 1)", 3, "f(new int[] {1, 2, 5}, 5, 0)", 1)
             .trust(0, "f(new int[] {1, 3, 4}, 6, 0)", 2, "You may skip the coin or take it. What does each way cost, and which one do you keep?", "f(new int[] {1, 3, 4}, 6, 1)", 2, "f(new int[] {1, 3, 4}, 5, 0)", 2)
