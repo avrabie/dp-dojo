@@ -22,6 +22,20 @@ picture: b* b* b* a b*
 <p>What are the possibilities? How do their answers come together? When do we stop? These questions don’t solve every problem, but they are a good way to start.</p>
 </section>
 
+<section id="stops">
+<h2>When the fingers meet</h2>
+<p>With every move the fingers come closer. So how does it end? Take two words where the letters always match, and both fingers move every time:</p>
+<div class="scroll"><table><thead><tr><th>Fingers</th><th>level</th><th>noon</th></tr></thead><tbody>
+<tr><td>At the start</td><td>i = 0, j = 4: l and l</td><td>i = 0, j = 3: n and n</td></tr>
+<tr><td>After 1 move</td><td>i = 1, j = 3: e and e</td><td>i = 1, j = 2: o and o</td></tr>
+<tr><td>After 2 moves</td><td>i = 2, j = 2: both on v</td><td>i = 2, j = 1: nothing between them</td></tr>
+</tbody></table></div>
+<p>In <code>level</code> the fingers <strong>meet</strong>: <code>i == j</code>. In <code>noon</code> they <strong>pass each other</strong>: <code>i &gt; j</code>. Why? Count the letters of both words. Then put your own fingers on <code>kayak</code> and <code>abba</code>. What happens with an odd number of letters, and what with an even number?</p>
+<p>Now try <code>ba</code>. It has 2 letters, but the fingers meet! The letters don’t match, so only one finger moves. A match uses up two letters, and a mismatch only one. So you can’t tell from the length of the word how it will end. Be ready for both.</p>
+<p>In both cases there is no pair left to compare, so <code>f</code> must stop. And how does a recursion stop? It returns. <code>f</code> answers at once, without asking anybody, and the number goes back to the <code>f</code> that asked. Without this, the fingers walk on until they fall off the word.</p>
+<p>So what does <code>f</code> return when one letter is left? And what when none is left?</p>
+</section>
+
 <section id="watch">
 <h2>Watch it work</h2>
 <p>This is the same word, <code>bbbab</code>. The questions go out until a stop answers, and then the numbers come back. Find a place where the letters don’t match. Watch <code>f</code> visit the first world, come back, and visit the second one. Only then it can choose.</p>
