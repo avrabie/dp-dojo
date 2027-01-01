@@ -18,7 +18,8 @@ public final class Lessons {
             PartitionEqualSubsetSumRecipe.LESSON,
             TargetSumRecipe.LESSON,
             LongestPalindromicSubsequenceRecipe.LESSON,
-            CoinChangeRecipe.LESSON
+            CoinChangeRecipe.LESSON,
+            CoinChangeBottomUpRecipe.LESSON
     );
 
     private Lessons() { }

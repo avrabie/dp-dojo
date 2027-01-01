@@ -1,0 +1,108 @@
+---
+title: Coin Change Bottom Up
+level: 4
+order: 101
+leetcode: 322
+summary: No recursion this time. Fill one box for every amount, from the smallest to the largest.
+picture: 0 1 1 2 2 1*
+---
+<p class="lead">You get different coins, and as many of each as you like. What is the fewest coins that pay an amount exactly? If it is not possible, the answer is -1. This is <a href="coin-change.html">Coin Change</a> again, but now without recursion.</p>
+<main>
+<section id="idea">
+<h2>The same coffee</h2>
+<div class="things row" role="img" aria-label="The coins 5, 5 and 1 pay 11.">
+<b><span>5</span></b><b><span>5</span></b><b><span>1</span></b>
+</div>
+<p>The coins are 1, 2 and 5, and the coffee still costs 11. The fewest is 3 coins: 5 + 5 + 1. This time the waiter prepares. Before you order, he already knows the answer for every price from 0 to 11.</p>
+</section>
+
+<section id="boxes">
+<h2>Turn around</h2>
+<p>Last time you started with the big question. <code>f</code> had to pay 11, asked smaller questions, and waited for their answers. This is called <b>top down</b>.</p>
+<p>Now you start with the smallest question and work up to the big one. Nobody asks, and nobody waits. This is called <b>bottom up</b>.</p>
+<p>You need a row of boxes, <code>dp</code>, with one box for every amount from 0 to 11. In box <code>a</code> you write the fewest coins that pay <code>a</code>. When box 11 is full, you are done.</p>
+</section>
+
+<section id="bridge">
+<h2>Where did “skip” go?</h2>
+<p>Last time you stood at one coin and asked: “Take it or skip it?” You needed <code>i</code> to know which coin that was.</p>
+<p>Look at what you really did. You skipped the 1, you skipped the 2, and you took the 5. That is a long way to say: “I pay with the 5.” A skip pays nothing. It only walks to the next coin.</p>
+<p>So leave out the walking, and ask: “Which coin do I pay with next?” You may choose any coin, every time. Now <code>i</code> is gone, and only the amount is left. That is why one row of boxes is enough.</p>
+<p>Now 5 + 1 and 1 + 5 are two ways to pay 6. Is that a problem, when you only want the fewest coins?</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Think about one box only. Trust the boxes before it: they are already full.</p>
+<p>The number in a box below is its amount, from 0 to 11.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="coin-change-bottom-up"></div>
+<p>The three questions are the same as before: What are the possibilities? How do their answers come together? When do we stop? Bottom up adds a fourth one.</p>
+</section>
+
+<section id="order">
+<h2>Which box comes first?</h2>
+<p>With recursion, you never thought about the order. <code>f</code> asked for what it needed. Now you read a box, and nobody checks that it is full. An empty box in Java says 0, and that looks like a very good answer.</p>
+<div class="prices" role="img" aria-label="Twelve boxes, for the amounts 0 to 11. The boxes 0 to 5 say 0, 1, 1, 2, 2, 1. Box 6 is next. The others are empty.">
+<p class="row"><i>0</i><i>1</i><i>1</i><i>2</i><i>2</i><i>1</i><b>?</b><i>·</i><i>·</i><i>·</i><i>·</i><i>·</i></p>
+</div>
+<p>Here box 6 is next. Which boxes does it read? Are they full? And what would box 11 read, if you tried to fill it now?</p>
+<p>Take a pencil and fill the other boxes. For every box, try the three coins. The last box must say 3.</p>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>Now turn it into Java. First the number for one box, and then the order of the boxes. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="coin-change-bottom-up">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p><code>fewest</code> finds the number for box <code>a</code>. Replace its <code>return -1</code> with your formula. There can be any number of coins, so you need a loop over them. Run gives you boxes that are already full, and looks only at what you do with them.</p>
+<p>Keep the best way so far. Before the first coin there is none, so start with “not possible”. On the board that was 99. In Java, use <code>Integer.MAX_VALUE - 1</code>, as last time.</p>
+<div class="hint"><p>You pay with one <code>coin</code>. Which box says how many coins the rest needs? You don’t call anybody. You only read the box.</p></div>
+<div class="hint"><p>Every way costs your own coin, plus the number in that box. Compare it with the best way so far, and keep the smaller one.</p></div>
+<div class="hint"><pre><code>int best = Integer.MAX_VALUE - 1;
+for (int coin : coins) {
+    best = Math.min(best, 1 + dp[a - coin]);
+}
+return best;</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when is a coin too large?</h3>
+<p>Box 3 can’t use the coin 5, because there is no box -2. Leave such a coin out, before you read a box. If every coin is too large, what does <code>fewest</code> return then?</p>
+<div class="hint"><p>Compare <code>coin</code> with <code>a</code>. Be careful when they are equal: then the coin pays everything.</p></div>
+<div class="hint"><pre><code>if (coin &gt; a) continue;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: fill the boxes</h3>
+<p>Now write <code>coinChange</code>. Create the boxes, write box 0 yourself, and let <code>fewest</code> find the others, one after the other. Then read the answer. If it is “not possible”, return -1. At the end the program prints <code>Coin Change: 3</code>.</p>
+<div class="hint"><p>The boxes go from 0 to <code>amount</code>. How many are that?</p></div>
+<div class="hint"><p>A box may read every box before it. So in which direction does the loop go? Where does it start, when box 0 is already written, and which box is the last one?</p></div>
+<div class="hint"><pre><code>int[] dp = new int[amount + 1];
+dp[0] = 0;
+for (int a = 1; a &lt;= amount; a++) {
+    dp[a] = fewest(coins, a, dp);
+}
+if (dp[amount] == Integer.MAX_VALUE - 1) return -1;
+return dp[amount];</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="compare">
+<h2>What did you win?</h2>
+<p>Take 12 coins and the amount 10,000. Those are the largest numbers on LeetCode.</p>
+<ul>
+<li><b>Top down, take or skip:</b> the memo has 12 rows of 10,001 places. That is 120,012. With a coin 1, up to 10,000 calls wait for each other.</li>
+<li><b>Bottom up:</b> one row of 10,001 boxes, and no call ever waits for another box.</li>
+</ul>
+<p>You still try 12 coins for every box, so the number of steps is about the same. But reading a box is much cheaper than making a call. The price is that you must find the order yourself. If you don’t see it, start top down. That is a good solution too.</p>
+</section>
+
+<section id="next">
+<h2>Change one thing</h2>
+<p>In <a href="https://leetcode.com/problems/perfect-squares/">Perfect Squares</a> the coins are 1, 4, 9, 16 and so on. Which step changes?</p>
+<p><a href="https://leetcode.com/problems/coin-change-ii/">Coin Change II</a> asks in how many ways you can pay. Be careful, it is a trap. With the coins 1 and 2, pay 3 by hand: 1 + 2 and 2 + 1 are the same way. What would your boxes say, if you only add instead of keeping the smallest?</p>
+</section>
+</main>
