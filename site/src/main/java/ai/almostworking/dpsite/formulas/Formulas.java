@@ -433,7 +433,7 @@ public final class Formulas {
                     return Math.min(f(coin, i + 1, s), 1 + f(coin, i, s - coin[i]));
                 }
                 """,
-                p(322, "Coin Change", "coin-change", "Return -1 when the answer is “not possible”"),
+                lesson("322", "Coin Change", "coin-change", "Return -1 when the answer is “not possible”", "coin-change"),
                 p(279, "Perfect Squares", "perfect-squares", "The coins are 1, 4, 9, 16 and so on"));
 
         add("coin-combinations", "take-again", 4, "Coin Change II", "Count the ways: max becomes +",

@@ -17,7 +17,8 @@ public final class Lessons {
             DungeonGameRecipe.LESSON,
             PartitionEqualSubsetSumRecipe.LESSON,
             TargetSumRecipe.LESSON,
-            LongestPalindromicSubsequenceRecipe.LESSON
+            LongestPalindromicSubsequenceRecipe.LESSON,
+            CoinChangeRecipe.LESSON
     );
 
     private Lessons() { }

@@ -1,0 +1,108 @@
+---
+title: Coin Change
+level: 4
+leetcode: 322
+summary: Pay an amount with as few coins as possible. Use the same coin again, or go on to the next one.
+picture: 1* 2 5*
+---
+<p class="lead">You get different coins, and as many of each as you like. What is the fewest coins that pay an amount exactly? If it is not possible, the answer is -1.</p>
+<main>
+<section id="idea">
+<h2>A light pocket</h2>
+<div class="things row" role="img" aria-label="The coins 5, 5 and 1 pay 11.">
+<b><span>5</span></b><b><span>5</span></b><b><span>1</span></b>
+</div>
+<p>The coins are 1, 2 and 5, and a coffee costs 11. You could pay with eleven ones, but the people behind you want coffee too. The fewest is 3 coins: 5 + 5 + 1.</p>
+</section>
+
+<section id="formula">
+<h2>Make the formula</h2>
+<p>Don’t think about the whole payment. Think about one decision, and trust <code>f</code> with the rest.</p>
+<p>In this table, every row is one coin: 1, 2, 5 from top to bottom. We count from 0. In the last row no coins are left. The number in a place is the <code>amount</code> that you still have to pay, from 11 down to 1. At ★ it is 0, so everything is paid.</p>
+<div class="widget wide make" data-widget="make-formula" data-lesson="coin-change"></div>
+<p>These three questions are the whole idea: What are the possibilities? How do their answers come together? When do we stop? Ask them about other problems too. They don’t solve every one, but they are a good way to start.</p>
+</section>
+
+<section id="subproblems">
+<h2>Two ways to get smaller</h2>
+<p>A place has two numbers: the amount and <code>i</code>. Look at what each way changes.</p>
+<ul>
+<li><b>Take:</b> the amount goes down, and <code>i</code> stays the same. In the table you jump to the right.</li>
+<li><b>Skip:</b> the amount stays the same, and <code>i</code> goes up. In the table you move one row down.</li>
+</ul>
+<p>Each way changes only one of the two numbers. That is enough: you always come closer to a stop. And how do you use the coin 5 twice? Take, and take again. You leave a coin only when you skip it.</p>
+</section>
+
+<section id="watch">
+<h2>Watch it work</h2>
+<p>Now the coins are 1, 3 and 4, and the amount is 6. Somebody in a hurry takes the largest coin first: 4 + 1 + 1. That is 3 coins. Can your formula do better? Here <code>s</code> is the amount, and ∞ means “not possible”. The amounts grow from left to right, so “take” jumps to the left.</p>
+<div class="widget wide work" data-widget="formula" data-formula="fewest-coins"></div>
+</section>
+
+<section id="write">
+<h2>Write it yourself</h2>
+<p>You have the formula. Now turn it into Java, in the same order. Open the code next to this page, write one step at a time, and press Run after every change. Are you stuck? Ask for a hint. The last hint of every step is its solution.</p>
+<div class="widget" data-widget="lesson-code" data-lesson="coin-change">
+<div class="guide">
+<div data-step="0">
+<h3>Step 0: the formula</h3>
+<p>Replace <code>return -1</code> with the formula that you made. It can’t run to the end yet, because it has no stops. So Run answers the two smaller questions for you, and looks only at what you do with them.</p>
+<div class="hint"><p>Each possibility is one call of <code>f</code>. Give them names: <code>skip</code> and <code>take</code>. In which one does the amount change, and in which one does <code>i</code> change? And which one costs a coin?</p></div>
+<div class="hint"><pre><code>int skip = f(coins, amount, i + 1);
+int take = 1 + f(coins, amount - coins[i], i);
+return Math.min(skip, take);</code></pre></div>
+</div>
+<div data-step="1">
+<h3>Step 1: when do we stop?</h3>
+<p>Write both stops at the top of <code>f</code>, before the formula. On the board, 99 was “far too many coins”. In Java, use <code>Integer.MAX_VALUE - 1</code>. Why not <code>Integer.MAX_VALUE</code>, the largest int? Think of what “take” does with the answer. After this step the program prints <code>Coin Change: 3</code>.</p>
+<div class="hint"><p>When is everything paid? And when is there no way to pay any more? For the second stop there are two reasons: the amount is below 0, or <code>i</code> is behind the last coin.</p></div>
+<div class="hint"><pre><code>if (amount == 0) return 0;
+if (amount &lt; 0 || i &gt;= coins.length) return Integer.MAX_VALUE - 1;</code></pre></div>
+</div>
+<div data-step="2">
+<h3>Step 2: when nobody can pay</h3>
+<p>Pay 3 with only the coin 2. Now your program says 2147483646, and that is a lot of coins. The answer must be -1. Change this in <code>coinChange</code>, not in <code>f</code>. What would the formula do with a -1 inside <code>f</code>?</p>
+<div class="hint"><p><code>f</code> has one special answer for “not possible”. Look for it in <code>result</code>.</p></div>
+<div class="hint"><pre><code>if (result == Integer.MAX_VALUE - 1) return -1;</code></pre></div>
+</div>
+<div data-step="3">
+<h3>Step 3: remember the answers</h3>
+<p>Pay with 1 + 1, and then skip to the coin 2. Or skip first, and then pay with one 2. Both times you stand at the coin 2 and still have to pay 9, and <code>f</code> solves it again. With 6 coins and the amount 600 there are only 3606 different questions, but your program makes more than 2 billion calls. Keep every answer in a memo, <code>dp</code>.</p>
+<div class="hint"><p>Which numbers does an answer depend on? <code>coins</code> never changes. So how many indexes does the memo need, and how large can each one get?</p></div>
+<div class="hint"><p>In an <code>Integer[][]</code> every place starts with <code>null</code>, for “not solved yet”. Give the memo to every call, read it after the stops, and store the answer before you return it.</p></div>
+<div class="hint"><pre><code>public int coinChange(int[] coins, int amount) {
+    Integer[][] dp = new Integer[coins.length][amount + 1];
+    int result = f(coins, amount, 0, dp);
+    if (result == Integer.MAX_VALUE - 1) return -1;
+    return result;
+}
+
+public int f(int[] coins, int amount, int i, Integer[][] dp) {
+    if (amount == 0) return 0;
+    if (amount &lt; 0 || i &gt;= coins.length) return Integer.MAX_VALUE - 1;
+    if (dp[i][amount] != null) return dp[i][amount];
+    int skip = f(coins, amount, i + 1, dp);
+    int take = 1 + f(coins, amount - coins[i], i, dp);
+    return dp[i][amount] = Math.min(skip, take);
+}</code></pre></div>
+</div>
+</div>
+</div>
+<p class="soft">Your code stays in this browser. The compiler contains <a href="../java/NOTICE.txt">open source software</a>.</p>
+</section>
+
+<section id="next">
+<h2>The same two ways</h2>
+<p>“Use it and stay, or go on to the next one” helps in many problems where you may use a thing again:</p>
+<ul>
+<li><a href="https://leetcode.com/problems/coin-change-ii/">Coin Change II</a>: in how many ways can you pay?</li>
+<li><a href="https://leetcode.com/problems/perfect-squares/">Perfect Squares</a>: the coins are 1, 4, 9, 16 and so on.</li>
+<li><a href="https://leetcode.com/problems/combination-sum/">Combination Sum</a>: write down every way to pay, not only a number.</li>
+<li>Unbounded Knapsack: every thing has a weight and a value, and the shop never runs out.</li>
+<li>Rod Cutting: cut a piece of the same length again, or go on to the next length.</li>
+</ul>
+<p>In <a href="0-1-knapsack.html">0/1 Knapsack</a> and <a href="partition-equal-subset-sum.html">Partition Equal Subset Sum</a> you have every thing only once. What happens to <code>i</code> there, when you take one?</p>
+<p>This animation is Coin Change II. It pays 4 with the coins 1, 2 and 3, and counts the ways. The two possibilities are the same as yours. What changed in how they come together, and in the stops?</p>
+<div class="widget wide work" data-widget="formula" data-formula="coin-combinations"></div>
+</section>
+</main>
